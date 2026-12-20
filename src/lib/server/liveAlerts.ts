@@ -3,6 +3,7 @@ import { getTsunamiMessages } from './tsunami';
 import { getActiveStorms } from './nhc';
 import { getOtherStorms } from './gdacsStorms';
 import { mapUsgs } from './sources';
+import { withDeadline } from './cache';
 import { getLiveAsh } from './volcanicAsh';
 import { getSmnAlerts } from './smn';
 import type { LiveAlert } from '../alerts';
@@ -27,7 +28,8 @@ export async function getLiveAlerts(): Promise<LiveAlert[]> {
       .then((j: { features?: Parameters<typeof mapUsgs>[0][] }) => (j.features ?? []).filter((f) => f.geometry).map(mapUsgs))
       .catch((e) => { console.warn('[alerts] usgs', e); return []; }),
     getTsunamiMessages().then((r) => r.active).catch((e) => { console.warn('[alerts] tsunami', e); return []; }),
-    Promise.all([getActiveStorms().then((r) => r.storms).catch(() => []), getOtherStorms().then((r) => r.storms).catch(() => [])])
+    // Cada fuente de ciclones se espera como mucho 12 s: /api/alerts lo consulta cada visitante y no puede quedar colgado.
+    Promise.all([withDeadline(getActiveStorms(), 12000).then((r) => r.storms).catch(() => []), withDeadline(getOtherStorms(), 12000).then((r) => r.storms).catch(() => [])])
       .then(([a, b]) => { const names = new Set(a.map((s) => s.name.toLowerCase())); return [...a, ...b.filter((s) => !names.has(s.name.toLowerCase()))]; }),
     getLiveAsh().then((r) => r.active).catch((e) => { console.warn('[alerts] ash', e); return []; }),
     getSmnAlerts().then((r) => r.alerts).catch((e) => { console.warn('[alerts] smn', e); return []; }),

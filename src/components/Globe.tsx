@@ -55,6 +55,8 @@ type Props = {
   flashSpan?: number;
   /** Aviso cuando el navegador quita el contexto WebGL (por falta de memoria gráfica) y se reintenta. */
   lostText?: string;
+  /** Texto mientras el globo todavía no dibujó su primera imagen. */
+  readyText?: string;
 };
 
 /** Fuentes ráster (las que ocupan texturas en la GPU). */
@@ -398,6 +400,8 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe(props, ref) {
   /** Generación del mapa: sube al recrearlo tras perder el contexto WebGL (todos los datos se vuelven a aplicar). */
   const [gen, setGen] = useState(0);
   const [lost, setLost] = useState(false);
+  /** Primera imagen del globo dibujada (o 20 s de espera): hasta entonces se muestra el aviso de carga. */
+  const [painted, setPainted] = useState(false);
   const lastClusterPlay = useRef(0);
   const terrainRef = useRef(props.terrain);
   terrainRef.current = props.terrain;
@@ -529,6 +533,9 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe(props, ref) {
     document.addEventListener('visibilitychange', onVis);
     // Íconos que el estilo pide y todavía no existen: se dibujan en el momento (MapLibre 6).
     m.setMissingStyleImageResolver((id) => { const img = makeIcon(id); if (img && !m.hasImage(id)) m.addImage(id, img, { pixelRatio: 2 }); });
+    m.once('idle', () => setPainted(true));
+    const readyTimer = setTimeout(() => setPainted(true), 20000);
+    m.once('remove', () => clearTimeout(readyTimer));
     m.on('load', () => {
       setLost(false);
       // Atribución compacta: el botón (i) la despliega; de entrada queda cerrada.
@@ -832,6 +839,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe(props, ref) {
     <>
       <div ref={wrapRef} className="globe-gl" style={{ position: 'absolute', inset: 0 }} />
       {lost && <div className="gl-lost" role="status">{props.lostText ?? '…'}</div>}
+      {!painted && !lost && props.readyText && <div className="loading globe-loading" role="status">{props.readyText}</div>}
     </>
   );
 });

@@ -677,7 +677,7 @@ export function Atlas({ lang, initialRange, initialYear, initialSel, initialType
         <div className="globe-area">
           <Globe ref={globe} events={drawn} gvp={gvpShown} layers={drawLayers} overlays={overlays} selected={sel} showTsunami={types.tsunami}
             terrain={terrain} playHead={head} flashSpan={flashSpan} onSelect={select} onHover={setHover} onCarto={onCarto} onView={setView}
-            onPitch={setPitched} onLowFps={onLowFps} onRaster={onRaster} loadingText={t.loadingRelief} lostText={t.glLost} />
+            onPitch={setPitched} onLowFps={onLowFps} onRaster={onRaster} loadingText={t.loadingRelief} lostText={t.glLost} readyText={loading ? undefined : t.loadingMap} />
         </div>
 
         {head != null

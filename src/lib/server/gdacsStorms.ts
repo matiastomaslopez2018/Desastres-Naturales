@@ -44,14 +44,14 @@ async function loadOthers(): Promise<NhcStorm[]> {
   const to = new Date(), from = new Date(Date.now() - 10 * 864e5);
   const day = (d: Date) => d.toISOString().slice(0, 10);
   const list = await fetchJson<{ features?: GEvent[] }>(
-    `https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=TC&fromDate=${day(from)}&toDate=${day(to)}`, 30000, 1);
+    `https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=TC&fromDate=${day(from)}&toDate=${day(to)}`, 10000, 1);
   // Activos: con datos en las últimas 30 h.
   const active = (list.features ?? []).filter((f) => Date.now() - parseUtc(f.properties.todate) < 30 * 36e5);
   const out = await Promise.all(active.map(async (ev): Promise<NhcStorm | null> => {
     const p = ev.properties;
     const url = p.url?.geometry;
     if (!url) return null;
-    const g = await fetchJson<{ features?: GFeature[] }>(url, 30000, 1).catch(() => null);
+    const g = await fetchJson<{ features?: GFeature[] }>(url, 10000, 1).catch(() => null);
     const feats = g?.features ?? [];
     const head = feats[0]?.properties ?? {};
     const agency = String(head.source ?? 'GDACS');

@@ -1,6 +1,6 @@
 import 'server-only';
 import { geoDistance } from 'd3-geo';
-import { HttpError, cached } from './cache';
+import { HttpError, cached, withDeadline } from './cache';
 import { withCountry } from './countries';
 import { compactCoverage, getStoredEvent, kvGet, lastRuns, queryEvents, queryLocalQuakes } from './db';
 import { EVENT_SOURCES, ensureCovered, migrateData, refreshReference } from './jobs';
@@ -74,7 +74,9 @@ export async function getEvents(range: RangeKey, year: number): Promise<EventsRe
   const failed = new Set<string>();
   await Promise.all(
     EVENT_SOURCES.map((src) =>
-      ensureCovered(src, +s, +e, floor).catch((err) => {
+      // Como mucho 20 s por fuente: si una está lenta o caída, la página sale con lo que ya hay en la base
+      // (la fuente queda marcada con error) y la descarga termina en segundo plano.
+      withDeadline(ensureCovered(src, +s, +e, floor), 20000).catch((err) => {
         console.error(`[events] ${src}`, err instanceof Error ? err.message : err);
         failed.add(src);
       }),
@@ -82,7 +84,7 @@ export async function getEvents(range: RangeKey, year: number): Promise<EventsRe
   );
   compactCoverage().catch(() => {});
   // Sismos de INPRES y del CSN: solo para los últimos 30 días (es lo que publican en línea).
-  if (+e > Date.now() - 31 * DAY) await refreshLocal().catch((err) => console.error('[events] local', err instanceof Error ? err.message : err));
+  if (+e > Date.now() - 31 * DAY) await withDeadline(refreshLocal(), 15000).catch((err) => console.error('[events] local', err instanceof Error ? err.message : err));
 
   const [base, local, runs] = await Promise.all([queryEvents(+s, +e, floor), +e > Date.now() - 31 * DAY ? queryLocalQuakes(+s, +e, floor).catch(() => []) : [], lastRuns()]);
   const rows = [...base, ...local];
