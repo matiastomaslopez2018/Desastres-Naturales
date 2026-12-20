@@ -19,6 +19,7 @@ import { fmtDay, fmtHour, fmtNum, fmtRel } from '@/lib/format';
 import { MIN_YEAR, RANGES, rangeInfo } from '@/lib/range';
 import { SHAPE, TYPE_ORDER, alertLevel, isEvent, lastUpdate, relevance, type FilterType } from '@/lib/symbols';
 import { WX_ISSUERS } from '@/lib/wxIssuers';
+import { SiteSearch } from './SiteSearch';
 import { alertTag, localTitle, localTsunamiRegion } from '@/lib/localize';
 import { bucketOf, buckets } from '@/lib/timeline';
 import { simHref } from '@/lib/quake/link';
@@ -724,6 +725,7 @@ export function Atlas({ lang, initialRange, initialYear, initialSel, initialType
               </span>
             ))}
           </span>
+          <SiteSearch lang={lang} className="map-search" />
           <button className="map-filters-btn" aria-expanded={filtersOpen} aria-controls="map-filters" onClick={() => setFiltersOpen((o) => !o)}>
             {t.filters}
           </button>
