@@ -63,6 +63,9 @@ export function parseCap(raw: string, url: string, issuer: Issuer = SMN_ISSUER):
 async function load(): Promise<SmnAlert[]> {
   const html = await get('https://ssl.smn.gob.ar/CAP/AR.php');
   const urls = [...new Set([...html.matchAll(/href="(https:\/\/ssl\.smn\.gob\.ar\/feeds\/CAP\/xml_generados\/[^"]+\.xml)"/g)].map((m) => m[1]))].slice(0, 120);
+  // Sin ningún archivo de alerta, la página no es la lista real (bloqueo o error del SMN): se trata como falla, para no
+  // guardar "cero alertas" encima de las últimas buenas.
+  if (!urls.length) throw new Error(`SMN AR.php sin enlaces CAP (${html.length} bytes): ${html.replace(/\s+/g, ' ').slice(0, 200)}`);
   const out: SmnAlert[] = [];
   // De a 8 por vez, para no saturar al SMN.
   for (let i = 0; i < urls.length; i += 8) {
@@ -75,7 +78,7 @@ async function load(): Promise<SmnAlert[]> {
 
 /** Alertas vigentes y próximas del SMN (10 minutos de caché). */
 export async function getSmnAlerts() {
-  const r = await kvCached('smn:alerts', 10 * 6e4, load);
+  const r = await kvCached('smn:alerts:v2', 10 * 6e4, load);
   return { alerts: r.value.filter((a) => a.expires > Date.now()), fetchedAt: r.at, stale: r.stale };
 }
 
