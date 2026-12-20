@@ -18,7 +18,13 @@ export type SmnAlert = {
   /** Centro aproximado (para filtrar por distancia y ubicar el aviso). */
   lon: number; lat: number;
   url: string;
+  /** Servicio que la emite (SMN, INMET, DMC…), su país y su página pública de alertas. */
+  src: string; iso3: string; web: string;
 };
+
+/** Servicio meteorológico emisor: nombre corto, país y página pública de alertas. */
+export type Issuer = { src: string; iso3: string; web: string; levels?: Record<string, SmnLevel> };
+export const SMN_ISSUER: Issuer = { src: 'SMN', iso3: 'ARG', web: 'https://www.smn.gob.ar/alertas' };
 
 const UA = 'Mozilla/5.0 (compatible; MapaDeDesastres/1.0; +https://desastres-naturales-rho.vercel.app)';
 const LEVEL: Record<string, SmnLevel> = { Moderate: 'yellow', Severe: 'orange', Extreme: 'red' };
@@ -33,11 +39,12 @@ async function get(url: string) {
   return r.text();
 }
 
-/** Un archivo CAP del SMN → alerta (null si no es meteorológica o no tiene zona). */
-export function parseCap(xml: string, url: string): SmnAlert | null {
+/** Un archivo CAP → alerta (null si no tiene nivel o zona, o si cancela otra). Acepta el prefijo `cap:` (INUMET, DMH). */
+export function parseCap(raw: string, url: string, issuer: Issuer = SMN_ISSUER): (SmnAlert & { refs: string[] }) | null {
+  const xml = raw.replace(/<(\/?)cap:/g, '<$1');
   const info = /<info>([\s\S]*?)<\/info>/.exec(xml)?.[1];
-  if (!info) return null;
-  const level = LEVEL[tag(info, 'severity')];
+  if (!info || tag(xml, 'msgType') === 'Cancel') return null;
+  const level = (issuer.levels ?? LEVEL)[tag(info, 'severity')];
   const polygons = [...info.matchAll(/<polygon>([^<]+)<\/polygon>/g)].map((m) => m[1].trim().split(/\s+/).map((p) => { const [la, lo] = p.split(',').map(Number); return [lo, la] as [number, number]; })
     .filter(([lo, la]) => Number.isFinite(lo) && Number.isFinite(la))).filter((r) => r.length >= 4);
   if (!level || !polygons.length) return null;
@@ -47,7 +54,9 @@ export function parseCap(xml: string, url: string): SmnAlert | null {
   return {
     id: tag(xml, 'identifier'), event: tag(info, 'event'), level,
     sent: Date.parse(tag(xml, 'sent')), onset: Date.parse(tag(info, 'onset')), expires: Date.parse(tag(info, 'expires')),
-    description: tag(info, 'description'), instruction, polygons, lon, lat, url,
+    description: tag(info, 'description'), instruction, polygons, lon, lat, url, src: issuer.src, iso3: issuer.iso3, web: issuer.web,
+    // Mensajes anteriores que este reemplaza (CAP <references>: "emisor,identificador,fecha" separados por espacios).
+    refs: tag(xml, 'references').split(/\s+/).map((r) => r.split(',')[1]).filter(Boolean),
   };
 }
 
@@ -58,7 +67,7 @@ async function load(): Promise<SmnAlert[]> {
   // De a 8 por vez, para no saturar al SMN.
   for (let i = 0; i < urls.length; i += 8) {
     const r = await Promise.allSettled(urls.slice(i, i + 8).map(async (u) => parseCap(await get(u), u)));
-    for (const x of r) if (x.status === 'fulfilled' && x.value) out.push(x.value);
+    for (const x of r) if (x.status === 'fulfilled' && x.value) { const { refs: _refs, ...a } = x.value; void _refs; out.push(a); }
   }
   const now = Date.now();
   return out.filter((a) => a.expires > now).sort((a, b) => a.onset - b.onset);

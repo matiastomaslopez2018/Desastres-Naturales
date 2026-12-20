@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { placeNow, placeProfile } from '@/lib/server/place';
-import { covers, getSmnAlerts } from '@/lib/server/smn';
+import { covers } from '@/lib/server/smn';
+import { getWxAlerts, inWxRegion } from '@/lib/server/wxAlerts';
 import { seismicZone } from '@/lib/server/seismicZone';
 import { airNow } from '@/lib/server/air';
 
@@ -15,7 +16,8 @@ export async function GET(req: Request) {
     // Alertas del SMN cuya zona incluye el punto (solo hay en la Argentina).
     const inArg = lon > -74 && lon < -53 && lat > -56 && lat < -21;
     const [profile, now, wx, zone, air] = await Promise.all([placeProfile(lat, lon), placeNow(lat, lon).catch(() => []),
-      inArg ? getSmnAlerts().then((r) => r.alerts.filter((a) => covers(a, lon, lat)).map(({ id, event, level, onset, expires, description }) => ({ id, event, level, onset, expires, description }))).catch(() => []) : [],
+      // Alertas oficiales cuya zona incluye el punto: Argentina (SMN), Brasil, Chile, Uruguay y Paraguay.
+      inWxRegion(lon, lat) ? getWxAlerts().then((r) => r.alerts.filter((a) => covers(a, lon, lat)).map(({ id, event, level, onset, expires, description, src, web }) => ({ id, event, level, onset, expires, description, src, web }))).catch(() => []) : [],
       // Zona sísmica oficial del INPRES (solo en la Argentina).
       inArg ? seismicZone(lat, lon).catch(() => null) : null,
       airNow(lat, lon).catch(() => null)]);

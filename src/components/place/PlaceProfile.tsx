@@ -11,6 +11,7 @@ import { fmtNum, fmtTime } from '@/lib/format';
 import { routePath } from '@/lib/seo';
 import { plateLabel } from '@/lib/geoText';
 import type { Lang } from '@/lib/types';
+import { wxIssuer } from '@/lib/wxIssuers';
 import { localPlace } from '@/lib/localize';
 
 /** Lugar de un sismo del USGS en el idioma de la página: "19 km NNE of La Calera, Chile" → "19 km al NNE de La Calera, Chile". */
@@ -21,7 +22,7 @@ import { GUIDE_T, type HazardKey } from '@/lib/guides';
 type Now = { id: string; type: string; title: string; time: number; mag: number | null; km: number }[];
 type Air = { time: number; pm25: number | null; pm10: number | null; pm25Mean24: number | null; pm25Max24: number | null; aod: number | null } | null;
 type Zone = { zone: number; as: number | null } | null;
-type Wx = { id: string; event: string; level: 'yellow' | 'orange' | 'red'; onset: number; expires: number; description: string }[];
+type Wx = { id: string; event: string; level: 'yellow' | 'orange' | 'red'; onset: number; expires: number; description: string; src?: string; web?: string }[];
 export type Place = { name: string; lat: number; lon: number; mine?: boolean };
 type Hit = { id: number; name: string; latitude: number; longitude: number; country?: string; admin1?: string; population?: number };
 
@@ -177,11 +178,11 @@ function Result({ lang, place, p, now, wx = [], zone, air }: { lang: Lang; place
           {[...wx].sort((a, b) => Number(a.onset > Date.now()) - Number(b.onset > Date.now()) || ['red', 'orange', 'yellow'].indexOf(a.level) - ['red', 'orange', 'yellow'].indexOf(b.level)).map((a) => (
             <div key={a.id} className={`ml-wx-item ml-wx-${a.level}`}>
               <b>{t.wxTitle(a.level, a.event)}</b>
-              <span>{a.onset > Date.now() ? t.wxFrom(fmtTime(lang, a.onset), fmtTime(lang, a.expires)) : t.wxUntil(fmtTime(lang, a.expires))}</span>
+              <span>{a.onset > Date.now() ? t.wxFrom(fmtTime(lang, a.onset), fmtTime(lang, a.expires)) : t.wxUntil(fmtTime(lang, a.expires))} · {wxIssuer(a.src ?? 'SMN').name[lang]}</span>
               <p>{a.description}</p>
             </div>
           ))}
-          <p className="ed-note">{t.wxNote} <Link href={`/${lang}?v=${p.lon},${p.lat},6`}>{t.wxMap} →</Link> · <a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener noreferrer">smn.gob.ar/alertas ↗</a></p>
+          <p className="ed-note">{t.wxNote} <Link href={`/${lang}?v=${p.lon},${p.lat},6&capa=smn`}>{t.wxMap} →</Link>{[...new Set(wx.map((a) => a.src ?? 'SMN'))].map((s) => <span key={s}> · <a href={wxIssuer(s).web} target="_blank" rel="noopener noreferrer">{s} ({wxIssuer(s).country[lang]}) ↗</a></span>)}</p>
         </section>
       )}
 

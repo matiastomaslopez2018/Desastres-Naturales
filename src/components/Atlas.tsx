@@ -18,6 +18,7 @@ import { rewind } from '@/lib/rewind';
 import { fmtDay, fmtHour, fmtNum, fmtRel } from '@/lib/format';
 import { MIN_YEAR, RANGES, rangeInfo } from '@/lib/range';
 import { SHAPE, TYPE_ORDER, alertLevel, isEvent, lastUpdate, relevance, type FilterType } from '@/lib/symbols';
+import { WX_ISSUERS } from '@/lib/wxIssuers';
 import { alertTag, localTitle, localTsunamiRegion } from '@/lib/localize';
 import { bucketOf, buckets } from '@/lib/timeline';
 import { simHref } from '@/lib/quake/link';
@@ -329,9 +330,9 @@ export function Atlas({ lang, initialRange, initialYear, initialSel, initialType
   const [smn, setSmn] = useState<SmnAlertP[] | null>(null);
   useEffect(() => {
     if (!layers.smn) return;
-    type R = { alerts: { id: string; event: string; level: SmnAlertP['level']; onset: number; expires: number; description: string; instruction: string[]; polygons: [number, number][][]; lon: number; lat: number }[] };
+    type R = { alerts: { id: string; event: string; level: SmnAlertP['level']; onset: number; expires: number; description: string; instruction: string[]; polygons: [number, number][][]; lon: number; lat: number; src?: string; web?: string }[] };
     const load = () => fetch('/api/smn').then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((j: R) => setSmn(j.alerts.map((a) => ({
-      id: a.id, type: 'smn', title: a.event, level: a.level, lon: a.lon, lat: a.lat, onset: a.onset, expires: a.expires, description: a.description, instruction: a.instruction,
+      id: a.id, type: 'smn', title: a.event, level: a.level, lon: a.lon, lat: a.lat, onset: a.onset, expires: a.expires, description: a.description, instruction: a.instruction, src: a.src ?? 'SMN', web: a.web ?? 'https://www.smn.gob.ar/alertas',
       geometry: rewind({ type: 'MultiPolygon', coordinates: a.polygons.map((ring) => [ring]) }) as GeoJSON.MultiPolygon,
     })))).catch(() => setSmn((x) => x ?? []));
     load();
@@ -485,7 +486,7 @@ export function Atlas({ lang, initialRange, initialYear, initialSel, initialType
     if (e.type === 'wvolc') return [e.country, t.volcStatus[e.status], 'GVP'].filter(Boolean).join(' · ');
     if (e.type === 'dart') return [e.reporting ? t.dartOn : t.dartOff, 'NOAA NDBC'].join(' · ');
     if (e.type === 'spc') return [t.spcKinds[e.kind], e.state, fmtRel(lang, e.time), 'NOAA SPC'].join(' · ');
-    if (e.type === 'smn') return [e.onset > Date.now() ? t.smnFrom(fmtRel(lang, e.onset)) : t.smnUntil(`${fmtDay(lang, e.expires)} ${fmtHour(lang, e.expires)}`), 'SMN'].join(' · ');
+    if (e.type === 'smn') return [e.onset > Date.now() ? t.smnFrom(fmtRel(lang, e.onset)) : t.smnUntil(`${fmtDay(lang, e.expires)} ${fmtHour(lang, e.expires)}`), e.src].join(' · ');
     if (e.type === 'glc') return [t.glcDeaths(e.deaths), e.time ? String(new Date(e.time).getUTCFullYear()) : '', 'NASA GLC'].filter(Boolean).join(' · ');
     if (e.type === 'ibtracs') return [t.basins[e.basin] ?? e.basin, e.windKt != null ? `${nf(e.windKt)} kt` : '', 'IBTrACS'].filter(Boolean).join(' · ');
     const parts = [t.T1[e.type]];
@@ -875,7 +876,7 @@ export function Atlas({ lang, initialRange, initialYear, initialSel, initialType
                 <div className="spc-legend">
                   {(['yellow', 'orange', 'red'] as const).map((k) => <span key={k}><i style={{ background: SMN_COLORS[k], borderRadius: 2 }} />{t.smnLevel[k]}</span>)}
                 </div>
-                <p className="note">{t.smnHelp}{' '}<a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener noreferrer">smn.gob.ar/alertas</a></p>
+                <p className="note">{t.smnHelp}{' '}{Object.entries(WX_ISSUERS).map(([k, w], i) => <span key={k}>{i > 0 && ' · '}<a href={w.web} target="_blank" rel="noopener noreferrer">{k} ({w.country[lang]})</a></span>)}</p>
               </div>
             )}
             {layers.spc && (

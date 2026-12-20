@@ -5,6 +5,7 @@ import { MediaFigure } from './MediaFigure';
 import { T } from '@/lib/i18n';
 import { landslideCategory, landslideTrigger } from '@/lib/landslideText';
 import { fmtCoords, fmtNum, fmtTime } from '@/lib/format';
+import { wxIssuer } from '@/lib/wxIssuers';
 import type { DartBuoy, GlcSlide, SmnAlertP, SpcReport } from '@/lib/mapTypes';
 import type { HeatBin, HistTrack, Lang, Link, NhcStorm, VolcanoActivity } from '@/lib/types';
 
@@ -33,8 +34,8 @@ const SEV = {
     glcKicker: 'Deslizamiento · NASA Global Landslide Catalog', death: 'muerte', deaths: 'muertes', date: 'Fecha', trigger: 'Causa según el catálogo', kind: 'Tipo', origTitle: 'Título original del catálogo (en inglés)', country: 'País',
     glcSource: 'Fuente citada por el catálogo', glcLink: 'NASA · Landslides',
     glcNote: 'Registro del catálogo de NASA, armado a partir de noticias e informes. La ubicación puede ser aproximada (a veces, el centro del pueblo o de la región).',
-    smnKicker: 'Alerta · Servicio Meteorológico Nacional', level: 'Nivel', from: 'Desde', until: 'Hasta', state: 'Estado', now: 'Vigente', next: 'Próxima',
-    todo: 'Qué hacer (indicaciones del SMN)', smnLink: 'Alertas del SMN', smnNote: 'Texto oficial del SMN. La zona del mapa es la del aviso: dentro de ella el fenómeno puede darse solo en algunos lugares. Seguí las indicaciones de Defensa Civil de tu localidad.',
+    level: 'Nivel', from: 'Desde', until: 'Hasta', state: 'Estado', now: 'Vigente', next: 'Próxima',
+    todo: 'Qué hacer (indicaciones oficiales)', smnNote: (who: string, pt: boolean) => `Texto oficial de ${who}${pt ? ', en portugués' : ''}. La zona del mapa es la del aviso: dentro de ella el fenómeno puede darse solo en algunos lugares. Seguí las indicaciones de Defensa Civil de tu localidad.`,
   },
   en: {
     spcKicker: 'Preliminary report · NOAA SPC', time: 'Time', ef: 'EF scale', efUnk: 'not rated yet', gust: 'Gust', hail: 'Hail (diameter)',
@@ -43,8 +44,8 @@ const SEV = {
     glcKicker: 'Landslide · NASA Global Landslide Catalog', death: 'death', deaths: 'deaths', date: 'Date', trigger: 'Trigger per the catalog', kind: 'Type', origTitle: 'Original catalog title', country: 'Country',
     glcSource: 'Source cited by the catalog', glcLink: 'NASA · Landslides',
     glcNote: 'Record from the NASA catalog, compiled from news and reports. The location may be approximate (sometimes the center of the town or region).',
-    smnKicker: 'Alert · Servicio Meteorológico Nacional (Argentina)', level: 'Level', from: 'From', until: 'Until', state: 'Status', now: 'In effect', next: 'Upcoming',
-    todo: 'What to do (SMN advice, in Spanish)', smnLink: 'SMN alerts', smnNote: 'Official SMN text, in Spanish. The map area is the alert area: within it, the hazard may occur only in some places. Follow your local civil protection authorities.',
+    level: 'Level', from: 'From', until: 'Until', state: 'Status', now: 'In effect', next: 'Upcoming',
+    todo: 'What to do (official advice)', smnNote: (who: string, pt: boolean) => `Official text from ${who}, in ${pt ? 'Portuguese' : 'Spanish'}. The map area is the alert area: within it, the hazard may occur only in some places. Follow your local civil protection authorities.`,
   },
 };
 const ymd = (s: string | undefined) => (s && /^\d{8}$/.test(s) ? Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)) : null);
@@ -142,15 +143,16 @@ export function FeatureCard({ lang, f, onClose, actions, onAnimate, animating }:
     note = x.glcNote;
   } else if (f.type === 'smn') {
     const x = SEV[lang], dt = (ms: number) => fmtTime(lang, ms);
-    kicker = x.smnKicker; glyph = 'storm'; lvl = f.level === 'red' ? 3 : f.level === 'orange' ? 2 : 1;
+    const w = wxIssuer(f.src);
+    kicker = `${lang === 'es' ? 'Alerta' : 'Alert'} · ${w.name[lang]} (${w.country[lang]})`; glyph = 'storm'; lvl = f.level === 'red' ? 3 : f.level === 'orange' ? 2 : 1;
     title = t.smnTitle(f.level, f.title);
     add(x.level, t.smnLevel[f.level]);
     add(x.state, f.onset > Date.now() ? x.next : x.now);
     add(x.from, dt(f.onset));
     add(x.until, dt(f.expires));
     if (f.instruction.length) list = { title: x.todo, items: f.instruction };
-    links.push({ label: x.smnLink, url: 'https://www.smn.gob.ar/alertas' });
-    note = [f.description, x.smnNote].filter(Boolean).join(' · ');
+    links.push({ label: `${lang === 'es' ? 'Alertas de' : 'Alerts from'} ${f.src} (${w.country[lang]})`, url: f.web || w.web });
+    note = [f.description, x.smnNote(f.src, w.textLang === 'pt')].filter(Boolean).join(' · ');
   } else if (f.type === 'dart') {
     kicker = t.dartKicker; shape = 'diamond'; glyph = 'tsunami';
     title = f.title || `DART ${f.id}`;
