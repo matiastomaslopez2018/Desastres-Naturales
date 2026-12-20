@@ -151,7 +151,7 @@ export function ThisDay({ lang, initial }: { lang: Lang; initial: { m: number; d
         <button type="button" className="qs-chip" onClick={() => go(1)} aria-label={t.next} disabled={!date}>→</button>
         <label className="td-pick">
           <span className="sr-only">{t.pick}</span>
-          <input type="date" value={date ? `2024-${pad(date.m)}-${pad(date.d)}` : ''} onChange={(e) => setFromInput(e.target.value)} />
+          <input type="date" value={date ? `${date.m === 2 && date.d === 29 ? 2024 : new Date().getFullYear()}-${pad(date.m)}-${pad(date.d)}` : ''} onChange={(e) => setFromInput(e.target.value)} />
         </label>
       </div>
 

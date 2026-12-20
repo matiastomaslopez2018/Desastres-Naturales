@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import { Atlas } from '@/components/Atlas';
 import { SiteFooter } from '@/components/SiteHeader';
 import { WeeklySummary } from '@/components/WeeklySummary';
-import { isLang } from '@/lib/i18n';
+import type { Metadata } from 'next';
+import { T, isLang } from '@/lib/i18n';
 import { parseRange, parseYear } from '@/lib/range';
 import { getEvents } from '@/lib/server/ingest';
 import { getVolcanoActivity } from '@/lib/server/volcanoes';
@@ -17,6 +18,13 @@ type Props = {
   params: Promise<{ lang: string }>;
   searchParams: Promise<{ range?: string; year?: string; e?: string; tipo?: string }>;
 };
+
+/** Dirección canónica de la portada: los parámetros del mapa (?v, ?e, ?range) no crean páginas distintas para los buscadores. */
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLang(lang)) return {};
+  return { alternates: { canonical: `/${lang}`, languages: { es: '/es', en: '/en', 'x-default': '/es' } } };
+}
 
 /** El resumen de la semana se transmite aparte para no demorar el globo. */
 async function Week({ lang }: { lang: Lang }) {
@@ -34,6 +42,7 @@ export default async function Home({ params, searchParams }: Props) {
   const sp = await searchParams;
   return (
     <>
+      <h1 className="sr-only">{T[lang].homeTitle}</h1>
       <Atlas lang={lang} initialRange={parseRange(sp.range)} initialYear={parseYear(sp.year)} initialSel={sp.e} initialType={sp.tipo} />
       <div className="dusk" aria-hidden="true" />
       <Suspense fallback={null}>

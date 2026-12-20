@@ -280,3 +280,9 @@ body { background: #fafaf8; color: #141414; }
   .layer-list > .layer-row:first-of-type { margin-top: 0; }
   .layer-legends:not(:empty) { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
 }
+
+/* Pantallas táctiles: los botones chicos del mapa (Filtros, pestañas del panel, velocidad) llegan a 36 px de alto para tocarlos sin errarle. */
+@media (pointer: coarse) {
+  .map-filters-btn, .tabs .tab { min-height: 36px; }
+  .speed { min-width: 36px; height: 36px; }
+}

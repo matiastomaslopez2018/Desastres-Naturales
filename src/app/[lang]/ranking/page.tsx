@@ -7,6 +7,7 @@ import { SiteFooter, SiteHeader } from '@/components/SiteHeader';
 import { countryName, countryPath } from '@/lib/countries';
 import { fmtNum } from '@/lib/format';
 import { T, isLang } from '@/lib/i18n';
+import { siteOgImage } from '@/lib/seo';
 import { parseYear } from '@/lib/range';
 import { SHAPE } from '@/lib/symbols';
 import { RANK_TYPES, getRanking, parseSort, rank, type SortKey } from '@/lib/server/stats';
@@ -38,7 +39,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     title: `${t.rankTitle} · ${period} · ${t.brand}`,
     description: t.rankMeta(period),
     alternates: { canonical: `/${lang}/ranking${q}`, languages: { es: `/es/ranking${q}`, en: `/en/ranking${q}` } },
-    openGraph: { title: `${t.rankTitle} · ${t.brand}`, description: t.rankMeta(period), type: 'website' },
+    openGraph: { title: `${t.rankTitle} · ${t.brand}`, description: t.rankMeta(period), type: 'website', siteName: t.brand, locale: lang === 'es' ? 'es_AR' : 'en_US', images: siteOgImage(lang, t.brand) },
+    twitter: { card: 'summary_large_image', images: siteOgImage(lang, t.brand) },
   };
 }
 
