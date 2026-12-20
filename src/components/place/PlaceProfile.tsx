@@ -11,6 +11,10 @@ import { fmtNum, fmtTime } from '@/lib/format';
 import { routePath } from '@/lib/seo';
 import { plateLabel } from '@/lib/geoText';
 import type { Lang } from '@/lib/types';
+import { localPlace } from '@/lib/localize';
+
+/** Lugar de un sismo del USGS en el idioma de la página: "19 km NNE of La Calera, Chile" → "19 km al NNE de La Calera, Chile". */
+const quakePlace = (place: string, lang: Lang) => localPlace(place.replace(/^The (?:\d{4} )?(.+?) Earthquake$/i, '$1'), lang);
 import { PlaceMap, type MapItems } from './PlaceMap';
 import { GUIDE_T, type HazardKey } from '@/lib/guides';
 
@@ -147,7 +151,7 @@ function Result({ lang, place, p, now, wx = [], zone, air }: { lang: Lang; place
     slides: p.landslide.list.map((s) => ({ lon: s.lon, lat: s.lat })),
   }), [p, q.big]);
   const simHref = (e: Profile['quake']['big'][number]) => {
-    const s = new URLSearchParams({ m: String(e.mag), h: String(Math.round(e.depth)), d: String(Math.max(1, e.km)), amb: e.setting, t: `${e.place} (${new Date(e.time).getUTCFullYear()}) → ${place.name}` });
+    const s = new URLSearchParams({ m: String(e.mag), h: String(Math.round(e.depth)), d: String(Math.max(1, e.km)), amb: e.setting, t: `${quakePlace(e.place, lang)} (${new Date(e.time).getUTCFullYear()}) → ${place.name}` });
     if (e.setting === 'crustal') s.set('mec', 'reverse');
     return `${routePath(lang, 'simulator')}?${s}`;
   };
@@ -213,7 +217,7 @@ function Result({ lang, place, p, now, wx = [], zone, air }: { lang: Lang; place
               {q.big.map((e) => (
                 <li key={e.id}>
                   <Link href={`/${lang}/evento/${encodeURIComponent(e.id)}`} className="ml-mag">M {nf(e.mag, 1)}</Link>
-                  <span><b>{new Date(e.time).getUTCFullYear()}</b> · {e.place} · {t.km(nf(e.km))} · {t.depth(nf(e.depth))}</span>
+                  <span><b>{new Date(e.time).getUTCFullYear()}</b> · {quakePlace(e.place, lang)} · {t.km(nf(e.km))} · {t.depth(nf(e.depth))}</span>
                   <Link href={simHref(e)} className="ml-act">{t.simulate} →</Link>
                 </li>
               ))}

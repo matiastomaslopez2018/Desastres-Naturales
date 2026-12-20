@@ -6,6 +6,7 @@ import { METHOD, T, isLang } from '@/lib/i18n';
 import { INTERPRETATIONS, METHOD_GROUPS } from '@/lib/methodSources';
 import { lastRuns } from '@/lib/server/db';
 import type { SourceKey } from '@/lib/types';
+import { siteOgImage } from '@/lib/seo';
 
 // Se genera una vez y queda guardada; se regenera en segundo plano una vez por día (ISR), sin ejecutar el servidor en cada visita.
 export const dynamic = 'force-static';
@@ -41,7 +42,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${t.method} · ${t.brand}`,
     description: t.methodMeta,
-    alternates: { canonical: `/${lang}/metodologia`, languages: { es: '/es/metodologia', en: '/en/metodologia' } },
+    alternates: { canonical: `/${lang}/metodologia`, languages: { es: '/es/metodologia', en: '/en/metodologia', 'x-default': '/es/metodologia' } },
+    openGraph: { title: `${t.method} · ${t.brand}`, description: t.methodMeta, type: 'website', siteName: t.brand, locale: lang === 'es' ? 'es_AR' : 'en_US', images: siteOgImage(lang, t.brand) },
+    twitter: { card: 'summary_large_image', images: siteOgImage(lang, t.brand) },
   };
 }
 

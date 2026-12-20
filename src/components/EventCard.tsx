@@ -68,7 +68,8 @@ export function EventCard({ lang, e, detail, detailLoading, onClose, actions, ts
       if (place !== e.title) add(t.origUsgs, e.title);
       addCountry();
       add(f.utc, fmtTime(lang, e.time, 'UTC'));
-      add(f.local, fmtTime(lang, e.time));
+      // La hora local depende del huso del visitante: el servidor la arma en UTC y el navegador la corrige al cargar.
+      rows.push({ label: f.local, value: <span suppressHydrationWarning>{fmtTime(lang, e.time)}</span> });
       add(f.depth, e.depth != null ? pm(e.depth, d.vErr, 'km', 1) : null);
       // El error horizontal va en una segunda línea para que la coordenada no se parta.
       rows.push({ label: f.coords, value: d.hErr != null ? <>{coords()}<br /><span className="ev-err">± {nf(d.hErr, 1)} km</span></> : coords() });
@@ -92,7 +93,8 @@ export function EventCard({ lang, e, detail, detailLoading, onClose, actions, ts
       if (places.length >= MULTI_COUNTRY_MIN) add(t.countriesRow, new Intl.ListFormat(lang, { type: 'conjunction' }).format(places));
       add(f.start, e.start ? fmtTime(lang, e.start, 'UTC') : fmtTime(lang, e.time, 'UTC'));
       add(f.end, e.src === 'NASA EONET' ? fmtTime(lang, e.time, 'UTC') : e.end ? fmtTime(lang, e.end, 'UTC') : null);
-      add(f.local, fmtTime(lang, e.time));
+      // La hora local depende del huso del visitante: el servidor la arma en UTC y el navegador la corrige al cargar.
+      rows.push({ label: f.local, value: <span suppressHydrationWarning>{fmtTime(lang, e.time)}</span> });
       add(f.status, e.src === 'NASA EONET' ? (e.closed ? t.closed : t.open) : null);
       add(f.severity, localSeverity(e.severity, lang));
       add(f.track, e.track ? nf(e.track.length) : null);
