@@ -27,7 +27,9 @@ export function seoEventTitle(lang: Lang, e: DisasterEvent): string {
   if (e.type === 'eq' && e.mag != null) {
     const m = fmtNum(lang, e.mag, 1);
     const place = where || localTitle(e, lang);
-    return lang === 'es' ? `Sismo de magnitud ${m} ${where ? 'en ' : ': '}${place}, ${day}` : `Magnitude ${m} earthquake ${where ? 'in ' : '— '}${place}, ${day}`;
+    // Sin país, el lugar ya trae su preposición ("al este de…", "a 78 km al E de…"): va seguido; si no, tras dos puntos.
+    const joinEs = where ? ' en ' : /^(al?|cerca|frente|en|sobre|bajo|\d)/i.test(place) ? ' ' : ': ';
+    return lang === 'es' ? `Sismo de magnitud ${m}${joinEs}${place}, ${day}` : `Magnitude ${m} earthquake ${where ? 'in ' : '— '}${place}, ${day}`;
   }
   const title = localTitle(e, lang);
   const inWhere = where && !title.toLowerCase().includes(where.toLowerCase()) ? (lang === 'es' ? ` en ${where}` : ` in ${where}`) : '';

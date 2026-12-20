@@ -6,6 +6,7 @@ import { countryName, countryPath } from '@/lib/countries';
 import { fmtNum } from '@/lib/format';
 import { T, isLang } from '@/lib/i18n';
 import { getRanking } from '@/lib/server/stats';
+import { siteOgImage } from '@/lib/seo';
 
 // Se genera una vez y queda guardada; se regenera en segundo plano cada hora (ISR), sin ejecutar el servidor en cada visita.
 export const dynamic = 'force-static';
@@ -21,7 +22,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${t.countriesTitle} · ${t.brand}`,
     description: t.countriesMeta,
-    alternates: { canonical: `/${lang}/paises`, languages: { es: '/es/paises', en: '/en/paises' } },
+    alternates: { canonical: `/${lang}/paises`, languages: { es: '/es/paises', en: '/en/paises', 'x-default': '/es/paises' } },
+    openGraph: { title: `${t.countriesTitle} · ${t.brand}`, description: t.countriesMeta, type: 'website', siteName: t.brand, locale: lang === 'es' ? 'es_AR' : 'en_US', images: siteOgImage(lang, t.brand) },
+    twitter: { card: 'summary_large_image', images: siteOgImage(lang, t.brand) },
   };
 }
 

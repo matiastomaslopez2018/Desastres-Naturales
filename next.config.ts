@@ -10,6 +10,14 @@ const nextConfig: NextConfig = {
   // Datos estáticos del mapa (GEM, losas, vectores, catálogos): caché larga en el navegador y en la CDN.
   async headers() {
     return [
+      // Cabeceras de seguridad para todo el sitio. El widget (/embed) queda afuera de la regla de marcos: está hecho para incrustarse.
+      { source: "/:path*", headers: [
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        { key: "Permissions-Policy", value: "camera=(), microphone=(), payment=(), usb=(), geolocation=(self)" },
+      ] },
+      { source: "/:lang(es|en)/:path*", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }] },
+      { source: "/:lang(es|en)", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }] },
       { source: "/data/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
       // Páginas que leen la URL (período, filtros): la red de Vercel guarda cada combinación 2 minutos y la sirve vieja hasta
       // una hora mientras la renueva, así el servidor no se ejecuta en cada visita ni con cada robot. Imágenes para redes: un día.
