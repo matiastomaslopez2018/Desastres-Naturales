@@ -279,7 +279,7 @@ export const METHOD_GROUPS: MethodGroup[] = [
     ],
   },
   {
-    title: { es: 'Alertas meteorológicas (Argentina)', en: 'Weather alerts (Argentina)' },
+    title: { es: 'Alertas meteorológicas (Argentina y países vecinos)', en: 'Weather alerts (Argentina and neighboring countries)' },
     sources: [
       {
         name: 'Servicio Meteorológico Nacional (SMN) · alertas en formato CAP', url: 'https://www.smn.gob.ar/alertas',
@@ -287,6 +287,13 @@ export const METHOD_GROUPS: MethodGroup[] = [
         freq: { es: 'El SMN las emite y actualiza varias veces por día; acá se leen cada 10 minutos.', en: 'The SMN issues and updates them several times a day; read here every 10 minutes.' },
         license: { es: 'Formato CAP (Common Alerting Protocol), pensado para que las alertas se difundan tal como las emite el organismo. Se reproduce el texto sin cambios, se cita al SMN y se enlaza su sitio.', en: 'CAP (Common Alerting Protocol) format, designed for alerts to be redistributed as issued. The text is reproduced unchanged, the SMN is credited and its site is linked.' },
         limits: { es: 'Puede haber hasta 15 minutos de demora respecto del SMN. Dentro de la zona, el fenómeno puede darse solo en algunos lugares. Ante una emergencia, seguí las indicaciones del SMN y de Defensa Civil.', en: 'May lag the SMN by up to 15 minutes. Within the area, the hazard may occur only in some places. In an emergency, follow the SMN and civil protection authorities.' },
+      },
+      {
+        name: 'INMET (Brasil), DMC (Chile), INUMET (Uruguay) y DMH (Paraguay) · alertas oficiales', url: 'https://severeweather.wmo.int/',
+        covers: { es: 'Avisos vigentes y próximos de los servicios meteorológicos de los países vecinos, con su zona y el texto oficial: INMET publica un listado con los polígonos; DMC, INUMET y DMH, archivos CAP (los de DMH, a través del repositorio de la OMM). Cada servicio tiene su escala: se muestran en la misma de tres colores (en Chile, aviso = amarilla, alerta = naranja, alarma = roja; en Brasil, perigo potencial, perigo y grande perigo).', en: 'Current and upcoming warnings from the weather services of neighboring countries, with their area and official text: INMET publishes a list with polygons; DMC, INUMET and DMH publish CAP files (DMH via the WMO repository). Each service has its own scale, mapped here to the same three colors (Chile: aviso = yellow, alerta = orange, alarma = red; Brazil: perigo potencial, perigo and grande perigo).' },
+        freq: { es: 'Se leen cada 15 minutos.', en: 'Read every 15 minutes.' },
+        license: { es: 'Alertas públicas para su difusión: la OMM indica que pueden reutilizarlas medios y otros sitios citando al servicio que las emite. Se reproduce el texto sin cambios (el de Brasil, en portugués), con el nombre del servicio y un enlace a su sitio.', en: 'Public alerts meant for dissemination: the WMO states they may be reused by media and other websites crediting the issuing service. The text is reproduced unchanged (Brazil’s in Portuguese), with the service’s name and a link to its site.' },
+        limits: { es: 'Puede haber hasta 20 minutos de demora. Las notificaciones push siguen siendo solo para las alertas naranjas y rojas del SMN. Ante una emergencia, seguí las indicaciones del servicio meteorológico y de la Defensa Civil de cada país.', en: 'May lag by up to 20 minutes. Push notifications are still only for SMN orange and red alerts. In an emergency, follow each country’s weather service and civil protection.' },
       },
     ],
   },

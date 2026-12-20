@@ -12,6 +12,8 @@ export type GlcSlide = { id: string; type: 'glc'; title: string; lon: number; la
 export type SmnAlertP = {
   id: string; type: 'smn'; title: string; level: 'yellow' | 'orange' | 'red'; lon: number; lat: number;
   onset: number; expires: number; description: string; instruction: string[]; geometry: GeoJSON.MultiPolygon;
+  /** Servicio que la emite (SMN, INMET, DMC, INUMET, DMH) y su página de alertas. */
+  src: string; web: string;
 };
 export type ColoredArea = { fill: string; stroke: string; geometry: GeoJSON.Geometry };
 
