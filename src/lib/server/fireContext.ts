@@ -1,6 +1,6 @@
 import 'server-only';
 import { decodeGrib2, valueAt } from './grib';
-import { firmsKey } from './firms';
+import { FIRMS_SOURCES, firmsKey } from './firms';
 import { kvCached } from './kvCache';
 
 /*
@@ -95,11 +95,11 @@ export async function firms7(lon: number, lat: number): Promise<FirePoint[] | 'n
   const key = firmsKey();
   if (!key) return 'nokey';
   const d = 0.4;
-  const r = await kvCached(`fire2:firms7:${r2(lon)}:${r2(lat)}:${Math.floor(Date.now() / (3 * 36e5))}`, 3 * 36e5, async () => {
+  const r = await kvCached(`fire3:firms7:${r2(lon)}:${r2(lat)}:${Math.floor(Date.now() / (3 * 36e5))}`, 3 * 36e5, async () => {
     // Un pedido por día: la API de área limita el rango de días de cada pedido.
     const area = `${(lon - d).toFixed(3)},${(lat - d).toFixed(3)},${(lon + d).toFixed(3)},${(lat + d).toFixed(3)}`;
     const texts = await Promise.all(Array.from({ length: 7 }, (_, k) => iso(Date.now() - k * DAY)).map(async (date) => {
-      const res = await fetch(`https://firms.modaps.eosdis.nasa.gov/api/area/csv/${key}/VIIRS_SNPP_NRT/${area}/1/${date}`, { signal: AbortSignal.timeout(30000) });
+      const res = await fetch(`https://firms.modaps.eosdis.nasa.gov/api/area/csv/${key}/${FIRMS_SOURCES[0]}/${area}/1/${date}`, { signal: AbortSignal.timeout(30000) });
       const body = await res.text();
       if (!res.ok || !/latitude/i.test(body.slice(0, 300))) throw new Error(`FIRMS ${res.status}: ${body.slice(0, 160)}`);
       return body;
