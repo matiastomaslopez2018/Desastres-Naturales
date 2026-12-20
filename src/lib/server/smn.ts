@@ -3,7 +3,7 @@ import { kvCached } from './kvCache';
 
 /*
  * Alertas meteorológicas del Servicio Meteorológico Nacional (Argentina), en el formato internacional CAP 1.2.
- * El SMN publica la lista de alertas vigentes y próximas en https://ssl.smn.gob.ar/CAP/AR.php, cada una con su
+ * El SMN publica la lista (un RSS) de alertas vigentes y próximas en https://ssl.smn.gob.ar/CAP/AR.php, cada una con su
  * archivo CAP: fenómeno, nivel (severity: Moderate = amarillo, Severe = naranja, Extreme = rojo), inicio y fin,
  * el polígono de la zona y qué hacer. Se leen cada 10 minutos.
  */
@@ -53,7 +53,8 @@ export function parseCap(raw: string, url: string, issuer: Issuer = SMN_ISSUER):
   const instruction = tag(info, 'instruction').split(/\s*\d+\s*-\s+/).map((s) => s.trim().replace(/\.$/, '')).filter(Boolean);
   return {
     id: tag(xml, 'identifier'), event: tag(info, 'event'), level,
-    sent: Date.parse(tag(xml, 'sent')), onset: Date.parse(tag(info, 'onset')), expires: Date.parse(tag(info, 'expires')),
+    // Los avisos a muy corto plazo no traen <onset>: rigen desde que se emiten.
+    sent: Date.parse(tag(xml, 'sent')), onset: Date.parse(tag(info, 'onset')) || Date.parse(tag(xml, 'sent')), expires: Date.parse(tag(info, 'expires')),
     description: tag(info, 'description'), instruction, polygons, lon, lat, url, src: issuer.src, iso3: issuer.iso3, web: issuer.web,
     // Mensajes anteriores que este reemplaza (CAP <references>: "emisor,identificador,fecha" separados por espacios).
     refs: tag(xml, 'references').split(/\s+/).map((r) => r.split(',')[1]).filter(Boolean),
@@ -62,14 +63,17 @@ export function parseCap(raw: string, url: string, issuer: Issuer = SMN_ISSUER):
 
 async function load(): Promise<SmnAlert[]> {
   const html = await get('https://ssl.smn.gob.ar/CAP/AR.php');
-  const urls = [...new Set([...html.matchAll(/href="(https:\/\/ssl\.smn\.gob\.ar\/feeds\/CAP\/xml_generados\/[^"]+\.xml)"/g)].map((m) => m[1]))].slice(0, 120);
+  // La lista es un RSS (antes era una página HTML): se toman los enlaces de las alertas por zona (xml_generados) y de los
+  // avisos a muy corto plazo (avisocortoplazo, tormentas de las próximas horas), estos primero.
+  const all = [...new Set([...html.matchAll(/(https:\/\/ssl\.smn\.gob\.ar\/feeds\/CAP\/(?:xml_generados|avisocortoplazo)\/[^"<\s]+\.xml)/g)].map((m) => m[1]))];
+  const urls = [...all.filter((u) => u.includes('/avisocortoplazo/')), ...all.filter((u) => !u.includes('/avisocortoplazo/'))].slice(0, 400);
   // Sin ningún archivo de alerta, la página no es la lista real (bloqueo o error del SMN): se trata como falla, para no
   // guardar "cero alertas" encima de las últimas buenas.
   if (!urls.length) throw new Error(`SMN AR.php sin enlaces CAP (${html.length} bytes): ${html.replace(/\s+/g, ' ').slice(0, 200)}`);
   const out: SmnAlert[] = [];
-  // De a 8 por vez, para no saturar al SMN.
-  for (let i = 0; i < urls.length; i += 8) {
-    const r = await Promise.allSettled(urls.slice(i, i + 8).map(async (u) => parseCap(await get(u), u)));
+  // De a 20 por vez: son ~300 archivos chicos y tienen que entrar en el tiempo que espera la página.
+  for (let i = 0; i < urls.length; i += 20) {
+    const r = await Promise.allSettled(urls.slice(i, i + 20).map(async (u) => parseCap(await get(u), u)));
     for (const x of r) if (x.status === 'fulfilled' && x.value) { const { refs: _refs, ...a } = x.value; void _refs; out.push(a); }
   }
   const now = Date.now();
