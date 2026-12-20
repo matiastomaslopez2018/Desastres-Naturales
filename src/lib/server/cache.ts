@@ -25,6 +25,26 @@ export async function cached<T>(key: string, ttlMs: number, load: () => Promise<
   return p;
 }
 
+export class DeadlineError extends Error {
+  constructor(ms: number) { super(`deadline ${ms} ms`); this.name = 'DeadlineError'; }
+}
+
+/** Mantiene viva la función de Vercel hasta que `p` termine (after() de Next); fuera de un pedido no hace nada. */
+export function keepAlive(p: Promise<unknown>): void {
+  const quiet = p.catch(() => {});
+  import('next/server').then((m) => m.after(() => quiet)).catch(() => {});
+}
+
+/**
+ * Espera `p` como mucho `ms`. Si no llega, rechaza con DeadlineError y `p` sigue en segundo plano: así una fuente
+ * lenta no hace esperar (ni cortar por tiempo) a quien visita la página.
+ */
+export function withDeadline<T>(p: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const late = new Promise<never>((_, reject) => { timer = setTimeout(() => { keepAlive(p); reject(new DeadlineError(ms)); }, ms); });
+  return Promise.race([p, late]).finally(() => clearTimeout(timer));
+}
+
 export class HttpError extends Error {
   constructor(public status: number, message: string) {
     super(message);
