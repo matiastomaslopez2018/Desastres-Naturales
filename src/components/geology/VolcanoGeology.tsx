@@ -141,7 +141,10 @@ export async function VolcanoGeology({ lang, v }: { lang: Lang; v: GvpVolcano })
           {translated ? (<>
             <p>{translated[0]}</p>
             <details className="geo-orig"><summary>{lang === 'es' ? 'Texto original (GVP)' : 'Original text (GVP)'}</summary><p lang="en">{summary[0]}</p></details>
-          </>) : <p lang="en">{summary[0]}</p>}
+          </>) : (<>
+            <p lang="en">{summary[0]}</p>
+            {lang === 'es' && <p className="ed-note">Texto en inglés del Smithsonian, todavía sin traducción propia · <a href={`https://translate.google.com/translate?sl=en&tl=es&u=${encodeURIComponent(gvp)}`} target="_blank" rel="noopener noreferrer">Traducir con Google ↗</a></p>}
+          </>)}
           <p className="ed-note"><a href={gvp} target="_blank" rel="noopener noreferrer">Smithsonian Global Volcanism Program ↗</a></p>
         </div>
       )}

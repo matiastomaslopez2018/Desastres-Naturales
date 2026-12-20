@@ -158,7 +158,7 @@ const DIR: Record<string, string> = {
 const DIRS = 'north|south|east|west|northeast|northwest|southeast|southwest';
 
 // Orden de las reglas: "X of (the)" y las costas antes que los adjetivos sueltos.
-const OF_RE = new RegExp(`^(${DIRS}) of (?:the )?(.+)$`);
+const OF_RE = new RegExp(`^(${DIRS}) of (?:the )?(.+)$`, 'i');
 const COAST_RE = new RegExp(`^(off|near) (?:the )?(?:(${DIRS}) )?coast of (?:the )?(.+)$`, 'i');
 const ADJ_RE = /^(central|(?:north|south|east|west|northeast|northwest|southeast|southwest)ern) (.+)$/i;
 // Brújula suelta solo en minúscula: en mayúscula es parte del nombre ("South Sandwich Islands").
@@ -180,7 +180,7 @@ export function translateRegion(place: string, country: (s: string) => string | 
   let m: RegExpExecArray | null;
   if ((m = OF_RE.exec(place))) {
     const r = base(m[2], country);
-    return r && `al ${DIR[m[1]]} ${de(r.entry)}${r.tail}`;
+    return r && `al ${DIR[m[1].toLowerCase()]} ${de(r.entry)}${r.tail}`;
   }
   if ((m = COAST_RE.exec(place))) {
     const r = base(m[3], country);

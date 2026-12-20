@@ -12,7 +12,7 @@ import { countryName } from '@/lib/countries';
 import { fmtCoords, fmtNum, fmtRel, fmtTime } from '@/lib/format';
 import { T, isLang } from '@/lib/i18n';
 import { alertTag, countryFromEnglish, localTitle, localTsunamiRegion, localVolcanoType } from '@/lib/localize';
-import { QUAKE_COUNTRIES, ROUTES, jsonLd, quakeCountryByIso, quakeCountryBySlug, routePath, type RouteKey } from '@/lib/seo';
+import { QUAKE_COUNTRIES, ROUTES, clipDescription, fullTitle, jsonLd, quakeCountryByIso, quakeCountryBySlug, routePath, siteOgImage, type RouteKey } from '@/lib/seo';
 import { SEO } from '@/lib/seoText';
 import { SITE_URL } from '@/lib/site';
 import { SHAPE, alertLevel, isHighlighted, relevance } from '@/lib/symbols';
@@ -44,13 +44,14 @@ export async function pageLang(params: Promise<{ lang: string }>, folder: Lang, 
 
 export function seoMeta(lang: Lang, key: RouteKey, title: string, description: string, sub?: Record<Lang, string>): Metadata {
   const path = (l: Lang) => routePath(l, key, sub?.[l]);
-  const full = `${title} · ${SEO[lang].suffix}`;
+  const full = fullTitle(title, SEO[lang].suffix);
+  const images = siteOgImage(lang, T[lang].brand);
   return {
     title: { absolute: full },
-    description,
+    description: clipDescription(description),
     alternates: { canonical: path(lang), languages: { es: path('es'), en: path('en'), 'x-default': path('es') } },
-    openGraph: { title: full, description, type: 'website', url: path(lang), siteName: T[lang].brand, locale: lang === 'es' ? 'es_AR' : 'en_US' },
-    twitter: { card: 'summary', title: full, description },
+    openGraph: { title: full, description, type: 'website', url: path(lang), siteName: T[lang].brand, locale: lang === 'es' ? 'es_AR' : 'en_US', images },
+    twitter: { card: 'summary_large_image', title: full, description, images },
   };
 }
 
@@ -354,14 +355,14 @@ export async function Tsunami({ lang }: { lang: Lang }) {
             <span className="ev-row-body">
               <span className="ed-list-title">{t.tsunamiLevel[m.level]} · {t.tsunamiCenterName[m.center] ?? m.center}</span>
               <span className="ed-list-meta">{localTsunamiRegion(m.region, lang)} · {fmtTime(lang, m.issued, 'UTC')}{m.magnitude != null ? ` · M ${fmtNum(lang, m.magnitude, 1)}` : ''} ↗</span>
-              {localTsunamiRegion(m.region, lang) !== m.region && <span className="ed-list-meta orig">{t.original}: {m.region}</span>}
+              {localTsunamiRegion(m.region, lang).toLowerCase() !== m.region.trim().toLowerCase() && <span className="ed-list-meta orig">{t.original}: {m.region}</span>}
             </span>
           </a>
         ))}
         <p className="ed-note">
           <a href="https://www.tsunami.gov/" target="_blank" rel="noopener noreferrer">NOAA · tsunami.gov ↗</a>
           {' · '}<a href="https://www.shoa.cl/" target="_blank" rel="noopener noreferrer">SHOA (Chile) ↗</a>
-          {' · '}<a href="https://www.jma.go.jp/jma/indexe.html" target="_blank" rel="noopener noreferrer">JMA (Japón / Japan) ↗</a>
+          {' · '}<a href="https://www.jma.go.jp/jma/indexe.html" target="_blank" rel="noopener noreferrer">{lang === 'es' ? 'JMA (Japón)' : 'JMA (Japan)'} ↗</a>
         </p>
       </section>
       <section>

@@ -30,6 +30,24 @@ export const ROUTES = {
 
 export type RouteKey = keyof typeof ROUTES;
 
+/** Largo que Google muestra entero en los resultados (título y descripción). */
+export const TITLE_MAX = 65, DESC_MAX = 160;
+
+/** Título con el nombre del sitio al final, salvo que así pase el largo que Google muestra entero. */
+export const fullTitle = (title: string, brand: string) => (`${title} · ${brand}`.length <= TITLE_MAX ? `${title} · ${brand}` : title);
+
+/** Descripción para buscadores: entera si entra; si no, cortada en el final de una oración o de una palabra. */
+export function clipDescription(text: string, max = DESC_MAX): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('; '), cut.lastIndexOf(': '));
+  if (end >= max * 0.55) return cut.slice(0, end + 1).replace(/[;:]$/, '.');
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:·\s]+$/, '')}…`;
+}
+
+/** Imagen para redes del sitio (app/[lang]/opengraph-image): las páginas que definen su propio openGraph la pierden si no la nombran. */
+export const siteOgImage = (lang: Lang, alt: string) => [{ url: `/${lang}/opengraph-image`, width: 1200, height: 630, alt }];
+
 /** Ruta de una sección (y sub-ruta opcional, ya con su slug en ese idioma). */
 export const routePath = (lang: Lang, key: RouteKey, sub?: string) => `/${lang}/${ROUTES[key][lang]}${sub ? `/${sub}` : ''}`;
 

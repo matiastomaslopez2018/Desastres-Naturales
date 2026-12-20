@@ -253,7 +253,10 @@ export function localTsunamiRegion(region: string, lang: Lang): string {
 }
 
 function tsunamiRegion(raw: string, lang: Lang): string {
-  const mi = /^(\d+(?:\.\d+)?)\s+miles?\s+([NSEW]{1,3})\s+of\s+(.+)$/i.exec(raw);
+  // El PTWC escribe 'ABOUT 16 MILES EAST OF GUGUAN': se lleva a la forma '16 miles E of Guguan'.
+  const COMPASS: Record<string, string> = { north: 'N', south: 'S', east: 'E', west: 'W', northeast: 'NE', northwest: 'NW', southeast: 'SE', southwest: 'SW' };
+  const norm = raw.replace(/^about\s+/i, '').replace(/\b(north|south)?(east|west)?\b(?=\s+of\s)/i, (w) => COMPASS[w.toLowerCase()] ?? w);
+  const mi = /^(\d+(?:\.\d+)?)\s+miles?\s+([NSEW]{1,3})\s+of\s+(.+)$/i.exec(norm);
   if (mi) {
     const km = Math.round(+mi[1] * MI_KM), place = placeWithCountry(titleCase(mi[3]), lang);
     return lang === 'es'
@@ -275,6 +278,9 @@ function tsunamiRegion(raw: string, lang: Lang): string {
   if (m) return `Cerca de la costa de ${placeWithCountry(m[1], lang)}`;
   m = /^(central|northern|southern|eastern|western) (.+)$/i.exec(s);
   if (m) return `${ADJ_ES[m[1].toLowerCase()].replace(/^./, (c) => c.toUpperCase())} ${placeWithCountry(m[2], lang)}`;
+  // 'Near the Kuril Islands, Russia': solo si el lugar tiene traducción (si no, queda el original entero).
+  m = /^near (?:the )?(.+)$/i.exec(s);
+  if (m) { const p = localPlace(m[1], lang); if (p !== m[1]) return `Cerca de ${p.replace(/^Islas /, 'las islas ').replace(/^Isla /, 'la isla ')}`; }
   m = /^(.+) islands? region$/i.exec(s);
   if (m) return `Región de las islas ${m[1]}`;
   return raw;
