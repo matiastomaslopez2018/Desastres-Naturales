@@ -3,20 +3,34 @@ import { kvCached } from './kvCache';
 import type { HeatBin } from '../types';
 
 /*
- * NASA FIRMS: focos de calor activos detectados por satélite (VIIRS S-NPP 375 m).
+ * NASA FIRMS: focos de calor activos detectados por satélite (VIIRS 375 m). Se usa NOAA-20 y, si no trae datos,
+ * NOAA-21 y Suomi NPP: en diciembre de 2026 Suomi NPP dejó de publicar focos y la capa quedó vacía.
  * Requiere una MAP_KEY gratuita (FIRMS_MAP_KEY). FIRMS entrega días UTC enteros: se piden los dos últimos
  * (el de hoy arranca vacío a las 00:00 UTC), se dejan los focos de las últimas 24 h y se agregan en celdas de 0,25° (cantidad de focos, FRP máxima y total) para dibujar
  * un mapa de calor: con decenas de miles de focos por día, un punto por foco no se lee.
  * Es una capa separada de los incendios de NASA EONET (que son eventos, no focos).
  */
 
-const SOURCE = 'VIIRS_SNPP_NRT';
+/** Satélites VIIRS en orden de preferencia: se usa el primero que tenga focos. */
+export const FIRMS_SOURCES = ['VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT', 'VIIRS_SNPP_NRT'] as const;
 const CELL = 0.25;
 
 export const firmsKey = () => process.env.FIRMS_MAP_KEY?.trim() || null;
 
-async function load(key: string): Promise<HeatBin[]> {
-  const url = `https://firms.modaps.eosdis.nasa.gov/api/area/csv/${encodeURIComponent(key)}/${SOURCE}/world/2`;
+async function load(key: string): Promise<{ bins: HeatBin[]; source: string }> {
+  let last: { bins: HeatBin[]; source: string } | null = null, error: unknown = null;
+  for (const source of FIRMS_SOURCES) {
+    try {
+      last = { bins: await loadSource(key, source), source };
+      if (last.bins.length) return last;
+    } catch (err) { error = err; }
+  }
+  if (last) return last;
+  throw error;
+}
+
+async function loadSource(key: string, source: string): Promise<HeatBin[]> {
+  const url = `https://firms.modaps.eosdis.nasa.gov/api/area/csv/${encodeURIComponent(key)}/${source}/world/2`;
   const res = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(50000) });
   const text = await res.text();
   if (!res.ok || !/latitude/i.test(text.slice(0, 300))) throw new Error(`FIRMS ${res.status}: ${text.slice(0, 160)}`);
@@ -49,6 +63,6 @@ async function load(key: string): Promise<HeatBin[]> {
 export async function getHeat() {
   const key = firmsKey();
   if (!key) return null;
-  const r = await kvCached('firms:viirs:24h', 30 * 6e4, () => load(key));
-  return { bins: r.value, fetchedAt: r.at, stale: r.stale, source: SOURCE };
+  const r = await kvCached('firms:viirs:24h:v2', 30 * 6e4, () => load(key));
+  return { bins: r.value.bins, fetchedAt: r.at, stale: r.stale, source: r.value.source };
 }
