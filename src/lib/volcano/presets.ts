@@ -84,6 +84,12 @@ export const VOLCANOES: Volcano[] = [
     note: { es: 'El 18 de mayo de 1980 colapsó su flanco norte y siguió una erupción pliniana de unas 9 horas. El GVP hoy lo mide en 2.549 m (antes medía 2.950 m).', en: 'On 18 May 1980 its north flank collapsed, followed by a Plinian eruption lasting about 9 hours. Today the GVP gives 2,549 m (it was 2,950 m before).' },
   },
   {
+    id: 'taal', gvp: 273070, name: 'Taal', country: { es: 'Filipinas', en: 'Philippines' }, type: 'caldera',
+    lon: 120.9965, lat: 14.0115, elev: 311, boxKm: 16,
+    places: [['Talisay', 121.02, 14.093], ['Tagaytay', 120.962, 14.115], ['Tanauan', 121.15, 14.086], ['Lipa', 121.163, 13.941], ['Lemery', 120.893, 13.917], ['Batangas', 121.058, 13.757], ['Calamba', 121.165, 14.212], ['Manila', 120.984, 14.6], ['Lucena', 121.617, 13.931]],
+    note: { es: 'Una isla volcánica dentro del lago de una caldera, a 65 km de Manila. En enero de 2020 explotó después de 43 años de calma.', en: 'A volcanic island inside a caldera lake, 65 km from Manila. In January 2020 it exploded after 43 years of quiet.' },
+  },
+  {
     id: 'pinatubo', gvp: 273083, name: 'Pinatubo', country: { es: 'Filipinas', en: 'Philippines' }, type: 'strato',
     lon: 120.35, lat: 15.13, elev: 1486, boxKm: 18,
     places: [['Ángeles', 120.584, 15.145], ['Base Aérea Clark', 120.55, 15.18], ['San Fernando', 120.69, 15.03], ['Tarlac', 120.59, 15.48], ['Olongapo', 120.28, 14.83], ['Iba', 119.98, 15.33], ['Manila', 120.984, 14.599], ['Baguio', 120.6, 16.41]],

@@ -6,7 +6,9 @@
  */
 const NUM = (x: number) => (Number.isInteger(x) ? `${x}.` : String(x));
 export type Frames = { /** Recorrido del deslizamiento hacia +x (km). */ run: number; /** Alto que falta cuando el cono empieza a crecer (km). */ grow: number;
-  /** La foto sirve para toda la isla en todos los cuadros: solo se pinta donde el relieve es distinto del actual. */ photo?: boolean; /** Profundidad del mar en los bordes del bloque (km), 0,6 si falta. */ deep?: number };
+  /** La foto sirve para toda la isla en todos los cuadros: solo se pinta donde el relieve es distinto del actual. */ photo?: boolean; /** Profundidad del mar en los bordes del bloque (km), 0,6 si falta. */ deep?: number;
+  /** Volcán en un lago, con otro lago en el cráter: radio del cráter (km) y cuánto baja su agua entre los cuadros 0 y 1 (vuelve entre 1 y 2). El agua del último cuadro es turquesa. */ pond?: { r: number; drop: number };
+  /** `photo2.jpg`: la isla tapada de ceniza, que se ve en el cuadro 1 hasta `photo2` km del centro. */ photo2?: number };
 
 /** Necesita la declaración de huv() y uEpoch. rel4() = los cuatro primeros cuadros; last() = el último; framesH() = altura; de dónde viene cada roca, en srcOf(). */
 export const framesGLSL = (m: Frames) => `
@@ -37,16 +39,16 @@ export const waveGLSL = `
     return rip+a*w*(1.-smoothstep(9.,14.,R)); }`;
 
 /** La ola sobre el fondo: donde hay poca agua el valle de la ola no llega a secar el mar, porque la altura está exagerada. */
-const waveOn = `float waveOn(vec2 p){ float w=waveAt(p), b=hgt(p); return b<0.?max(w,b*.5):max(w,-.004); }`;
+const waveOn = (m: Frames) => `float waveOn(vec2 p){ float w=waveAt(p)${m.pond ? '*.45' : ''}, b=hgt(p);${m.pond ? ` if(length(p)<${NUM(m.pond.r)}) return w*.5-${NUM(m.pond.drop)}*smoothstep(0.,.8,uEpoch)*(1.-smoothstep(1.2,2.,uEpoch));` : ''} return b<0.?max(w,b*.5):max(w,-.004); }`;
 
 const TONE = `
     #include <tonemapping_fragment>
     #include <colorspace_fragment>`;
 /** Superficie del mar. */
-export const seaVert = (height: string) => `uniform float uTime; varying vec3 vP; ${height}${waveGLSL}${waveOn} void main(){ vec3 q=vec3(position.x,waveOn(position.xz),position.z); vP=q; gl_Position=projectionMatrix*viewMatrix*vec4(q,1.); }`;
-export const seaFrag = (noise: string, height: string) => `
+export const seaVert = (m: Frames, height: string) => `uniform float uTime; varying vec3 vP; ${height}${waveGLSL}${waveOn(m)} void main(){ vec3 q=vec3(position.x,waveOn(position.xz),position.z); vP=q; gl_Position=projectionMatrix*viewMatrix*vec4(q,1.); }`;
+export const seaFrag = (m: Frames, noise: string, height: string) => `
   varying vec3 vP; uniform float uTime,uCut,uNight,uLahar,uFront; uniform vec3 uSun; uniform sampler2D uFlow;
-  ${noise}${height}${waveGLSL}${waveOn}
+  ${noise}${height}${waveGLSL}${waveOn(m)}
   void main(){
     if(vP.z>uCut) discard;
     float d=vP.y-hgt(vP.xz); if(d<0.) discard;
@@ -54,17 +56,17 @@ export const seaFrag = (noise: string, height: string) => `
     vec3 N=normalize(vec3(w0-waveAt(vP.xz+e.xy),.05,w0-waveAt(vP.xz+e.yx)));
     vec2 q=vP.xz*9.; N.xz+=k*.16*vec2(fbm(vec3(q+uTime*.25,uTime*.12))-.47,fbm(vec3(q+31.-uTime*.2,uTime*.12))-.47); N.xz+=k*.10*vec2(vn(vec3(q*6.+uTime,2.))-.5,vn(vec3(q*6.-uTime,8.))-.5); N=normalize(N);
     vec3 V=normalize(cameraPosition-vP); float fr=.03+.97*pow(1.-max(0.,dot(N,V)),5.), sp=pow(max(0.,dot(reflect(-uSun,N),V)),90.), day=mix(1.,.13,uNight);
-    vec3 c=mix(vec3(.060,.190,.190),vec3(.008,.050,.085),smoothstep(0.,.11,d)); c*=.75+.5*max(0.,dot(N,uSun))+.25*fbm(vec3(vP.xz*.7,1.));
-    c+=vec3(.05,.13,.14)*clamp(w0*9.,0.,1.); c=mix(c,vec3(.42,.55,.66),fr*.75); c+=vec3(1.,.93,.80)*sp*.55;
+    vec3 c=mix(vec3(.060,.190,.190),vec3(.008,.050,.085),smoothstep(0.,.11,d));${m.pond ? ` { float pd=1.-smoothstep(${NUM(m.pond.r - 0.05)},${NUM(m.pond.r)},length(vP.xz)); c=mix(c,vec3(.020,.062,.058),(1.-pd)*.55); c=mix(c,mix(vec3(.030,.085,.070),vec3(.150,.455,.500)*(.88+.24*fbm(vec3(vP.xz*2.6,3.))),smoothstep(2.,3.2,uEpoch)),pd); }` : ''} c*=.75+.5*max(0.,dot(N,uSun))+.25*fbm(vec3(vP.xz*.7,1.));
+    c+=vec3(.05,.13,.14)*clamp(w0*9.,0.,1.); float pk=${m.pond ? `1.-.65*(1.-smoothstep(${NUM(m.pond.r - 0.05)},${NUM(m.pond.r)},length(vP.xz)))` : '1.'}; c=mix(c,vec3(.42,.55,.66),fr*.75*pk); c+=vec3(1.,.93,.80)*sp*.55*pk*pk;
     // Espuma en la orilla y en la cresta de la ola.
     float cr=smoothstep(.030,.075,w0)*smoothstep(.35,.62,fbm(vec3(vP.xz*7.,uTime*.5))), so=(1.-smoothstep(.0015,.0075+.10*max(0.,w0),d))*smoothstep(.30,.55,fbm(vec3(vP.xz*16.,uTime*.35))+.12); c=mix(c,vec3(.80,.86,.88),clamp(max(cr*.8,so*.75),0.,1.));
     // Nube ardiente sobre el agua: la tapa de ceniza y vapor.
     vec4 fw=texture2D(uFlow,vec2((8.-vP.x)/16.,(8.-vP.z)/16.)); float on=step(.01,uLahar)*smoothstep(0.,.5,uLahar-fw.r)*smoothstep(.02,.35,fw.g); c=mix(c,vec3(.40,.375,.35)*(.5+.8*fbm(vec3(vP.xz*5.,uTime*.4))),on*.9);
     float al=mix(.42,.90,smoothstep(0.,.075,d)); gl_FragColor=vec4(c*day,clamp(max(al,max(cr,so)*.9)+on,0.,1.));${TONE} }`;
 /** Cara del agua en el corte y en las paredes del bloque. */
-export const seaWallFrag = (noise: string, height: string) => `
+export const seaWallFrag = (m: Frames, noise: string, height: string) => `
   varying vec3 vP; varying vec3 vN; uniform float uTime,uCut,uNight; uniform int uFace;
-  ${noise}${height}${waveGLSL}${waveOn}
+  ${noise}${height}${waveGLSL}${waveOn(m)}
   void main(){
     if(uFace==0){ if(uCut>7.99) discard; } else if(vP.z>uCut+.0005) discard;
     float w=waveOn(vP.xz); if(vP.y>w||vP.y<hgt(vP.xz)) discard;
@@ -73,9 +75,10 @@ export const seaWallFrag = (noise: string, height: string) => `
 
 /** Pintura del suelo. La foto es del último cuadro: en los demás, y bajo el agua, se pinta. */
 /** Con `photo`: la foto vale donde el relieve es el de hoy; lo demás es ladera vieja, corte recién abierto o escoria suelta. */
-const photoPaint = `
+const photoPaint = (m: Frames) => `
   { float nw=last(vW.xz), ep=uEpoch, far=clamp(tpx*45.,0.,1.), wt; vec3 so=srcOf(vW,wt); float df=smoothstep(.006,.026,abs(vW.y-nw)), seen=smoothstep(.0008,.004,nw);
   float blk=mix(vn(so*vec3(75.,60.,75.)),.5,far), bd=mix(vn(vec3(so.x*3.,so.y*60.+so.x*22.,so.z*3.)),.5,far*.5), veg=smoothstep(.38,.62,fbm(so*vec3(4.,2.,4.)+7.));
+  ${m.photo2 ? `float ph=clamp(1.-abs(ep-1.),0.,1.)*(1.-smoothstep(${NUM(m.photo2 - 1.6)},${NUM(m.photo2)},length(vW.xz-vec2(.3,0.)))); vec3 s2=pow(texture2D(uPhoto2,tuv).rgb,vec3(.92))*1.35; tc=mix(tc,s2*mix(1.,.72+.56*tn,.6),ph);` : ''}
   vec3 sco=mix(vec3(.088,.078,.076),vec3(.190,.135,.110),smoothstep(.38,.70,fbm(so*vec3(5.,7.,5.)+6.)))*(.45+.7*tn+.35*blk);
   vec3 cut=mix(vec3(.135,.108,.094),vec3(.330,.215,.140),smoothstep(.32,.68,bd))*(.5+.9*tn);
   vec3 old=mix(vec3(.150,.110,.075),vec3(.085,.100,.042),veg)*(.5+1.*tn);
@@ -84,8 +87,12 @@ const photoPaint = `
   // Luz rasante solo para el fondo: a esta escala las formas son suaves y con la luz normal no se ven.
   { vec3 sn=normalize(cross(dFdx(vW),dFdy(vW))); sn*=sign(sn.y); bed*=clamp(1.+3.2*dot(sn.xz,normalize(vec2(-.35,1.))),.35,1.7); }
   bed=mix(bed,vec3(.110,.092,.084)*(.55+.9*tn),smoothstep(.30,.60,1.-abs(normalize(cross(dFdx(vW),dFdy(vW))).y))*.35); bed=mix(bed,mix(cut,sco,.5)*1.1,df*.75);
+  ${m.pond ? `// Piso del cráter sin agua: barro y ceniza grises, con azufre en los bordes de las bocas.
+  vec3 mudc=mix(vec3(.225,.205,.180),vec3(.400,.365,.300),smoothstep(.32,.68,fbm(vW*vec3(9.,20.,9.))))*(.5+.75*tn+.2*blk);
+  { vec3 mn=normalize(cross(dFdx(vW),dFdy(vW))); mn*=sign(mn.y); mudc*=clamp(1.+2.1*dot(mn.xz,normalize(vec2(-.6,1.))),.30,1.75)*mix(1.,.55,smoothstep(.07,.135,-vW.y)); float slf=smoothstep(.54,.66,fbm(vW*vec3(6.,3.,6.)+5.))*smoothstep(.09,.05,-vW.y); mudc=mix(mudc,vec3(.52,.44,.14)*(.6+.7*tn),slf*.5); }
+  bed*=.42; bed=mix(bed,mudc,(1.-smoothstep(${NUM(m.pond.r - 0.05)},${NUM(m.pond.r)},length(vW.xz)))*smoothstep(0.,.5,ep)); { float inp=1.-smoothstep(${NUM(m.pond.r - 0.05)},${NUM(m.pond.r)},length(vW.xz)); pn=mix(pn,mudc,inp*smoothstep(0.,.5,ep)); } df*=smoothstep(.01,.03,abs(vW.y-nw));` : ''}
   tc=mix(bed,mix(pn,tc,seen*(1.-df)),smoothstep(-.004,.003,vW.y)); }`;
-export const framesPaint = (m: Frames) => m.photo ? photoPaint : `
+export const framesPaint = (m: Frames) => m.photo ? photoPaint(m) : `
   { vec4 fa=rel4(vW.xz); float nw=last(vW.xz), ep=uEpoch, stp=1.-abs(normalize(cross(dFdx(vW),dFdy(vW))).y), far=clamp(tpx*45.,0.,1.), rr=length(vW.xz), wt; vec3 so=srcOf(vW,wt);
   float on=fbm(so*vec3(3.,0.,3.)+3.), blk=mix(vn(so*vec3(75.,60.,75.)),.5,far), ctr=1.-smoothstep(1.75,1.95,rr), seen=smoothstep(.0008,.004,nw)*smoothstep(-.02,.02,sat.r-sat.b*.92);
   vec3 wood=mix(vec3(.030,.056,.020),vec3(.046,.074,.026),smoothstep(.2,.8,fbm(so*vec3(7.,3.,7.)+3.)))*(.45+1.2*tn)*(.7+.6*tm), rock=mix(vec3(.105,.092,.084),vec3(.225,.180,.145),smoothstep(.35,.68,fbm(so*5.+2.)))*(.45+.9*tn);

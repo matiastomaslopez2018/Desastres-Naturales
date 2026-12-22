@@ -67,7 +67,7 @@ const OUT = `
 export const rockVert = 'varying vec3 vP; varying vec3 vN; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*w; }';
 
 /** Mar, con `frames`: superficie y caras del corte. */
-export const seaVert = (m: InsideModel) => sv(height(m)), seaFrag = (m: InsideModel) => sf(NOISE, height(m)), seaWallFrag = (m: InsideModel) => swf(NOISE, height(m));
+export const seaVert = (m: InsideModel) => sv(m.frames!, height(m)), seaFrag = (m: InsideModel) => sf(m.frames!, NOISE, height(m)), seaWallFrag = (m: InsideModel) => swf(m.frames!, NOISE, height(m));
 
 /** Radio de la pared del cráter a la altura y, y superficie del domo chato: abombada y con borde empinado; al hundirse, el centro baja como un pistón. */
 const wallR = (c: Crater) => `float wallR(float y){ float t=(y-${f(c.floor)})/${f(+(c.rim - c.floor).toFixed(4))}; return ${f(c.r0 + 0.001)}+${f(+(c.r1 - c.r0).toFixed(4))}*(.5+(t-.5)*.68); }`;
@@ -267,7 +267,7 @@ export const bgFrag = `varying vec2 v; uniform float uNight,uDeep; void main(){ 
     gl_FragColor=vec4(mix(mix(d,n,uNight),k,uDeep),1.);${OUT}`;
 
 /** Terreno: se suma al material estándar de three.js. */
-export const terrainPars = (m: InsideModel) => `uniform float uCut,uTime,uLahar,uNight,uGlow,uKind,uAshfall,uIce,uGrow,uPulse; uniform sampler2D uFlow; varying vec3 vW; varying vec2 vG; ${m.epochs?.lava ? epoch(m.epochs) : m.frames ? height(m) : 'uniform float uEpoch;'} ${NOISE}${m.epochs?.slide ? `uniform float uBulge; varying vec3 vO; float n3x(vec3 p){ return vn(p*vec3(3.,0.,3.)); } ${slideRun(m.epochs.slide)}` : ''}`;
+export const terrainPars = (m: InsideModel) => `${m.frames?.photo2 ? 'uniform sampler2D uPhoto2; ' : ''}uniform float uCut,uTime,uLahar,uNight,uGlow,uKind,uAshfall,uIce,uGrow,uPulse; uniform sampler2D uFlow; varying vec3 vW; varying vec2 vG; ${m.epochs?.lava ? epoch(m.epochs) : m.frames ? height(m) : 'uniform float uEpoch;'} ${NOISE}${m.epochs?.slide ? `uniform float uBulge; varying vec3 vO; float n3x(vec3 p){ return vn(p*vec3(3.,0.,3.)); } ${slideRun(m.epochs.slide)}` : ''}`;
 /** Vértices del terreno que crece: mezcla la altura y la normal de antes y de ahora, y suma la espina. vG = avance y lava nueva (km). */
 export const terrainVertPars = (m: InsideModel) => `varying vec3 vW; varying vec2 vG; ${m.frames ? height(m) : ''}${m.dome ? `attribute float yb; attribute vec3 nb; ${grow(m.dome)}` : ''}${m.epochs ? `attribute float yb,yp; attribute vec3 nb,np; ${epoch(m.epochs)}` : ''}${m.epochs?.slide ? `uniform sampler2D uH; uniform float uBulge; varying vec3 vO; vec2 huv(vec2 p){ return vec2((8.-p.x)/16., (8.-p.y)/16.)*(640./641.)+.5/641.; } vec3 relief(vec2 p){ return texture2D(uH,huv(p)).rgb; } ${slideGLSL(m.epochs.slide)}` : ''}`;
 export const terrainNormal = (m: InsideModel) => (m.frames ? `float fh=hgt(position.xz); const float ee=.022; vec3 objectNormal=normalize(vec3(hgt(position.xz-vec2(ee,0.))-hgt(position.xz+vec2(ee,0.)),2.*ee,hgt(position.xz-vec2(0.,ee))-hgt(position.xz+vec2(0.,ee))));` : m.epochs?.slide ? `vec3 objectNormal=normal; vec3 so=position; float smv=0., sh=position.y;

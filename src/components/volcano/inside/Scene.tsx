@@ -233,7 +233,9 @@ export default function InsideScene(props: InsideProps) {
         g2.computeVertexNormals(); geo.setAttribute('yb', new THREE.BufferAttribute(yb, 1)); geo.setAttribute('nb', g2.attributes.normal); g2.dispose();
       }
       const mat = keep(new THREE.MeshStandardMaterial({ map, roughness: 0.94, metalness: 0, side: THREE.DoubleSide })); mat.defines = { ...mat.defines, ...defs(5) };
+      const map2 = G3.frames?.photo2 ? keep(await new THREE.TextureLoader().loadAsync(`${P.dataUrl}/photo2.jpg`)) : null; if (!alive) return; if (map2) { map2.colorSpace = THREE.SRGBColorSpace; map2.anisotropy = map.anisotropy; }
       mat.onBeforeCompile = (sh) => {
+        if (map2) sh.uniforms.uPhoto2 = { value: map2 };
         Object.assign(sh.uniforms, { uCut: u.uCut, uTime: u.uTime, uLahar: u.uLahar, uFlow: u.uFlow, uNight: u.uNight, uGlow: u.uGlow, uKind: u.uKind, uAshfall: u.uAshfall, uIce: u.uIce, uGrow: u.uGrow, uSpine: u.uSpine, uPulse: u.uPulse, uEpoch: u.uEpoch, uBulge: u.uBulge, uH: u.uH, uH2: u.uH2 });
         sh.vertexShader = S.terrainVertPars(G3) + '\n' + sh.vertexShader.replace('#include <beginnormal_vertex>', S.terrainNormal(G3)).replace('#include <begin_vertex>', S.terrainVert(G3));
         sh.fragmentShader = S.terrainPars(G3) + '\n' + sh.fragmentShader.replace('#include <map_fragment>', S.terrainMap(G3)).replace('#include <emissivemap_fragment>', S.terrainEmis(G3));
