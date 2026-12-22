@@ -5,14 +5,16 @@
  *   npx tsx scripts/volcano-flows.ts villarrica [radio de salida en km] ["--desde=x,z;x,z"]
  * Con --desde los caminos salen de esos puntos y no del anillo: para una boca en el flanco o un domo que se desborda por un solo lado.
  * Con --hasta=x,z;x,z la lava queda en un pozo cerrado: va del primer punto de --desde a cada destino por donde menos sube el relieve.
+ * Con --juego=nombre se guarda como un juego aparte (la etapa lo elige con `flowSet`) y los otros juegos del archivo quedan como están.
  * Formato: { paths: [{ s0, q, p: [[x, z], …] }] } en km (x al oeste, z al norte), s0 = recorrido previo, q = cuántas salidas junta.
  */
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), from = process.argv.find((a) => a.startsWith('--desde='))?.slice(8).split(';').map((p) => p.split(',').map(Number));
 const goals = process.argv.find((a) => a.startsWith('--hasta='))?.slice(8).split(';').map((p) => p.split(',').map(Number));
+const set = process.argv.find((a) => a.startsWith('--juego='))?.slice(8);
 const id = args[0] ?? 'villarrica', R0 = Number(args[1] ?? 1.3), STARTS = 72, SIZE = 16;
 const dir = join(process.cwd(), 'public', 'data', 'volcano', id);
 
@@ -68,7 +70,7 @@ async function main() {
     return { s0: o.s0, q: o.q, p: p.filter((_, i) => goals || i % 2 === 0 || i === p.length - 1).map((c) => c.map((x) => Math.round(x * 1000) / 1000)) };
   });
   // Los cauces largos que juntan una sola salida no llevarían caudal: se descartan.
-  const keep = paths.filter((p) => from || p.q > 1 || p.p.length < 60), s = JSON.stringify({ paths: keep }); writeFileSync(join(dir, 'flows.json'), s);
+  const keep = paths.filter((p) => from || p.q > 1 || p.p.length < 60), file = join(dir, 'flows.json'), others = set && existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as { paths: { set?: string }[] }).paths.filter((p) => p.set && p.set !== set) : [], s = JSON.stringify({ paths: [...others, ...keep.map((p) => (set ? { set, ...p } : p))] }); writeFileSync(join(dir, 'flows.json'), s);
   console.log(id, keep.length, 'cauces', (s.length / 1024).toFixed(0), 'kB');
 }
 void main();

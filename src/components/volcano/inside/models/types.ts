@@ -29,6 +29,7 @@ export type InsideModel = {
    * el pozo se llena de lava, con la superficie a nivel entre `fill[0]` y `fill[1]` (km). El cráter tallado y su lago solo existen en la época 0.
    */
   epochs?: { fill?: [number, number];
+    /** De 1 a 2 crece un cono dentro del pozo (en vez de llenarse de lava a nivel) y las ciudades de la foto se pintan de campo en las épocas anteriores a la de hoy. */ cone?: boolean;
     /**
      * La ladera del lado −x se derrumba entre las épocas 0 y 1 (ver slide.ts). `planes` = por dónde sale a la superficie cada plano (x, y), `slope` su
      * pendiente, `region` = hasta dónde llega lo que falta (−x, +x, ±z), `toe` = pie de la ladera. `bulge` = hinchazón previa: centro, radio, alto y grieta de la cima.

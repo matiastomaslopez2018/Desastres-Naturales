@@ -20,6 +20,7 @@ export type InsideStage = {
   /** Cuánto se infla el reservorio somero (exagerado para que se vea). */ swell: number;
   lahar?: boolean;
   /** Qué corre por los cauces de flows.json: barro (igual que `lahar`), lava o una nube ardiente de ceniza y bloques. */ flow?: 'mud' | 'lava' | 'ash';
+  /** Si flows.json tiene varios juegos de cauces, cuál usa la etapa. */ flowSet?: string;
   /** Recorrido en el que se detiene el flujo, en km. */ flowKm?: number;
   /** El magma sube (o baja) desde esta altura hasta `lake` en unos segundos, y se repite. */ lakeFrom?: number;
   /** Explosiones sueltas: la pluma y la fuente salen de golpe cada tantos segundos, en vez de sin pausa. */ burst?: number;
