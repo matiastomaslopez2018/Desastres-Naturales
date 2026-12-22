@@ -2,6 +2,7 @@ import type { Lang } from '@/lib/types';
 import type { VolcanoStudyData } from '@/lib/volcano/study/types';
 import { cite, numberRefs } from '@/lib/volcano/study/cite';
 import { InsideViewer } from './InsideViewer';
+import { RangeChart } from './RangeChart';
 
 const TX = {
   es: { h: (n: string) => `${n} por dentro`, basis: 'Qué es dato y qué es dibujo en el modelo', erup: 'Erupciones históricas destacadas', refs: 'Trabajos citados',
@@ -16,7 +17,7 @@ const TX = {
 
 /** Estudio de un volcán: modelo 3D por etapas, texto con citas, erupciones y fuentes. */
 export function VolcanoStudy({ lang, name, d }: { lang: Lang; name: string; d: VolcanoStudyData }) {
-  const t = TX[lang], paras = d.sections.flatMap((s) => s.p);
+  const t = TX[lang], paras = d.sections.flatMap((s) => [...s.p, ...(s.charts ?? []).flatMap((g) => g.rows.map((r) => r.name))]);
   const nums = numberRefs([...d.stages.map((s) => s.text.es), ...paras.map((p) => p.es), ...d.eruptions.map((e) => e.what.es)], d.refs);
   const c = (x: string) => cite(x, nums);
   const date = new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(d.imageDate));
@@ -24,14 +25,14 @@ export function VolcanoStudy({ lang, name, d }: { lang: Lang; name: string; d: V
     <section className="vst">
       <h2 className="ed-h3">{t.h(name)}</h2>
       <p className="vst-intro">{d.intro[lang]}</p>
-      <InsideViewer lang={lang} dataUrl={d.dataUrl} stages={d.stages} marks={d.marks} nums={nums} />
+      <InsideViewer lang={lang} dataUrl={d.dataUrl} model={d.model} stages={d.stages} marks={d.marks} nums={nums} />
       <details className="vst-basis">
         <summary>{t.basis}</summary>
         <dl>{d.basis.map((b) => <div key={b.kind}><dt><span className={`vin-kind k-${b.kind}`}>{t.kind[b.kind]}</span></dt><dd>{b.text[lang]}</dd></div>)}</dl>
         <p className="ed-note">{t.note(date)}</p>
       </details>
       <div className="vst-body">
-        {d.sections.map((s) => <section key={s.id}><h3>{s.h[lang]}</h3>{s.p.map((p, i) => <p key={i}>{c(p[lang])}</p>)}</section>)}
+        {d.sections.map((s) => <section key={s.id}><h3>{s.h[lang]}</h3>{s.p.map((p, i) => <p key={i}>{c(p[lang])}</p>)}{s.charts?.map((g) => <RangeChart key={g.title.es} d={g} lang={lang} c={c} />)}</section>)}
         <section>
           <h3>{t.erup}</h3>
           <dl className="vst-erup">{d.eruptions.map((e) => <div key={e.date.es}><dt>{e.date[lang]}</dt><dd>{c(e.what[lang])}</dd></div>)}</dl>

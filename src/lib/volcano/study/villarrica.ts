@@ -6,7 +6,7 @@ import { VILLARRICA_REFS } from './villarricaRefs';
  * Las profundidades de los trabajos se cuentan desde la superficie; en el modelo, y = 2,85 − profundidad.
  */
 export const VILLARRICA: VolcanoStudyData = {
-  num: 357120, dataUrl: '/data/volcano/villarrica', imageDate: '2023-02-27', refs: VILLARRICA_REFS,
+  num: 357120, dataUrl: '/data/volcano/villarrica', model: 'villarrica', imageDate: '2023-02-27', refs: VILLARRICA_REFS,
   intro: {
     es: 'El Villarrica tiene un lago de lava en la cima y casi siempre está desgasificando. Este bloque de 16 × 16 km usa su relieve real, sin exagerar la altura. Abrilo para ver qué hay abajo y seguí al magma desde 16 km de profundidad hasta la erupción de 2015.',
     en: 'Villarrica has a lava lake at its summit and is almost always degassing. This 16 × 16 km block uses its real relief, with no vertical exaggeration. Open it to see what lies below, and follow the magma from 16 km deep up to the 2015 eruption.',
@@ -69,11 +69,11 @@ export const VILLARRICA: VolcanoStudyData = {
       },
     },
     {
-      id: 'lahars', kind: 'schematic', cam: [6, 8.5, 14], target: [0, 1.0, 1.2], cut: 8, night: 0, pulse: 0.3, lake: 2.72, plumeKm: 1.6, plume: 0.6, ash: 0.5, fountKm: 0.03, fount: 0, swell: 0, lahar: true,
+      id: 'lahars', kind: 'schematic', cam: [4.2, 7.6, 14.5], target: [0.3, 1.0, 1.6], fit: 0.95, cut: 8, night: 0, pulse: 0.3, lake: 2.72, plumeKm: 1.6, plume: 0.6, ash: 0.5, fountKm: 0.03, fount: 0, swell: 0, lahar: true,
       name: { es: 'Lahares', en: 'Lahars' },
       text: {
-        es: 'La lava derrite nieve y hielo, y baja un barro con rocas y troncos: el lahar. En 2015 un lahar recorrió más de 20 km y su primer pulso promedió 38 m/s, unos 137 km/h {johnson15}. Los caminos del modelo siguen la pendiente del relieve; no son un mapa de peligro.',
-        en: 'Lava melts snow and ice, and a slurry of mud, rocks and logs runs down: a lahar. In 2015 one travelled more than 20 km and its first pulse averaged 38 m/s, about 137 km/h {johnson15}. The paths in the model follow the slope of the relief; they are not a hazard map.',
+        es: 'La lava derrite nieve y hielo, y baja un barro con rocas y troncos: el lahar. En 2015 un lahar recorrió más de 20 km y su primer pulso promedió 38 m/s, unos 137 km/h {johnson15}. Acá los cauces salen del relieve real y el tiempo va unas 25 veces más rápido. El ancho del barro está exagerado, y que un cauce apunte a un pueblo no quiere decir que el lahar llegue: no es un mapa de peligro.',
+        en: 'Lava melts snow and ice, and a slurry of mud, rocks and logs runs down: a lahar. In 2015 one travelled more than 20 km and its first pulse averaged 38 m/s, about 137 km/h {johnson15}. Here the channels come from the real relief and time runs about 25 times faster. The width of the mud is exaggerated, and a channel pointing at a town does not mean the lahar gets there: this is not a hazard map.',
       },
     },
   ],
@@ -89,6 +89,9 @@ export const VILLARRICA: VolcanoStudyData = {
     { at: [-0.22, 2.5, 0], side: 'l', kind: 'schematic', stages: [4], text: { es: 'Cono actual', en: 'Present cone' } },
     { at: [0.03, 2.72, 0], side: 'r', kind: 'measured', stages: [4, 5], text: { es: 'Lago de lava', en: 'Lava lake' } },
     { at: [0.35, 4.2, 0], side: 'r', kind: 'measured', stages: [6], text: { es: 'Fuente de lava · 1,5 km', en: 'Lava fountain · 1.5 km' } },
+    // Los pueblos quedan fuera del bloque: el rótulo va en el borde, en la dirección de cada uno.
+    { at: [0.66, 0.98, 8], side: 'r', kind: 'measured', stages: [0, 7], text: { es: 'Hacia Pucón · 15 km del cráter', en: 'To Pucón · 15 km from the crater' } },
+    { at: [2.65, 1.3, -8], side: 'r', kind: 'measured', stages: [7], text: { es: 'Hacia Coñaripe · 17 km', en: 'To Coñaripe · 17 km' } },
   ],
   basis: [
     { kind: 'measured', text: {
@@ -98,8 +101,8 @@ export const VILLARRICA: VolcanoStudyData = {
       es: 'La profundidad de los reservorios, la temperatura y la circulación en el conducto. Se deducen de cristales, gases, sismos y movimientos del suelo: nadie las vio directamente.',
       en: 'The depth of the reservoirs, the temperature and the circulation in the conduit. They are deduced from crystals, gases, earthquakes and ground movement: nobody has seen them directly.' } },
     { kind: 'schematic', text: {
-      es: 'La forma y la posición lateral de los cuerpos de magma, los diques, el espesor de cada capa, el fondo del cráter, las velocidades y los caminos de los lahares. Son un dibujo razonable, no una medición. El conducto está ensanchado.',
-      en: 'The shape and sideways position of the magma bodies, the dikes, the thickness of each layer, the crater floor, the speeds and the lahar paths. They are a reasonable drawing, not a measurement. The conduit is widened.' } },
+      es: 'La forma y la posición lateral de los cuerpos de magma, los diques, el espesor de cada capa, el fondo del cráter, las velocidades y el ancho de los lahares. Son un dibujo razonable, no una medición. El conducto está ensanchado.',
+      en: 'The shape and sideways position of the magma bodies, the dikes, the thickness of each layer, the crater floor, the speeds and the width of the lahars. They are a reasonable drawing, not a measurement. The conduit is widened.' } },
   ],
   sections: [
     { id: 'why', h: { es: 'Por qué hay un volcán ahí', en: 'Why there is a volcano there' }, p: [
@@ -123,7 +126,20 @@ export const VILLARRICA: VolcanoStudyData = {
         en: 'The minerals in its rocks crystallised between 3 and 12.7 km deep {cortes24}. The magma of the 2015 eruption came from 9.4 to 16.3 km and then paused at less than 0.8 km {romero22}. Other signals point to something in between: a reservoir inflating at 3 km {gonzalez22} and earthquake swarms with mean depths of about 3 to 4.3 km {lazo26}.' },
       { es: 'Más abajo, los estudios eléctricos del subsuelo encuentran una zona conductora entre unos 8 y 20 km, compatible con roca que tiene algo de líquido {robidoux24}.',
         en: 'Further down, electrical studies of the subsurface find a conductive zone between about 8 and 20 km, consistent with rock holding some liquid {robidoux24}.' },
-    ] },
+    ], charts: [{
+      title: { es: 'A qué profundidad está el magma, según cada método', en: 'How deep the magma is, according to each method' },
+      note: { es: 'Kilómetros bajo la superficie. Cada método ve una parte distinta del sistema, por eso los rangos no coinciden.', en: 'Kilometres below the surface. Each method sees a different part of the system, so the ranges do not match.' },
+      domain: [0, 20], ticks: [0, 5, 10, 15, 20].map((at) => ({ at, text: { es: `${at} km`, en: `${at} km` } })),
+      rows: [
+        { name: { es: 'Ruptura final del magma de 2015 {romero22}', en: 'Final break-up of the 2015 magma {romero22}' }, from: 0, to: 0.8, value: { es: 'menos de 0,8', en: 'less than 0.8' } },
+        { name: { es: 'Reservorio que se inflaba en 2015 {gonzalez22}', en: 'Reservoir inflating in 2015 {gonzalez22}' }, from: 3, value: { es: '3', en: '3' } },
+        { name: { es: 'Terreno que se levantó en 2015, por satélite {romero18}', en: 'Ground uplift in 2015, by satellite {romero18}' }, from: 4.2, value: { es: '4,2', en: '4.2' } },
+        { name: { es: 'Terreno que se levantó en 2015, por GPS {romero18}', en: 'Ground uplift in 2015, by GPS {romero18}' }, from: 4.5, to: 5.2, value: { es: '4,5 a 5,2', en: '4.5 to 5.2' } },
+        { name: { es: 'Sismos de fractura, promedio de cada enjambre {lazo26}', en: 'Rock-breaking quakes, mean of each swarm {lazo26}' }, from: 3, to: 4.3, value: { es: '3 a 4,3', en: '3 to 4.3' } },
+        { name: { es: 'Cristales de varias erupciones {cortes24}', en: 'Crystals from several eruptions {cortes24}' }, from: 3, to: 12.7, value: { es: '3 a 12,7', en: '3 to 12.7' } },
+        { name: { es: 'Cristales de la erupción de 2015 {romero22}', en: 'Crystals from the 2015 eruption {romero22}' }, from: 9.4, to: 16.3, value: { es: '9,4 a 16,3', en: '9.4 to 16.3' } },
+        { name: { es: 'Zona que conduce electricidad {robidoux24}', en: 'Electrically conductive zone {robidoux24}' }, from: 8, to: 20, value: { es: '8 a 20', en: '8 to 20' } },
+      ] }] },
     { id: 'lake', h: { es: 'Por qué el lago de lava no se enfría', en: 'Why the lava lake does not freeze' }, p: [
       { es: 'Un lago tan chico se taparía enseguida si no recibiera calor. Lo mantiene la circulación: sube magma con gas, revienta en la superficie y vuelve a bajar {richardson13}. La temperatura calculada fue de 1.186 °C en 1963 y de 1.149 °C en 2015, con márgenes de 19 y 28 °C {moussallam23}.',
         en: 'A lake this small would crust over quickly without fresh heat. Circulation keeps it going: gas-rich magma rises, bursts at the surface and sinks again {richardson13}. Its calculated temperature was 1,186 °C in 1963 and 1,149 °C in 2015, with margins of 19 and 28 °C {moussallam23}.' },
@@ -135,7 +151,28 @@ export const VILLARRICA: VolcanoStudyData = {
         en: 'Activity had been increasing since August 2014 {romero22}. From November to January the ratio of carbon dioxide to sulphur dioxide in the gas was 0.65 to 2.7; it then rose to about 9. Carbon escapes at greater depth, so this pointed to bubbles coming from below {aiuppa17}.' },
       { es: 'El 27 de febrero el lago empezó a subir, algo que se reconstruyó por el cambio en el sonido del cráter {johnson18}. El 3 de marzo, en 16 minutos, salieron unos 1.400 millones de kilos de material {romero18}. No hubo muertos {romero22}.',
         en: 'On 27 February the lake began to rise, which was reconstructed from the change in the sound of the crater {johnson18}. On 3 March about 1.4 billion kilograms of material came out in 16 minutes {romero18}. Nobody died {romero22}.' },
-    ] },
+    ], charts: [{
+      // Días contados desde el 1 de agosto de 2014; el 3 de marzo de 2015 es el día 214.
+      title: { es: 'Siete meses de señales', en: 'Seven months of signs' },
+      note: { es: 'De agosto de 2014 a la erupción. Donde el trabajo no da el día exacto, el límite es aproximado (~).', en: 'From August 2014 to the eruption. Where the study gives no exact day, the limit is approximate (~).' },
+      domain: [0, 217], ticks: [[0, 'ago.', 'Aug'], [61, 'oct.', 'Oct'], [122, 'dic.', 'Dec'], [184, 'feb.', 'Feb']].map(([at, es, en]) => ({ at: at as number, text: { es: es as string, en: en as string } })),
+      rows: [
+        { name: { es: 'Desde agosto, más sismos de período largo y más dióxido de azufre {romero18}', en: 'From August, more long-period quakes and more sulphur dioxide {romero18}' }, from: 0, to: 211, value: { es: '', en: '' } },
+        { name: { es: 'Gas con poco carbono frente al azufre: 0,65 a 2,7 {aiuppa17,romero18}', en: 'Gas low in carbon relative to sulphur: 0.65 to 2.7 {aiuppa17,romero18}' }, from: 92, to: 183, value: { es: 'nov. a ene.', en: 'Nov to Jan' } },
+        { name: { es: 'La proporción de carbono sube, hasta 9 {aiuppa17,romero18}', en: 'The carbon ratio rises, up to 9 {aiuppa17,romero18}' }, from: 186, to: 214, value: { es: '~1 mes antes', en: '~1 month before' } },
+        { name: { es: 'Más de 4.000 sismos de período largo {romero18}', en: 'More than 4,000 long-period quakes {romero18}' }, from: 184, to: 200, value: { es: '1 al 16 de feb.', en: '1 to 16 Feb' } },
+        { name: { es: 'El lago de lava empieza a subir {johnson18}', en: 'The lava lake begins to rise {johnson18}' }, from: 210, to: 214, value: { es: 'desde el 27 de feb.', en: 'from 27 Feb' } },
+        { name: { es: 'Erupción {romero18}', en: 'Eruption {romero18}' }, from: 214, value: { es: '3 de marzo', en: '3 March' }, strong: true },
+      ] }, {
+      // Minutos desde las 02:30.
+      title: { es: 'La madrugada del 3 de marzo de 2015', en: 'The early hours of 3 March 2015' },
+      note: { es: 'Hora local. De las primeras explosiones a la fuente de lava pasó media hora.', en: 'Local time. Half an hour passed between the first explosions and the lava fountain.' },
+      domain: [0, 90], ticks: [[0, '02:30'], [30, '03:00'], [60, '03:30'], [90, '04:00']].map(([at, h]) => ({ at: at as number, text: { es: h as string, en: h as string } })),
+      rows: [
+        { name: { es: 'Explosiones con bombas a más de 100 m {romero18}', en: 'Explosions throwing bombs above 100 m {romero18}' }, from: 7, to: 38, value: { es: 'desde las 02:37', en: 'from 02:37' } },
+        { name: { es: 'Empieza la fuente de lava de 1,5 km {romero18}', en: 'The 1.5 km lava fountain begins {romero18}' }, from: 38, value: { es: '03:08', en: '03:08' }, strong: true },
+        { name: { es: 'Columna de ceniza sostenida, de 6 a 8 km {romero18}', en: 'Sustained ash column, 6 to 8 km high {romero18}' }, from: 40, to: 56, value: { es: '16 min, desde las 03:10', en: '16 min, from 03:10' } },
+      ] }] },
     { id: 'hazard', h: { es: 'El peligro principal: los lahares', en: 'The main hazard: lahars' }, p: [
       { es: 'La mayoría de las víctimas y de los daños de sus erupciones históricas se deben a los lahares {rivera14}. Las muertes del siglo XX no tienen una cifra única: un trabajo habla de más de 75 {brock07} y otro de 100 {romero18}.',
         en: 'Most of the casualties and damage from its historical eruptions are due to lahars {rivera14}. There is no single figure for 20th-century deaths: one study says more than 75 {brock07} and another 100 {romero18}.' },

@@ -22,11 +22,17 @@ export type InsideStage = {
 };
 export type InsideMark = { at: [number, number, number]; text: Bi; kind: Certainty; stages: number[]; side: 'l' | 'r' };
 
-export type StudySection = { id: string; h: Bi; p: Bi[] };
+/** Gráfico de rangos sobre un eje común. Las citas van en el nombre de cada fila. Sin `to` se dibuja un punto. */
+export type StudyChart = {
+  title: Bi; note?: Bi; domain: [number, number]; ticks: { at: number; text: Bi }[];
+  rows: { name: Bi; from: number; to?: number; value: Bi; strong?: boolean }[];
+};
+export type StudySection = { id: string; h: Bi; p: Bi[]; charts?: StudyChart[] };
 export type StudyEruption = { date: Bi; what: Bi };
 export type VolcanoStudyData = {
   /** Número del volcán en el catálogo del Smithsonian. */ num: number;
   dataUrl: string; imageDate: string;
+  /** Interior del modelo 3D: clave de `components/volcano/inside/models`. */ model: string;
   intro: Bi; stages: InsideStage[]; marks: InsideMark[];
   /** Qué parte del modelo es dato y qué parte es dibujo. */ basis: { kind: Certainty; text: Bi }[];
   sections: StudySection[]; eruptions: StudyEruption[]; refs: Record<string, StudyRef>;

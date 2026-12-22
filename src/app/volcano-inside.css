@@ -45,6 +45,27 @@
 .vin-kind.k-inferred { color: #8a4b00; border-style: dashed; }
 .vin-kind.k-schematic { color: #555; border-style: dotted; }
 
+/* Gráfico de rangos */
+.vrc { margin: 20px 0 4px; padding: 16px 18px 12px; border: 1px solid var(--rule); border-radius: 14px; background: #fff; font-family: var(--font-ui); }
+.vrc figcaption { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; font-size: 16px; line-height: 1.35; }
+.vrc figcaption span { color: var(--faint); font-size: 14px; line-height: 1.45; }
+.vrc ul { margin: 0; padding: 0; list-style: none; }
+.vrc li, .vrc-axis { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 0 18px; align-items: center; }
+.vrc li { min-height: 38px; border-top: 1px solid var(--rule); }
+.vrc li:hover { background: var(--paper-2); }
+.vrc-name { padding: 6px 0; font-size: 14px; line-height: 1.35; }
+.vrc li.strong .vrc-name, .vrc li.strong .vrc-plot span { font-weight: 700; }
+.vrc-axis { height: 22px; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.vrc-axis > div { position: relative; height: 100%; }
+.vrc-axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.vrc-axis span:first-child { transform: none; }
+.vrc-axis span:last-child { transform: translateX(-100%); }
+.vrc-plot { position: relative; align-self: stretch; min-height: 26px; }
+.vrc-plot i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--rule); }
+.vrc-plot em { position: absolute; top: 50%; height: 12px; margin-top: -6px; border-radius: 4px; background: #c2410c; }
+.vrc-plot em.dot { width: 12px; margin-left: -6px; border-radius: 50%; }
+.vrc-plot span { position: absolute; top: 50%; transform: translateY(-50%); padding: 0 3px; border-radius: 3px; background: rgba(255, 255, 255, .85); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
 .vst-basis summary, .vst-refs summary { padding: 10px 0; font-family: var(--font-ui); font-size: 15px; font-weight: 600; cursor: pointer; }
 .vst-basis { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
 .vst-basis dl { display: flex; flex-direction: column; gap: 12px; margin: 4px 0 14px; }
@@ -71,4 +92,8 @@
   .vin-text { grid-template-columns: minmax(0, 1fr); padding: 16px; }
   .vin-nav button { flex: 1; min-height: 44px; }
   .vst-basis dl div, .vst-erup div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .vrc { padding: 14px 14px 10px; }
+  .vrc li, .vrc-axis { grid-template-columns: minmax(0, 1fr); }
+  .vrc li { padding: 4px 0 8px; }
+  .vrc-axis > div:first-child { display: none; }
 }

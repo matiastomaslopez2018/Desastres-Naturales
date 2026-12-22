@@ -1,0 +1,57 @@
+/*
+ * Cauces por los que bajaría el barro en el bloque 3D, en public/data/volcano/<volcán>/flows.json.
+ * Se rellenan los pozos del relieve (inundación por prioridad) y desde un anillo alrededor del cráter se sigue la pendiente
+ * de celda en celda. Donde dos caminos se juntan queda uno solo, con más caudal. No es un modelo de lahares ni de peligro.
+ *   npx tsx scripts/volcano-flows.ts villarrica [radio de salida en km]
+ * Formato: { paths: [{ s0, q, p: [[x, z], …] }] } en km (x al oeste, z al norte), s0 = recorrido previo, q = cuántas salidas junta.
+ */
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import sharp from 'sharp';
+
+const id = process.argv[2] ?? 'villarrica', R0 = Number(process.argv[3] ?? 1.3), STARTS = 72, SIZE = 16;
+const dir = join(process.cwd(), 'public', 'data', 'volcano', id);
+
+async function main() {
+  const { data, info } = await sharp(join(dir, 'block.png')).removeAlpha().raw().toBuffer({ resolveWithObject: true }), n = info.width;
+  const h = Float64Array.from({ length: n * n }, (_, k) => data[3 * k] * 256 + data[3 * k + 1] + data[3 * k + 2] / 256);
+  // Inundación por prioridad desde los bordes: cada celda recuerda hacia dónde desagua.
+  const to = new Int32Array(n * n).fill(-2), heap: [number, number][] = [];
+  const push = (x: [number, number]) => { let i = heap.push(x) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+  const pop = () => { const top = heap[0], e = heap.pop()!; if (heap.length) { heap[0] = e; for (let i = 0; ;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[i][0] <= heap[c][0]) break; [heap[c], heap[i]] = [heap[i], heap[c]]; i = c; } } return top; };
+  const fill = Float64Array.from(h);
+  for (let k = 0; k < n * n; k++) { const i = k % n, j = (k / n) | 0; if (!i || !j || i === n - 1 || j === n - 1) { to[k] = -1; push([h[k], k]); } }
+  const D = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  while (heap.length) {
+    const [z, k] = pop(), i = k % n, j = (k / n) | 0;
+    for (const [a, b] of D) { const x = i + a, y = j + b, q = y * n + x; if (x < 0 || y < 0 || x >= n || y >= n || to[q] !== -2) continue; to[q] = k; fill[q] = Math.max(h[q], z + 1e-4); push([fill[q], q]); }
+  }
+  // En las laderas se sigue la mayor pendiente del relieve relleno; el desagüe de la inundación queda para los llanos.
+  const next = (k: number) => { const i = k % n, j = (k / n) | 0; if (to[k] < 0) return -1; let best = to[k], g = (fill[k] - fill[best]) / (Math.abs((best % n) - i) + Math.abs(((best / n) | 0) - j) > 1 ? Math.SQRT2 : 1); for (const [a, b] of D) { const q = (j + b) * n + i + a, s = (fill[k] - fill[q]) / (a && b ? Math.SQRT2 : 1); if (s > g) { g = s; best = q; } } return best; };
+
+  const cell = SIZE / (n - 1), mid = (n - 1) / 2, raw: number[][] = [];
+  for (let a = 0; a < STARTS; a++) {
+    const th = (a / STARTS) * 2 * Math.PI; let k = Math.round(mid + (Math.sin(th) * R0) / cell) * n + Math.round(mid + (Math.cos(th) * R0) / cell);
+    const p = [k]; while ((k = next(k)) >= 0) p.push(k); raw.push(p);
+  }
+  // Árbol: el camino más largo es el principal y los demás terminan donde lo encuentran.
+  raw.sort((a, b) => b.length - a.length);
+  const owner = new Map<number, [number, number]>(), out: { s0: number; q: number; cells: number[] }[] = [];
+  for (const p of raw) {
+    const cells: number[] = []; let hit: [number, number] | undefined;
+    for (const k of p) { cells.push(k); hit = owner.get(k); if (hit) break; }
+    if (hit) out[hit[0]].q++;
+    if (cells.length < 25) continue;
+    out.push({ s0: 0, q: 1, cells }); cells.forEach((k, i) => { if (!owner.has(k)) owner.set(k, [out.length - 1, i]); });
+  }
+  const paths = out.map((o) => {
+    let p = o.cells.map((k) => [(mid - (k % n)) * cell, (mid - ((k / n) | 0)) * cell]);
+    // Suavizado: quita los escalones de la grilla sin salir del cauce.
+    for (let r = 0; r < 3; r++) p = p.map((c, i) => (i && i < p.length - 1 ? [(p[i - 1][0] + 2 * c[0] + p[i + 1][0]) / 4, (p[i - 1][1] + 2 * c[1] + p[i + 1][1]) / 4] : c));
+    return { s0: o.s0, q: o.q, p: p.filter((_, i) => i % 2 === 0 || i === p.length - 1).map((c) => c.map((x) => Math.round(x * 1000) / 1000)) };
+  });
+  // Los cauces largos que juntan una sola salida no llevarían caudal: se descartan.
+  const keep = paths.filter((p) => p.q > 1 || p.p.length < 60), s = JSON.stringify({ paths: keep }); writeFileSync(join(dir, 'flows.json'), s);
+  console.log(id, keep.length, 'cauces', (s.length / 1024).toFixed(0), 'kB');
+}
+void main();

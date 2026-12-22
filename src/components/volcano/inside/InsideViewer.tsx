@@ -17,7 +17,7 @@ const TX = {
 
 export const kindName = (lang: Lang, k: Certainty) => TX[lang].kind[k];
 
-export function InsideViewer({ lang, dataUrl, stages, marks, nums }: { lang: Lang; dataUrl: string; stages: InsideStage[]; marks: InsideMark[]; nums: Record<string, number> }) {
+export function InsideViewer({ lang, dataUrl, model, stages, marks, nums }: { lang: Lang; dataUrl: string; model: string; stages: InsideStage[]; marks: InsideMark[]; nums: Record<string, number> }) {
   const t = TX[lang], [stage, setStage] = useState(0), [cut, setCut] = useState(stages[0].cut), [paused, setPaused] = useState(false), [labels, setLabels] = useState(true);
   const [near, setNear] = useState(false), [state, setState] = useState<'loading' | 'ready' | 'fail'>('loading');
   const box = useRef<HTMLDivElement>(null), chips = useRef<HTMLDivElement>(null), s = stages[stage];
@@ -36,7 +36,7 @@ export function InsideViewer({ lang, dataUrl, stages, marks, nums }: { lang: Lan
         {stages.map((x, i) => <button key={x.id} type="button" aria-pressed={i === stage} onClick={() => go(i)}><span>{i + 1}</span>{x.name[lang]}</button>)}
       </div>
       <div className="vin-stage" ref={box}>
-        {near && state !== 'fail' && <Scene dataUrl={dataUrl} stages={stages} stage={stage} cut={cut} paused={paused} labels={labels} marks={localMarks} onReady={() => setState('ready')} onFail={() => setState('fail')} />}
+        {near && state !== 'fail' && <Scene dataUrl={dataUrl} model={model} stages={stages} stage={stage} cut={cut} paused={paused} labels={labels} marks={localMarks} onReady={() => setState('ready')} onFail={() => setState('fail')} />}
         {state !== 'ready' && <p className="vin-msg" role="status">{state === 'fail' ? t.fail : t.loading}</p>}
       </div>
       {state !== 'fail' && (

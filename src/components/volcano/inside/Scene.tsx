@@ -11,26 +11,17 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import type { InsideMark, InsideStage } from '@/lib/volcano/study/types';
+import { MODELS } from './models';
 import * as S from './shaders';
 
 export type InsideProps = {
-  dataUrl: string; stages: InsideStage[]; stage: number; cut: number; paused: boolean; labels: boolean;
+  dataUrl: string; model: string; stages: InsideStage[]; stage: number; cut: number; paused: boolean; labels: boolean;
   marks: (Omit<InsideMark, 'text'> & { text: string })[];
   onReady: () => void; onFail: () => void;
 };
 
-const TOP = 2.91, BOTTOM = -18, HALF = 8;
-
-/** Cuerpos de magma: centro, brillo y semiejes (km). Los dos primeros son el reservorio somero; el resto, lentes de la zona profunda. */
-const BODIES: { c: [number, number, number, number]; s: [number, number, number] }[] = [
-  { c: [0.02, -1.35, 0, 1], s: [1.25, 0.34, 0.95] }, { c: [-0.55, -1.95, -0.05, 0.7], s: [0.8, 0.17, 0.65] },
-  { c: [0.35, -7.1, 0, 0.7], s: [1.35, 0.26, 1.0] }, { c: [-0.75, -8.15, 0, 0.6], s: [1.1, 0.2, 0.9] },
-  { c: [0.55, -9.2, 0, 0.8], s: [1.75, 0.36, 1.2] }, { c: [-0.7, -10.35, 0, 0.7], s: [1.55, 0.28, 1.1] },
-  { c: [0.75, -11.3, 0, 0.6], s: [1.2, 0.22, 0.95] }, { c: [-0.15, -12.4, 0, 0.9], s: [2.0, 0.42, 1.3] },
-  { c: [1.45, -13.3, 0, 0.5], s: [0.8, 0.15, 0.7] }, { c: [-1.6, -11.5, 0, 0.45], s: [0.7, 0.13, 0.6] },
-];
+const HALF = 8;
 const smooth = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const pathX = (y: number) => (1 - smooth(-1, 2.2, y)) * (0.16 * Math.sin(y * 0.62 + 0.4) + 0.07 * Math.sin(y * 1.9));
 
 /** Ruido suave para deformar las mallas (los cuerpos reales no son elipsoides). */
 const noise3 = (x: number, y: number, z: number) => Math.sin(x * 2.1 + 1.3 * Math.sin(y * 1.7)) * 0.5 + Math.sin(y * 3.3 + z * 1.9) * 0.3 + Math.sin(z * 4.7 + x * 3.1) * 0.2;
@@ -55,30 +46,27 @@ async function loadHeights(url: string, n: number) {
   return h;
 }
 
-/** Caminos del agua y el barro: descenso por la pendiente desde el borde del hielo. Rojo = llegada; verde = cauce. */
-function flowMask(h: Float32Array, n: number) {
-  const S2 = 1024, c = document.createElement('canvas'); c.width = c.height = S2;
-  const g = c.getContext('2d')!; g.fillStyle = '#000'; g.fillRect(0, 0, S2, S2); g.lineCap = 'round';
-  const at = (x: number, y: number) => { const i = Math.max(0, Math.min(n - 2, Math.floor(x))), j = Math.max(0, Math.min(n - 2, Math.floor(y))), u = x - i, v = y - j, k = j * n + i; return h[k] * (1 - u) * (1 - v) + h[k + 1] * u * (1 - v) + h[k + n] * (1 - u) * v + h[k + n + 1] * u * v; };
-  const km = (n - 1) / 16, mid = (n - 1) / 2, runs: [number, number][][] = [];
-  for (let a = 0; a < 40; a++) {
-    const th = (a / 40) * Math.PI * 2; let x = mid + Math.cos(th) * km, y = mid + Math.sin(th) * km, dx = Math.cos(th), dy = Math.sin(th);
-    const p: [number, number][] = [[x, y]];
-    for (let k = 0; k < 2600 && x > 3 && y > 3 && x < n - 4 && y < n - 4; k++) {
-      // Pendiente a dos escalas: la fina sigue el cauce y la gruesa evita quedar atrapado en un pozo del modelo.
-      let gx = 0, gy = 0; for (const [e, w] of [[1.6, 1], [5, 1.2]]) { gx -= (w * (at(x + e, y) - at(x - e, y))) / e; gy -= (w * (at(x, y + e) - at(x, y - e))) / e; }
-      const m = Math.hypot(gx, gy) || 1; dx = 0.62 * dx + 0.38 * (gx / m); dy = 0.62 * dy + 0.38 * (gy / m); const q = Math.hypot(dx, dy) || 1; dx /= q; dy /= q; x += dx * 0.7; y += dy * 0.7; p.push([x, y]);
+type Flow = { s0: number; q: number; p: [number, number][] };
+const FLOW_R = 0.17;
+/** Textura de los cauces: recorrido desde la salida (km), cercanía al centro y caudal. El ancho está exagerado para que se vea. */
+function flowMask(paths: Flow[]) {
+  const n = 1024, km = n / (2 * HALF), d = new Uint16Array(n * n * 4), near = new Float32Array(n * n).fill(1), H = THREE.DataUtils.toHalfFloat;
+  for (const f of paths) {
+    let s = f.s0; const w = Math.min(1, 0.35 + f.q * 0.16);
+    for (let i = 1; i < f.p.length; i++) {
+      const [x0, z0] = f.p[i - 1], [x1, z1] = f.p[i], len = Math.hypot(x1 - x0, z1 - z0), m = Math.max(1, Math.ceil(len / 0.012));
+      for (let k = 0; k < m; k++) {
+        const t = k / m, px = (HALF - x0 - (x1 - x0) * t) * km, py = (HALF - z0 - (z1 - z0) * t) * km, sk = s + len * t, R = FLOW_R * (0.62 + 0.38 * smooth(0, 5, sk)) * km;
+        for (let y = Math.max(0, Math.floor(py - R)); y <= Math.min(n - 1, py + R); y++) for (let x = Math.max(0, Math.floor(px - R)); x <= Math.min(n - 1, px + R); x++) {
+          const e = Math.hypot(x + 0.5 - px, y + 0.5 - py) / R, o = y * n + x; if (e >= near[o]) continue;
+          near[o] = e; d[4 * o] = H(sk); d[4 * o + 1] = H(1 - e); d[4 * o + 2] = H(w); d[4 * o + 3] = H(1);
+        }
+      }
+      s += len;
     }
-    runs.push(p);
   }
-  const L = 900;
-  // Se pinta de lejos a cerca: donde se juntan dos cauces queda la llegada más temprana.
-  for (let step = L; step > 0; step -= 3) for (const p of runs) {
-    if (p.length <= step) continue; const a = p[step], b = p[Math.max(0, step - 5)];
-    g.strokeStyle = `rgb(${Math.min(255, Math.round((step / L) * 235))},255,0)`; g.lineWidth = 3.2 + 3.6 * (step / L);
-    g.beginPath(); g.moveTo((a[0] / (n - 1)) * S2, (a[1] / (n - 1)) * S2); g.lineTo((b[0] / (n - 1)) * S2, (b[1] / (n - 1)) * S2); g.stroke();
-  }
-  return new THREE.CanvasTexture(c);
+  const tx = new THREE.DataTexture(d, n, n, THREE.RGBAFormat, THREE.HalfFloatType); tx.magFilter = tx.minFilter = THREE.LinearFilter; tx.flipY = false; tx.needsUpdate = true;
+  return tx;
 }
 
 export default function InsideScene(props: InsideProps) {
@@ -86,7 +74,7 @@ export default function InsideScene(props: InsideProps) {
   ref.current = props;
 
   useEffect(() => {
-    const el = wrap.current!, marksEl = box.current!, P = ref.current;
+    const el = wrap.current!, marksEl = box.current!, P = ref.current, G3 = MODELS[P.model], { top: TOP, bottom: BOTTOM, bodies: BODIES } = G3, pathX = G3.pathX.js;
     const small = el.clientWidth < 700 || matchMedia('(pointer: coarse)').matches, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: small, powerPreference: 'high-performance' }); } catch { P.onFail(); return; }
@@ -118,7 +106,7 @@ export default function InsideScene(props: InsideProps) {
     const u = {
       uTime: { value: 0 }, uCut: { value: P.cut }, uR: { value: 0.03 }, uNight: { value: st0.night }, uHeat: { value: 1 }, uPulse: { value: st0.pulse }, uLake: { value: st0.lake }, uSun: { value: sunDir },
       uH: { value: null as THREE.Texture | null }, uFlow: { value: null as THREE.Texture | null }, uLahar: { value: -1 }, uGlow: { value: 1 }, uSwell: { value: 0 },
-      uC: { value: BODIES.map((b) => new THREE.Vector4(...b.c)) }, uS: { value: BODIES.map((b) => new THREE.Vector3(...b.s)) },
+      uC: { value: BODIES.map((b) => new THREE.Vector4(...b.c, b.hot)) }, uS: { value: BODIES.map((b) => new THREE.Vector3(...b.s)) },
     };
     const defs = (o: number) => ({ OCT: small ? o - 1 : o });
 
@@ -128,7 +116,7 @@ export default function InsideScene(props: InsideProps) {
     bg.frustumCulled = false; bg.renderOrder = -10; scene.add(bg);
 
     // Paredes del bloque y plano de corte: la misma roca.
-    const rock = (face: number) => keep(new THREE.ShaderMaterial({ uniforms: { ...u, uFace: { value: face } }, defines: defs(5), vertexShader: S.rockVert, fragmentShader: S.rockFrag, side: THREE.DoubleSide }));
+    const rock = (face: number) => keep(new THREE.ShaderMaterial({ uniforms: { ...u, uFace: { value: face } }, defines: defs(5), vertexShader: S.rockVert, fragmentShader: S.rockFrag(G3), side: THREE.DoubleSide }));
     const cy = (TOP + BOTTOM) / 2, wall = keep(new THREE.PlaneGeometry(2 * HALF, TOP - BOTTOM)), mSide = rock(1);
     const section = new THREE.Mesh(wall, rock(0)); section.position.y = cy; scene.add(section);
     for (const [x, z, a] of [[HALF, 0, Math.PI / 2], [-HALF, 0, -Math.PI / 2], [0, -HALF, Math.PI], [0, HALF, 0]]) { const m = new THREE.Mesh(wall, mSide); m.position.set(x, cy, z); m.rotation.y = a; scene.add(m); }
@@ -144,17 +132,15 @@ export default function InsideScene(props: InsideProps) {
         p.setXYZ(i, x * f * b.s[0], y * f * b.s[1], z * f * b.s[2]);
       }
       g.computeVertexNormals();
-      const mesh = new THREE.Mesh(g, magma(k < 2 ? 0.72 : 0.45 + 0.35 * b.c[3], k < 2 ? 2.2 : 1.5, 5, k < 2 ? u.uSwell : undefined)); mesh.position.set(b.c[0], b.c[1], b.c[2]); scene.add(mesh);
+      const mesh = new THREE.Mesh(g, magma(b.swell ? 0.72 : 0.45 + 0.35 * b.hot, b.swell ? 2.2 : 1.5, 5, b.swell ? u.uSwell : undefined)); mesh.position.set(...b.c); scene.add(mesh);
     });
-    const dike = (y0: number, y1: number, dx0: number, dx1: number, r: number) => {
+    for (const { y0, y1, dx0, dx1, r } of G3.dikes) {
       const pts = Array.from({ length: 9 }, (_, i) => { const t = i / 8, y = y0 + (y1 - y0) * t; return new THREE.Vector3(pathX(y) + dx0 + (dx1 - dx0) * t + 0.08 * Math.sin(i * 1.9 + y0), y, 0); });
       const g = keep(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, r, 12)), p = g.attributes.position as THREE.BufferAttribute;
       // Un dique es una lámina: angosto en el corte y más ancho hacia el fondo.
       for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setXYZ(i, p.getX(i) + 0.035 * noise3(y * 2.4, y, 1), y, p.getZ(i) * 2.5); }
       g.computeVertexNormals(); scene.add(new THREE.Mesh(g, magma(0.75, 2.6, 4)));
-    };
-    dike(-7.1, -1.5, 0.25, 0, 0.075); dike(-8.1, -1.95, -0.7, -0.45, 0.04); dike(-9.2, -7.1, 0.5, 0.25, 0.08); dike(-10.35, -8.1, -0.6, -0.7, 0.06); dike(-12.4, -9.2, -0.1, 0.5, 0.085);
-    dike(-12.3, -10.4, -0.9, -0.7, 0.055); dike(-13.3, -11.3, 1.3, 0.8, 0.05); dike(BOTTOM, -12.4, 0.5, -0.1, 0.11); dike(BOTTOM, -13.3, 1.9, 1.35, 0.055);
+    }
 
     // Burbujas y pulsos de magma nuevo: suben por los diques, el reservorio y el conducto, y crecen al bajar la presión.
     const NB = small ? 150 : 260, bub = new THREE.InstancedMesh(keep(new THREE.SphereGeometry(1, 14, 10)), keep(new THREE.ShaderMaterial({ transparent: true, vertexShader: S.bubVert, fragmentShader: S.bubFrag })), NB);
@@ -163,25 +149,27 @@ export default function InsideScene(props: InsideProps) {
     const M = new THREE.Matrix4();
 
     // Lago de lava, pluma y fuente.
-    const lake = new THREE.Mesh(keep(new THREE.CircleGeometry(0.09, 64).rotateX(-Math.PI / 2)), keep(new THREE.ShaderMaterial({ uniforms: u, defines: defs(4), vertexShader: S.lakeVert, fragmentShader: S.lakeFrag }))); lake.position.y = st0.lake; scene.add(lake);
+    const lake = new THREE.Mesh(keep(new THREE.CircleGeometry(G3.crater.r1 + 0.002, 64).rotateX(-Math.PI / 2)), keep(new THREE.ShaderMaterial({ uniforms: u, defines: defs(4), vertexShader: S.lakeVert, fragmentShader: S.lakeFrag(G3) }))); lake.position.y = st0.lake; scene.add(lake);
     const points = (n: number, uniforms: Record<string, THREE.IUniform>, v: string, f: string, add: boolean, order: number) => {
       const g = keep(new THREE.BufferGeometry()), a = new Float32Array(n * 4); let s = 5; for (let i = 0; i < a.length; i++) { s = (s * 16807) % 2147483647; a[i] = s / 2147483647; }
       g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('seed', new THREE.BufferAttribute(a, 4));
       const m = new THREE.Points(g, keep(new THREE.ShaderMaterial({ uniforms, vertexShader: v, fragmentShader: f, transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending }))); m.frustumCulled = false; m.renderOrder = order; scene.add(m);
     };
     const plU = { uTime: u.uTime, uNight: u.uNight, uScale: { value: 800 }, uTop: { value: st0.plumeKm }, uAmt: { value: st0.plume }, uAsh: { value: st0.ash }, uLife: { value: 16 }, map: { value: keep(puff()) } };
+    let spray: ((head: number) => void) | null = null;
     const foU = { uTime: u.uTime, uLake: u.uLake, uScale: plU.uScale, uAmt: { value: 0 }, uTopF: { value: 0.05 } };
-    points(small ? 700 : 1500, plU, S.plumeVert, S.plumeFrag, false, 5); points(small ? 2500 : 6000, foU, S.fountVert, S.fountFrag, true, 6);
+    points(small ? 700 : 1500, plU, S.plumeVert(G3), S.plumeFrag, false, 5); points(small ? 2500 : 6000, foU, S.fountVert, S.fountFrag, true, 6);
 
     // Terreno: grilla más densa hacia el cráter.
     (async () => {
       const meta = (await (await fetch(`${P.dataUrl}/block.json`)).json()) as { n: number }, n = meta.n;
-      const [h, map] = await Promise.all([loadHeights(`${P.dataUrl}/block.png`, n), new THREE.TextureLoader().loadAsync(`${P.dataUrl}/block.jpg`)]);
+      const [h, map, flows] = await Promise.all([loadHeights(`${P.dataUrl}/block.png`, n), new THREE.TextureLoader().loadAsync(`${P.dataUrl}/block.jpg`),
+        P.stages.some((s) => s.lahar) ? fetch(`${P.dataUrl}/flows.json`).then((r) => r.json() as Promise<{ paths: Flow[] }>) : { paths: [] as Flow[] }]);
       if (!alive) { map.dispose(); return; }
       keep(map); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = renderer.capabilities.getMaxAnisotropy();
       const half = new Uint16Array(n * n); for (let k = 0; k < h.length; k++) half[k] = THREE.DataUtils.toHalfFloat(h[k]);
       const ht = keep(new THREE.DataTexture(half, n, n, THREE.RedFormat, THREE.HalfFloatType)); ht.magFilter = ht.minFilter = THREE.LinearFilter; ht.needsUpdate = true; u.uH.value = ht;
-      u.uFlow.value = keep(flowMask(h, n));
+      u.uFlow.value = keep(flowMask(flows.paths));
       const G = small ? 300 : 460, geo = keep(new THREE.PlaneGeometry(1, 1, G, G)), p = geo.attributes.position as THREE.BufferAttribute;
       const warp = (t: number) => HALF * (0.17 * t + 0.83 * t * t * t);
       const cub = (a: number, b: number, c: number, d: number, t: number) => b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
@@ -190,7 +178,7 @@ export default function InsideScene(props: InsideProps) {
         const g = (a: number, b: number) => h[Math.max(0, Math.min(n - 1, b)) * n + Math.max(0, Math.min(n - 1, a))];
         const r = [-1, 0, 1, 2].map((q) => cub(g(i - 1, j + q), g(i, j + q), g(i + 1, j + q), g(i + 2, j + q), fx - i));
         const y = cub(r[0], r[1], r[2], r[3], fy - j), R = Math.hypot(x, z);
-        return R < 0.125 ? Math.min(y, 2.6 + 0.275 * smooth(0.03, 0.088, R + 0.006 * noise3(x * 70, z * 70, 1))) : y;
+        const c = G3.crater; return R < c.r ? Math.min(y, c.floor + (c.rim - c.floor) * smooth(c.r0, c.r1, R + 0.006 * noise3(x * 70, z * 70, 1))) : y;
       };
       for (let j = 0; j <= G; j++) for (let i = 0; i <= G; i++) { const x = warp(1 - (2 * i) / G), z = warp(1 - (2 * j) / G); p.setXYZ(j * (G + 1) + i, x, hAt(x, z), z); }
       // Con x hacia el oeste los triángulos pueden quedar al revés: si la normal apunta hacia abajo, se da vuelta el orden.
@@ -200,9 +188,35 @@ export default function InsideScene(props: InsideProps) {
       mat.onBeforeCompile = (sh) => {
         Object.assign(sh.uniforms, { uCut: u.uCut, uTime: u.uTime, uLahar: u.uLahar, uFlow: u.uFlow, uNight: u.uNight, uGlow: u.uGlow });
         sh.vertexShader = 'varying vec3 vW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position;');
-        sh.fragmentShader = S.terrainPars + '\n' + sh.fragmentShader.replace('#include <map_fragment>', S.terrainMap).replace('#include <emissivemap_fragment>', S.terrainEmis);
+        sh.fragmentShader = S.terrainPars + '\n' + sh.fragmentShader.replace('#include <map_fragment>', S.terrainMap(G3)).replace('#include <emissivemap_fragment>', S.terrainEmis(G3));
       };
-      scene.add(new THREE.Mesh(geo, mat)); ready = true; ref.current.onReady();
+      scene.add(new THREE.Mesh(geo, mat));
+
+      // Frente de cada lahar: partículas repartidas detrás de la punta, sobre el cauce. Los tramos cortos no llevan.
+      const runs = flows.paths.map((f) => { let s = f.s0; const acc = f.p.map((c, i) => (s += i ? Math.hypot(c[0] - f.p[i - 1][0], c[1] - f.p[i - 1][1]) : 0)); return { ...f, acc, y: f.p.map((c) => hAt(c[0], c[1])) }; }).filter((f) => f.p.length > 30);
+      const per = small ? 40 : 90, N = runs.length * per;
+      if (N) {
+        const pos = new THREE.BufferAttribute(new Float32Array(N * 3), 3), kind = new THREE.BufferAttribute(new Float32Array(N * 2), 2), g = keep(new THREE.BufferGeometry()); g.setAttribute('position', pos); g.setAttribute('kind', kind);
+        const pts = new THREE.Points(g, keep(new THREE.ShaderMaterial({ uniforms: { map: plU.map, uScale: plU.uScale }, vertexShader: S.sprayVert, fragmentShader: S.sprayFrag, transparent: true, depthWrite: false }))); pts.frustumCulled = false; pts.renderOrder = 4; pts.visible = false; scene.add(pts);
+        const rnd = (k: number) => { const x = Math.sin(k * 12.9898) * 43758.5453; return x - Math.floor(x); };
+        spray = (head) => {
+          pts.visible = head > 0; if (!pts.visible) return;
+          runs.forEach((f, a) => {
+            let i = 1;
+            for (let b = 0; b < per; b++) {
+              const o = a * per + b, r1 = rnd(o + 1), r2 = rnd(o * 1.7 + 5), r3 = rnd(o * 2.3 + 9), s = head - 0.45 * ((b / per) ** 1.6), far = b / per;
+              if (s <= f.s0 || s >= f.acc[f.acc.length - 1]) { kind.setY(o, 0); continue; }
+              while (i < f.acc.length - 1 && f.acc[i] < s) i++; while (i > 1 && f.acc[i - 1] > s) i--;
+              const t = (s - f.acc[i - 1]) / (f.acc[i] - f.acc[i - 1] || 1), [x0, z0] = f.p[i - 1], [x1, z1] = f.p[i], L = Math.hypot(x1 - x0, z1 - z0) || 1, side = (r1 - 0.5) * 0.17;
+              const hop = Math.abs(Math.sin(clock * (3 + 5 * r2) + r3 * 6.3));
+              pos.setXYZ(o, x0 + (x1 - x0) * t - ((z1 - z0) / L) * side, f.y[i - 1] + (f.y[i] - f.y[i - 1]) * t + 0.012 + 0.055 * hop * (1 - far), z0 + (z1 - z0) * t + ((x1 - x0) / L) * side);
+              kind.setXY(o, r3 > 0.45 ? 1 : 0, (1 - far) ** 0.7);
+            }
+          });
+          pos.needsUpdate = kind.needsUpdate = true;
+        };
+      }
+      ready = true; ref.current.onReady();
     })().catch(() => { if (alive) ref.current.onFail(); });
 
     // Resplandor: solo en computadoras.
@@ -250,14 +264,14 @@ export default function InsideScene(props: InsideProps) {
       section.position.z = u.uCut.value; u.uR.value = Math.max(0.03, Math.min(0.13, dist * 0.0052));
       mv(u.uNight, s.night); mv(u.uPulse, s.pulse); mv(u.uLake, s.lake); mv(plU.uTop, s.plumeKm); mv(plU.uAmt, s.plume); mv(plU.uAsh, s.ash); mv(foU.uTopF, s.fountKm); mv(foU.uAmt, s.fount); mv(u.uGlow, 0.6 + 1.6 * s.pulse + 1.4 * s.night);
       u.uSwell.value = s.swell * (0.5 - 0.5 * Math.cos(since * 0.9)); lake.position.y = u.uLake.value + 0.0015;
-      u.uLahar.value = s.lahar ? (since * 0.07) % 1.7 : -1;
+      u.uLahar.value = s.lahar ? (since * 0.95) % 19 : -1; spray?.(u.uLahar.value);
       mv(bgU.uDeep, p.cut < 4 && s.night < 0.5 && dist > 0.9 ? 1 : 0);
       hemi.intensity = 1.25 * (1 - 0.86 * u.uNight.value); sun.intensity = 3.0 * (1 - 0.93 * u.uNight.value); fire.intensity = 34 * foU.uAmt.value * Math.min(1, foU.uTopF.value) * u.uNight.value * (0.85 + 0.15 * Math.sin(clock * 13));
       const open = u.uCut.value < 0.4, bs = Math.max(0.0036, Math.min(0.05, dist * 0.0021));
       for (let i = 0; i < NB; i++) {
         const q = seeds[i], deepB = i % 5 < 2, sp = deepB ? 0.035 : 0.055 * (1 + 2.4 * u.uPulse.value), a = (q[0] + clock * sp) % 1;
         // Un 40 % viene de la zona profunda; el resto recorre el conducto.
-        const y = deepB ? -13 + 11.7 * a : -1.1 + (u.uLake.value + 1.1) * a, near = smooth(-1.2, 2.7, y), rad = deepB ? 0.05 : u.uR.value * 0.62;
+        const y = deepB ? G3.bubbles.from + G3.bubbles.rise * a : G3.bubbles.conduit + (u.uLake.value - G3.bubbles.conduit) * a, near = smooth(-1.2, 2.7, y), rad = deepB ? 0.05 : u.uR.value * 0.62;
         const x = pathX(y) + (q[1] - 0.5) * 2 * rad + (deepB ? 0.25 * (1 - a) : 0), size = open ? bs * (0.32 + 0.9 * q[3]) * (deepB ? 0.8 + 0.5 * a : 0.5 + 1.15 * near) : 0;
         M.makeScale(size, size * (1 + 0.35 * near), size).setPosition(x, y, deepB ? 0.2 : 0.004 + size * 0.4); bub.setMatrixAt(i, M);
       }
@@ -279,7 +293,7 @@ export default function InsideScene(props: InsideProps) {
       alive = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); controls.dispose(); removeEventListener('pointerup', fUp); removeEventListener('pointercancel', fUp);
       dom.removeEventListener('webglcontextlost', onLost); trash.reverse().forEach((x) => x.dispose()); dom.remove();
     };
-  }, [props.dataUrl]);
+  }, [props.dataUrl, props.model]);
 
   return (
     <div className="vin-3d" ref={wrap}>

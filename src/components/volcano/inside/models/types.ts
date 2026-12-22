@@ -1,0 +1,27 @@
+/*
+ * Lo propio de cada volcán en el modelo 3D: forma del cráter y del conducto, cuerpos de magma, diques y capas.
+ * La escena (Scene.tsx) y los sombreadores comunes (shaders.ts) no cambian de un volcán a otro.
+ * Ejes en km: x hacia el oeste, y altura sobre el mar, z hacia el norte; el cráter en x = z = 0.
+ */
+export type InsideModel = {
+  /** Techo y piso del bloque. */ top: number; bottom: number;
+  /** Cuerpos de magma: centro, brillo (0 a 1) y semiejes. Los que tienen `swell` se inflan en las etapas que lo piden. */
+  bodies: { c: [number, number, number]; hot: number; s: [number, number, number]; swell?: boolean }[];
+  /** Diques que conectan los cuerpos: de y0 a y1, corridos dx0 y dx1 del eje del conducto, y radio. */
+  dikes: { y0: number; y1: number; dx0: number; dx1: number; r: number }[];
+  /** Desvío del conducto (x) según la altura. La misma cuenta en GLSL y en JavaScript. */
+  pathX: { glsl: string; js: (y: number) => number };
+  /** El modelo de 30 m no resuelve el cráter: dentro de `r` se talla un cono de `floor` a `rim`, entre los radios r0 y r1. */
+  crater: { r: number; r0: number; r1: number; floor: number; rim: number };
+  /** Tramo del conducto dibujado: hasta dónde baja, y desde qué altura se ensancha hacia abajo. */
+  conduit: { bottom: number; wide: [number, number] };
+  /** Altura (km) entre la que empieza y termina de verse la nieve clara de la foto. */ snow: [number, number];
+  /** Recorrido de las burbujas profundas (y inicial y largo) y altura en la que empiezan las del conducto. */
+  bubbles: { from: number; rise: number; conduit: number };
+  /**
+   * GLSL con dos funciones. Disponibles: hgt, vn, fbm, dn, joint, layers, pathX.
+   *   vec3 strata(vec3 p, float n1, float n2, float px, out float bump)   color de la roca en el punto p
+   *   float melt(vec3 p, float n1, float n2)                              zona con cristales y algo de líquido, 0 a 1
+   */
+  strata: string;
+};
