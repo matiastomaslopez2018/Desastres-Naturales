@@ -31,6 +31,7 @@ export type InsideStage = {
   /** Con `epochs`: 0 = antes del colapso, 1 = pozo, 2 = hoy. `epochFrom` lo anima. */ epoch?: number; epochFrom?: number;
   /** Con `epochs.slide`: hinchazón de la ladera, 0 a 1 (`bulgeFrom` la anima), y explosión lateral durante el derrumbe. */ bulge?: number; bulgeFrom?: number; blast?: boolean;
   /** Con `shift`: cuánto se corre hacia el oeste la parte alta del conducto (km). */ ventX?: number;
+  /** Hasta seis bocas alineadas (x, y, z) por las que salen a la vez la pluma y la fuente: una fisura. */ fissure?: [number, number, number][];
   /** Boca de la que salen la pluma y la fuente, si no es la central: x, y, z. */ from?: [number, number, number];
 };
 export type InsideMark = { at: [number, number, number]; text: Bi; kind: Certainty; stages: number[]; side: 'l' | 'r' };

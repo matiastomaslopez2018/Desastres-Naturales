@@ -9,6 +9,7 @@ const STUDIES: Record<number, () => Promise<VolcanoStudyData | null>> = {
   321050: () => import('./st-helens').then((m) => m.ST_HELENS),
   341090: () => import('./popocatepetl').then((m) => m.POPOCATEPETL),
   211020: () => import('./vesuvius').then((m) => m.VESUVIUS),
+  357150: () => import('./cordon-caulle').then((m) => m.CORDON_CAULLE),
   211060: () => import('./etna').then((m) => m.ETNA),
 };
 export const STUDY_NUMS = Object.keys(STUDIES).map(Number);

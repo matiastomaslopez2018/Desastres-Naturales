@@ -28,7 +28,7 @@ export function VolcanoStudy({ lang, name, d }: { lang: Lang; name: string; d: V
       <InsideViewer lang={lang} dataUrl={d.dataUrl} model={d.model} stages={d.stages} marks={d.marks} nums={nums} />
       <details className="vst-basis">
         <summary>{t.basis}</summary>
-        <dl>{d.basis.map((b) => <div key={b.kind}><dt><span className={`vin-kind k-${b.kind}`}>{t.kind[b.kind]}</span></dt><dd>{b.text[lang]}</dd></div>)}</dl>
+        <dl>{d.basis.map((b) => <div key={b.kind}><dt><span className={`vin-kind k-${b.kind}`}>{t.kind[b.kind]}</span></dt><dd>{c(b.text[lang])}</dd></div>)}</dl>
         <p className="ed-note">{t.note(date)}</p>
       </details>
       <div className="vst-body">

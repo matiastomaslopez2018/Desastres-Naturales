@@ -29,9 +29,11 @@ function check(d: VolcanoStudyData) {
   d.sections.forEach((s) => {
     if (!s.p.some((p) => cites(p.es).length)) bad.push(`sección ${s.id}: sin ninguna cita`);
     s.p.forEach((p, i) => text(`sección ${s.id}, párrafo ${i + 1}`, p));
+    s.charts?.forEach((g) => { if (g.note && cites(g.note.es + g.note.en).length) bad.push(`gráfico "${g.title.es}": la nota no muestra citas; van en las filas o el texto`); });
     s.charts?.forEach((g) => g.rows.forEach((r) => { text(`gráfico "${g.title.es}", fila "${r.name.es}"`, r.name, true); if (r.from < g.domain[0] || (r.to ?? r.from) > g.domain[1] || (r.to ?? r.from) < r.from) bad.push(`gráfico "${g.title.es}": rango fuera del eje en "${r.name.es}"`); }));
   });
   d.eruptions.forEach((e) => text(`erupción ${e.date.es}`, e.what, true));
+  d.basis.forEach((b) => text(`basis ${b.kind}`, b.text));
   for (const k of ['measured', 'inferred', 'schematic']) if (!d.basis.some((b) => b.kind === k)) bad.push(`falta aclarar qué es "${k}" en basis`);
   for (const [k, r] of Object.entries(d.refs)) { if (!/^https:\/\//.test(r.url)) bad.push(`ref ${k}: url sin https`); if (!used.has(k)) bad.push(`ref ${k}: no se cita`); }
   for (const f of ['block.json', 'block.png', 'block.jpg', ...(d.stages.some((s) => s.lahar || s.flow) ? ['flows.json'] : []), ...(m?.dome ? ['before.png'] : [])]) if (!existsSync(join(process.cwd(), 'public', d.dataUrl, f))) bad.push(`falta ${d.dataUrl}/${f}`);

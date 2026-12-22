@@ -163,10 +163,11 @@ export default function InsideScene(props: InsideProps) {
       g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('seed', new THREE.BufferAttribute(a, 4));
       const m = new THREE.Points(g, keep(new THREE.ShaderMaterial({ uniforms, vertexShader: v, fragmentShader: f, transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending }))); m.frustumCulled = false; m.renderOrder = order; scene.add(m);
     };
-    const plU = { uTime: u.uTime, uBurst: u.uBurst, uNight: u.uNight, uScale: { value: 800 }, uTop: { value: st0.plumeKm }, uAmt: { value: st0.plume }, uAsh: { value: st0.ash }, uLife: { value: 16 }, uVent: { value: new THREE.Vector3() }, uWind: { value: new THREE.Vector2(...(G3.wind ?? [-1, 0])) }, map: { value: keep(puff()) } };
+    // Bocas alineadas de una fisura: cada partícula sale de una.
+    const plU = { uFis: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, uFisN: { value: 0 }, uTime: u.uTime, uBurst: u.uBurst, uNight: u.uNight, uScale: { value: 800 }, uTop: { value: st0.plumeKm }, uAmt: { value: st0.plume }, uAsh: { value: st0.ash }, uLife: { value: 16 }, uVent: { value: new THREE.Vector3() }, uWind: { value: new THREE.Vector2(...(G3.wind ?? [-1, 0])) }, map: { value: keep(puff()) } };
     const uBig = { value: 1 };
     let spray: ((head: number) => void) | null = null; let pickFlow: ((k?: string) => void) | null = null, flowSet = P.stages[P.stage].flowSet;
-    const foU = { uTime: u.uTime, uBurst: u.uBurst, uFrom: { value: new THREE.Vector3() }, uScale: plU.uScale, uAmt: { value: 0 }, uTopF: { value: 0.05 } };
+    const foU = { uFis: plU.uFis, uFisN: plU.uFisN, uTime: u.uTime, uBurst: u.uBurst, uFrom: { value: new THREE.Vector3() }, uScale: plU.uScale, uAmt: { value: 0 }, uTopF: { value: 0.05 } };
     points(small ? 700 : 1500, plU, S.plumeVert, S.plumeFrag, false, 5); points(small ? 2500 : 6000, foU, S.fountVert, S.fountFrag, true, 6);
 
     // Explosión lateral: sale cuando el derrumbe destapa el magma.
@@ -305,14 +306,15 @@ export default function InsideScene(props: InsideProps) {
       if (s.bulgeFrom === undefined || still) mv(u.uBulge, s.bulge ?? 0); else u.uBulge.value = s.bulgeFrom + ((s.bulge ?? 0) - s.bulgeFrom) * cycle(since, 9, 3);
       // El hundimiento avanza a sacudidas; el llenado y el derrumbe de una ladera, parejos.
       if (s.epochFrom === undefined || still) { mv(u.uEpoch, s.epoch ?? 2); if (Math.abs(u.uEpoch.value - (s.epoch ?? 2)) < 0.004) u.uEpoch.value = s.epoch ?? 2; }
-      else { const sl = (s.epoch ?? 2) <= 1 && G3.epochs?.slide, e = sl ? Math.min(1, (since % 21) / 17) : cycle(since, 13, 4), g = e * 14, q = (s.epoch ?? 2) > 1 || G3.epochs?.slide ? e : Math.min(1, (Math.floor(g) + smooth(0.7, 1, g % 1)) / 14); u.uEpoch.value = s.epochFrom + ((s.epoch ?? 2) - s.epochFrom) * q; }
+      else { const sl = (s.epoch ?? 2) <= 1 && G3.epochs?.slide, e = sl ? Math.min(1, (since % 21) / 17) : cycle(since, 13, 4), g = e * 14, q = (s.epoch ?? 2) > 1 || G3.epochs?.slide || G3.epochs?.lava ? e : Math.min(1, (Math.floor(g) + smooth(0.7, 1, g % 1)) / 14); u.uEpoch.value = s.epochFrom + ((s.epoch ?? 2) - s.epochFrom) * q; }
       { const x = u.uEpoch.value; blU.uFront.value = s.blast ? (still ? 6.5 : 8.5 * Math.max(0, (x - 0.2) / 0.8) ** 0.85) : blU.uFront.value; mv(blU.uFade, s.blast ? 1 : 0); }
-      const top = G3.crater && !G3.crust ? G3.crater.rim - 0.075 : u.uLake.value; if (s.from) { plU.uVent.value.set(...s.from); foU.uFrom.value.set(...s.from); } else { plU.uVent.value.set(0, top, 0); foU.uFrom.value.set(0, u.uLake.value, 0); } mv(plU.uTop, s.plumeKm); mv(plU.uAmt, s.plume); mv(plU.uAsh, s.ash); mv(foU.uTopF, s.fountKm); mv(foU.uAmt, s.fount); mv(u.uGlow, 0.6 + 1.6 * s.pulse + 1.4 * s.night);
+      plU.uFisN.value = s.fissure?.length ?? 0; s.fissure?.slice(0, 6).forEach((q, i) => plU.uFis.value[i].set(...q));
+      const top = G3.crater && !G3.crust ? G3.crater.rim - 0.075 : u.uLake.value; if (s.from) { plU.uVent.value.set(...s.from); foU.uFrom.value.set(...s.from); } else { plU.uVent.value.set(0, top, 0); foU.uFrom.value.set(0, u.uLake.value, 0); } mv(plU.uTop, s.plumeKm); mv(plU.uAmt, s.plume); mv(plU.uAsh, s.ash); mv(foU.uTopF, s.fountKm); mv(foU.uAmt, s.fount); mv(u.uGlow, s.fissure ? 0 : 0.6 + 1.6 * s.pulse + 1.4 * s.night);
       u.uSwell.value = s.swell * (0.5 - 0.5 * Math.cos(since * 0.9)); if (lake) { if (!G3.crust) lake.position.y = u.uLake.value + 0.0015; lake.visible = !G3.epochs || u.uEpoch.value < 0.5; }
       const fl = flowOf(s), end = s.flowKm ?? 19, sp = fl === 'lava' ? 0.45 : 0.95; if (fl) { u.uKind.value = KIND[fl]; if (flowSet !== s.flowSet) { flowSet = s.flowSet; pickFlow?.(flowSet); } }
       u.uLahar.value = fl ? Math.min(end, (since * sp) % (end + (s.flowKm ? 4 * sp : 0))) : -1; spray?.(u.uLahar.value);
       mv(bgU.uDeep, p.cut < 4 && s.night < 0.5 && dist > 0.9 ? 1 : 0);
-      hemi.intensity = 1.25 * (1 - 0.86 * u.uNight.value); sun.intensity = 3.0 * (1 - 0.93 * u.uNight.value); if (G3.epochs && s.from) fire.position.set(s.from[0], s.from[1] + 0.8 * s.fountKm, s.from[2] + 0.12); else if (G3.crust) fire.position.set(0, u.uLake.value + 0.5 * s.fountKm + 0.1, 0.12); fire.intensity = (G3.epochs || G3.crust ? 5 : 34) * (s.burst ? Math.exp(-(since % s.burst) / 1.6) : 1) * foU.uAmt.value * Math.min(1, foU.uTopF.value) * u.uNight.value * (0.85 + 0.15 * Math.sin(clock * 13));
+      hemi.intensity = 1.25 * (1 - 0.86 * u.uNight.value); sun.intensity = 3.0 * (1 - 0.93 * u.uNight.value); const fm = s.fissure?.[s.fissure.length >> 1]; if (fm) fire.position.set(fm[0], fm[1] + 0.8 * s.fountKm, fm[2] + 0.12); else if (G3.epochs && s.from) fire.position.set(s.from[0], s.from[1] + 0.8 * s.fountKm, s.from[2] + 0.12); else if (G3.crust) fire.position.set(0, u.uLake.value + 0.5 * s.fountKm + 0.1, 0.12); fire.intensity = (G3.epochs || G3.crust ? 5 : 34) * (s.burst ? Math.exp(-(since % s.burst) / 1.6) : 1) * foU.uAmt.value * Math.min(1, foU.uTopF.value) * u.uNight.value * (0.85 + 0.15 * Math.sin(clock * 13));
       const open = u.uCut.value < 0.4, bs = Math.max(0.0036, Math.min(0.05, dist * 0.0021));
       for (let i = 0; i < NB; i++) {
         const q = seeds[i], deepB = i % 5 < 2, sp = deepB ? 0.035 : 0.055 * (1 + 2.4 * u.uPulse.value), a = (q[0] + clock * sp) % 1;

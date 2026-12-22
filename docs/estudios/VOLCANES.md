@@ -35,6 +35,8 @@ En el modelo (`InsideModel`):
 - `epochs`: tres relieves medidos. La etapa elige con `epoch` (0 antes, 1 después del colapso, 2 hoy) y anima con `epochFrom`. Con `fill`, el piso se hunde a golpes y el pozo se llena de lava (Kīlauea).
 - `epochs.slide`: en vez de hundirse, la ladera del lado −x se derrumba en tres bloques (Santa Helena, `slide.ts`). La etapa suma `bulge` y `bulgeFrom` (hinchazón previa) y `blast` (explosión de costado).
 - `epochs.cone`: de la época 1 a la 2 crece un cono dentro del pozo, y las ciudades de la foto se pintan de campo en las épocas anteriores (Vesubio). Si los relieves anteriores son una reconstrucción y no una medición, se dice en la etapa y en `basis` (`scripts/vesuvius-relief.ts`).
+- `epochs.lava`: de 0 a 1 el terreno se levanta y de 1 a 2 una colada avanza desde la boca (Cordón Caulle, `scripts/cordon-caulle-relief.ts`). `pit.png` es el terreno ya levantado, sin lava.
+- `ember: true`: `strata` trae también `ember(p, n1, n2)`, el brillo de un magma dibujado en las capas.
 - `shift` en el modelo y `ventX` en la etapa: corren la parte alta del conducto. `wind`: hacia dónde va la pluma.
 - Si el corte tiene que mirar para otro lado, se gira el relieve al generarlo y se aclara en `intro` y en el modelo. En Santa Helena x va hacia el sur y z hacia el oeste.
 
@@ -48,6 +50,7 @@ En cada etapa (`InsideStage`):
 - `ice.dir` y `ice.half`: el hielo cubre solo ese lado de la montaña. `fume`: radio en el que lo blanco de la foto es humo y se pinta de roca.
 - `grow` (0 antes, 1 hoy), `growFrom` y `spine`: crecimiento del domo.
 - `ashfall` (0 a 1): ceniza caída sobre el terreno.
+- `fissure: [[x, y, z], …]`: hasta seis bocas en línea que largan pluma y fuente a la vez.
 - `from: [x, y, z]`: boca de la que salen la pluma y la fuente, si no es la central.
 
 ## Límites actuales
