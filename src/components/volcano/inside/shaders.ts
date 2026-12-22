@@ -202,7 +202,7 @@ export const bgFrag = `varying vec2 v; uniform float uNight,uDeep; void main(){ 
     gl_FragColor=vec4(mix(mix(d,n,uNight),k,uDeep),1.);${OUT}`;
 
 /** Terreno: se suma al material estándar de three.js. */
-export const terrainPars = `uniform float uCut,uTime,uLahar,uNight,uGlow,uKind,uAshfall,uGrow,uPulse; uniform sampler2D uFlow; varying vec3 vW; varying vec2 vG; ${NOISE}`;
+export const terrainPars = `uniform float uCut,uTime,uLahar,uNight,uGlow,uKind,uAshfall,uIce,uGrow,uPulse; uniform sampler2D uFlow; varying vec3 vW; varying vec2 vG; ${NOISE}`;
 /** Vértices del terreno que crece: mezcla la altura y la normal de antes y de ahora, y suma la espina. vG = avance y lava nueva (km). */
 export const terrainVertPars = (m: InsideModel) => `varying vec3 vW; varying vec2 vG; ${m.dome ? `attribute float yb; attribute vec3 nb; ${grow(m.dome)}` : ''}`;
 export const terrainNormal = (m: InsideModel) => (m.dome ? `float gk=grown(position.xz), sk=spineAt(position.xz); vec3 objectNormal=normalize(mix(nb,normal,gk));
@@ -221,6 +221,10 @@ ${m.dome ? `  // La foto es posterior a la erupción: mientras el domo no termin
   float blk=vn(vW*vec3(75.,60.,75.)), rid=abs(fract((tr+.10*fbm(vW*4.))*13.)-.5)*2., far=clamp(tpx*45.,0.,1.); blk=mix(blk,.5,far); rid=mix(rid,.5,far); vec3 gN=normalize(cross(dFdx(vW),dFdy(vW))); float stp=1.-abs(gN.y);
   vec3 old=vec3(${(m.dome.bare ?? [0.055, 0.075, 0.035]).map(f).join(',')})*(.45+1.1*tn)*(.6+.8*tm)*mix(1.,.62,smoothstep(.45,.62,fbm(vW*6.+9.))); old=mix(old,vec3(.255,.232,.205)*(.45+1.1*tn),smoothstep(.16,.42,stp+.35*(fbm(vW*9.)-.5))*.85); vec3 lav=mix(vec3(.37,.335,.31),vec3(.40,.215,.13),smoothstep(.5,.72,fbm(vW*5.+2.)))*(.40+.55*blk+.35*tn)*(.80+.28*rid);
   tc=mix(tc,mix(old,lav,fresh),zn);` : '  float fresh=0.;'}
+${m.ice ? `  // Hielo de otra época: nieve arriba y, hacia el borde, hielo gris con grietas. Se retira cuesta arriba cuando uIce baja.
+  float il=mix(${f(m.ice.top)},${f(m.ice.from)},uIce)+.10*(fbm(vW*vec3(1.6,0.,1.6)+5.)-.5)+.05*(fbm(vW*vec3(7.,0.,7.))-.5), ik=smoothstep(0.,.012,vW.y-il)*smoothstep(${f(m.ice.hole)},${f(+(m.ice.hole + 0.05).toFixed(3))},tr+.08*(tn-.5))*step(.02,uIce);
+  float crv=1.-smoothstep(.0,.10,abs(fbm(vec3(vW.x*5.,vW.y*34.,vW.z*5.))-.47)), bare=1.-smoothstep(.0,.16,vW.y-il);
+  vec3 icc=mix(vec3(.80,.85,.92)*(.82+.24*tn),vec3(.50,.60,.66)*(.62+.55*tn),bare*.8)*(1.-.42*crv*clamp(1.2-tpx*14.,0.,1.)*(.35+.65*bare)); tc=mix(tc,icc,ik);` : ''}
   // Ceniza caída: tapa parejo lo plano y deja ver algo del suelo en lo empinado.
   tc=mix(tc,vec3(.47,.455,.435)*(.66+.55*tn)*(.86+.28*tm),uAshfall*clamp(.72+.55*(fbm(vW*3.+4.)-.35),0.,1.)*(1.-.8*fresh));
   // Interior del cráter: aglutinado y escoria, con el resplandor del lago.

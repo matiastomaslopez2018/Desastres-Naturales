@@ -25,6 +25,7 @@ export type InsideStage = {
   /** Con `dome`: cuánto creció el relieve, de 0 (antes) a 1 (hoy). `growFrom` lo anima. */ grow?: number; growFrom?: number;
   /** Con `dome.spine`: altura de la espina, 0 a 1. */ spine?: number;
   /** Ceniza que tapa el terreno, 0 a 1. */ ashfall?: number;
+  /** Con `ice` en el modelo: cuánto hielo de aquella época queda, de 0 (como en la foto) a 1 (todo). */ ice?: number;
   /** Boca de la que salen la pluma y la fuente, si no es la central: x, y, z. */ from?: [number, number, number];
 };
 export type InsideMark = { at: [number, number, number]; text: Bi; kind: Certainty; stages: number[]; side: 'l' | 'r' };

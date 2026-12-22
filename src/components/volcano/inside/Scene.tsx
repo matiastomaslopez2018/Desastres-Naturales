@@ -112,7 +112,7 @@ export default function InsideScene(props: InsideProps) {
     const u = {
       uTime: { value: 0 }, uCut: { value: P.cut }, uR: { value: 0.03 }, uNight: { value: st0.night }, uHeat: { value: 1 }, uPulse: { value: st0.pulse }, uLake: { value: st0.lake }, uSun: { value: sunDir },
       uH: { value: null as THREE.Texture | null }, uFlow: { value: null as THREE.Texture | null }, uLahar: { value: -1 }, uGlow: { value: 1 }, uSwell: { value: 0 },
-      uKind: { value: 0 }, uGrow: { value: st0.growFrom ?? st0.grow ?? 1 }, uSpine: { value: st0.spine ?? 0 }, uAshfall: { value: st0.ashfall ?? 0 },
+      uKind: { value: 0 }, uGrow: { value: st0.growFrom ?? st0.grow ?? 1 }, uSpine: { value: st0.spine ?? 0 }, uAshfall: { value: st0.ashfall ?? 0 }, uIce: { value: st0.ice ?? 0 },
       uC: { value: BODIES.map((b) => new THREE.Vector4(...b.c, b.hot)) }, uT: { value: BODIES.map((b) => new THREE.Vector2(Math.cos(((b.tilt ?? 0) * Math.PI) / 180), Math.sin(((b.tilt ?? 0) * Math.PI) / 180))) }, uS: { value: BODIES.map((b) => new THREE.Vector3(...b.s)) },
     };
     const defs = (o: number) => ({ OCT: small ? o - 1 : o });
@@ -208,7 +208,7 @@ export default function InsideScene(props: InsideProps) {
       }
       const mat = keep(new THREE.MeshStandardMaterial({ map, roughness: 0.94, metalness: 0, side: THREE.DoubleSide })); mat.defines = { ...mat.defines, ...defs(5) };
       mat.onBeforeCompile = (sh) => {
-        Object.assign(sh.uniforms, { uCut: u.uCut, uTime: u.uTime, uLahar: u.uLahar, uFlow: u.uFlow, uNight: u.uNight, uGlow: u.uGlow, uKind: u.uKind, uAshfall: u.uAshfall, uGrow: u.uGrow, uSpine: u.uSpine, uPulse: u.uPulse });
+        Object.assign(sh.uniforms, { uCut: u.uCut, uTime: u.uTime, uLahar: u.uLahar, uFlow: u.uFlow, uNight: u.uNight, uGlow: u.uGlow, uKind: u.uKind, uAshfall: u.uAshfall, uIce: u.uIce, uGrow: u.uGrow, uSpine: u.uSpine, uPulse: u.uPulse });
         sh.vertexShader = S.terrainVertPars(G3) + '\n' + sh.vertexShader.replace('#include <beginnormal_vertex>', S.terrainNormal(G3)).replace('#include <begin_vertex>', S.terrainVert(G3));
         sh.fragmentShader = S.terrainPars + '\n' + sh.fragmentShader.replace('#include <map_fragment>', S.terrainMap(G3)).replace('#include <emissivemap_fragment>', S.terrainEmis(G3));
       };
@@ -284,7 +284,7 @@ export default function InsideScene(props: InsideProps) {
       const dist = camera.position.distanceTo(controls.target);
       u.uTime.value = clock; u.uCut.value += (p.cut - u.uCut.value) * (still ? 1 : 1 - Math.exp(-dt * 3.2)); if (Math.abs(p.cut - u.uCut.value) < 0.002) u.uCut.value = p.cut;
       section.position.z = u.uCut.value; u.uR.value = Math.max(0.03, Math.min(0.13, dist * 0.0052));
-      mv(u.uNight, s.night); mv(u.uPulse, s.pulse); mv(u.uSpine, s.spine ?? 0); mv(u.uAshfall, s.ashfall ?? 0);
+      mv(u.uNight, s.night); mv(u.uPulse, s.pulse); mv(u.uSpine, s.spine ?? 0); mv(u.uAshfall, s.ashfall ?? 0); mv(u.uIce, s.ice ?? 0);
       if (s.lakeFrom === undefined || still) mv(u.uLake, s.lake); else u.uLake.value = s.lakeFrom + (s.lake - s.lakeFrom) * cycle(since, 9, 3);
       if (s.growFrom === undefined || still) mv(u.uGrow, s.grow ?? 1); else u.uGrow.value = s.growFrom + ((s.grow ?? 1) - s.growFrom) * cycle(since, 11, 4);
       const top = G3.crater ? G3.crater.rim - 0.075 : u.uLake.value; if (s.from) { plU.uVent.value.set(...s.from); foU.uFrom.value.set(...s.from); } else { plU.uVent.value.set(0, top, 0); foU.uFrom.value.set(0, u.uLake.value, 0); } mv(plU.uTop, s.plumeKm); mv(plU.uAmt, s.plume); mv(plU.uAsh, s.ash); mv(foU.uTopF, s.fountKm); mv(foU.uAmt, s.fount); mv(u.uGlow, 0.6 + 1.6 * s.pulse + 1.4 * s.night);

@@ -6,6 +6,7 @@
  *   before.png  con --antes: el mismo relieve en febrero de 2000 (SRTM), solo el recuadro central de ±2,5 km y a menos de 1,6 km del
  *               centro; más afuera es igual al actual. Sirve para mostrar un domo o una caldera antes y después.
  *   npx tsx scripts/volcano-block.ts villarrica [escena,escena] [--centro=lon,lat] [--antes]
+ *   --domo=diámetro,alto (m)   dibuja en el centro un domo posterior al relieve; before.png queda con el relieve medido, sin domo.
  * Sin escenas usa las de meta.json. --centro es para calderas, domos y escudos, donde el centro no es el punto más alto.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -90,9 +91,17 @@ async function main() {
     // El mar puede dar alturas apenas negativas, que no entran en el formato.
     const h = Math.max(0, await get(b.w + ((b.e - b.w) * i) / (N - 1), b.n - ((b.n - b.s) * j) / (N - 1))); now[j * N + i] = h; put(out, (j * N + i) * 3, h);
   }
+  const [dd, dh] = opt('domo')?.split(',').map(Number) ?? [], m = (N - 1) / 2, km = (2 * HALF_KM) / (N - 1);
+  let before: { half: number; date?: string; bias?: number; km3?: number; drawn?: string } | undefined;
+  if (dd) {
+    // El relieve es anterior al domo: se guarda el medido como "antes" y se le suma un domo de las medidas publicadas.
+    const H = 100, n = 2 * H + 1, buf = Buffer.alloc(n * n * 3), base = now[m * N + m];
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) put(buf, (j * n + i) * 3, now[(m - H + j) * N + m - H + i]);
+    await sharp(buf, { raw: { width: n, height: n, channels: 3 } }).png({ compressionLevel: 9 }).toFile(join(dir, 'before.png'));
+    for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const q = (Math.hypot(i, j) * km * 2000) / dd, o = (m + j) * N + m + i; if (q < 1) { now[o] = Math.max(now[o], base + dh * Math.sqrt(1 - q * q)); put(out, o * 3, now[o]); } }
+    before = { half: H, drawn: `domo de ${dd} m de ancho y ${dh} m de alto` };
+  } else if (opt('antes') !== undefined) before = await old(b, now);
   await sharp(out, { raw: { width: N, height: N, channels: 3 } }).png({ compressionLevel: 9 }).toFile(join(dir, 'block.png'));
-
-  const before = opt('antes') === undefined ? undefined : await old(b, now);
 
   // Escenas en orden: cada una completa los píxeles sin datos (negros) que dejó la anterior.
   const ids = args[1]?.split(',') ?? meta.scene.scenes.map((x) => x.id), used: { id: string; date: string }[] = [];
@@ -124,7 +133,7 @@ async function main() {
   writeFileSync(join(dir, 'block.json'), JSON.stringify({
     center: [+lon0.toFixed(5), +lat0.toFixed(5)], halfKm: HALF_KM, n: N, top: Math.round(best[0]),
     scene: used[0], scenes: used, ...(before ? { before } : {}),
-    credit: 'Copernicus DEM GLO-30 © DLR e.V. 2010–2014 y © Airbus Defence and Space GmbH 2014–2018, provisto por COPERNICUS (Unión Europea y ESA). Copernicus Sentinel-2.' + (before ? ' Relieve anterior: NASA SRTM (febrero de 2000).' : ''),
+    credit: 'Copernicus DEM GLO-30 © DLR e.V. 2010–2014 y © Airbus Defence and Space GmbH 2014–2018, provisto por COPERNICUS (Unión Europea y ESA). Copernicus Sentinel-2.' + (before?.date ? ' Relieve anterior: NASA SRTM (febrero de 2000).' : ''),
   }));
   console.log(id, lon0, lat0, best[0]);
 }

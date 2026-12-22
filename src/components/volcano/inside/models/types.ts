@@ -22,6 +22,8 @@ export type InsideModel = {
    * `spine` es una espina de lava sólida en x = z = 0: radio y alto. `bare` = color del suelo anterior a la erupción (la foto es posterior).
    */
   dome?: { r: number; spine?: { r: number; h: number }; bare?: [number, number, number] };
+  /** Hielo de otra época, pintado sobre la foto: cubre el terreno por encima de `from` (km), menos el cráter (radio `hole`). La etapa decide con `ice`. */
+  ice?: { from: number; top: number; hole: number };
   /** Tramo del conducto dibujado: hasta dónde baja, y desde qué altura se ensancha hacia abajo. */
   conduit: { bottom: number; wide: [number, number] };
   /** Altura (km) entre la que empieza y termina de verse la nieve clara de la foto. */ snow: [number, number];

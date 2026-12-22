@@ -4,6 +4,7 @@ import type { VolcanoStudyData } from './types';
 const STUDIES: Record<number, () => Promise<VolcanoStudyData | null>> = {
   357120: () => import('./villarrica').then((m) => m.VILLARRICA),
   358041: () => import('./chaiten').then((m) => m.CHAITEN),
+  351020: () => import('./ruiz').then((m) => m.RUIZ),
   211060: () => import('./etna').then((m) => m.ETNA),
 };
 export const STUDY_NUMS = Object.keys(STUDIES).map(Number);
