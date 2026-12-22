@@ -7,6 +7,7 @@
  * Con --hasta=x,z;x,z la lava queda en un pozo cerrado: va del primer punto de --desde a cada destino por donde menos sube el relieve.
  * Con --juego=nombre se guarda como un juego aparte (la etapa lo elige con `flowSet`) y los otros juegos del archivo quedan como están.
  * Con --ancho=2 los cauces de ese juego se dibujan el doble de anchos: para nubes ardientes que tapan toda la ladera.
+ * Con --antes se usa el relieve de before.png en el centro: para lo que corrió cuando la montaña tenía otra forma.
  * Formato: { paths: [{ s0, q, p: [[x, z], …] }] } en km (x al oeste, z al norte), s0 = recorrido previo, q = cuántas salidas junta.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -23,6 +24,10 @@ const dir = join(process.cwd(), 'public', 'data', 'volcano', id);
 async function main() {
   const { data, info } = await sharp(join(dir, 'block.png')).removeAlpha().raw().toBuffer({ resolveWithObject: true }), n = info.width;
   const h = Float64Array.from({ length: n * n }, (_, k) => data[3 * k] * 256 + data[3 * k + 1] + data[3 * k + 2] / 256);
+  if (process.argv.includes('--antes')) {
+    const b = await sharp(join(dir, 'before.png')).removeAlpha().raw().toBuffer({ resolveWithObject: true }), w = b.info.width, o = (n - w) / 2;
+    for (let k = 0; k < w * w; k++) h[(((k / w) | 0) + o) * n + (k % w) + o] = b.data[3 * k] * 256 + b.data[3 * k + 1] + b.data[3 * k + 2] / 256;
+  }
   // Inundación por prioridad desde los bordes: cada celda recuerda hacia dónde desagua.
   const to = new Int32Array(n * n).fill(-2), heap: [number, number][] = [];
   const push = (x: [number, number]) => { let i = heap.push(x) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };

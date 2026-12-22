@@ -96,7 +96,7 @@ export default function InsideScene(props: InsideProps) {
 
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(36, 1, 0.02, 160);
     const controls = new OrbitControls(camera, dom);
-    controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 0.3; controls.maxDistance = 60; controls.zoomSpeed = 0.7;
+    controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 0.3; controls.maxDistance = 90; controls.zoomSpeed = 0.7;
     // La rueda y un dedo hacia arriba o abajo mueven la página; el modelo se acerca con Ctrl + rueda o con dos dedos.
     controls.enableZoom = false; dom.style.touchAction = 'pan-y';
     const onWheel = (e: WheelEvent) => { controls.enableZoom = e.ctrlKey || e.metaKey; };
