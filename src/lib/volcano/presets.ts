@@ -277,6 +277,12 @@ export const VOLCANOES: Volcano[] = [
     note: { es: 'Lago de lava muy fluida sobre las ciudades de Goma y Gisenyi. En 2002 y 2021 la lava bajó hasta Goma en pocas horas.', en: 'A lake of very runny lava above the cities of Goma and Gisenyi. In 2002 and 2021 lava ran down to Goma within hours.' },
   },
   {
+    id: 'hunga', gvp: 243040, name: 'Hunga Tonga-Hunga Ha’apai', country: { es: 'Tonga', en: 'Tonga' }, type: 'caldera',
+    lon: -175.3874, lat: -20.5559, elev: 103, boxKm: 16,
+    places: [['Nuku’alofa', -175.2, -21.135], ['Pangai', -174.35, -19.81], ['Neiafu', -173.98, -18.65]],
+    note: { es: 'Un volcán casi todo bajo el mar. El 15 de enero de 2022 lanzó una nube de 57 km de alto y causó un tsunami que cruzó el Pacífico.', en: 'A volcano that lies almost entirely under the sea. On 15 January 2022 it sent up a cloud 57 km high and caused a tsunami that crossed the Pacific.' },
+  },
+  {
     id: 'krakatau', gvp: 262000, name: 'Krakatau (Anak Krakatau)', country: { es: 'Indonesia', en: 'Indonesia' }, type: 'caldera',
     lon: 105.4233, lat: -6.1009, elev: 285, boxKm: 10,
     places: [['Bandar Lampung', 105.3, -5.45], ['Bogor', 106.748, -6.568], ['Jakarta', 106.827, -6.172], ['Bekasi', 106.972, -6.217], ['Sukabumi', 106.9, -6.91], ['Bandung', 107.568, -6.948], ['Tasikmalaya', 108.215, -7.325], ['Cirebon', 108.567, -6.733], ['Palembang', 104.748, -2.978]],

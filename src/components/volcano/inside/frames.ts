@@ -8,7 +8,7 @@ const NUM = (x: number) => (Number.isInteger(x) ? `${x}.` : String(x));
 export type Frames = { /** Recorrido del deslizamiento hacia +x (km). */ run: number; /** Alto que falta cuando el cono empieza a crecer (km). */ grow: number;
   /** La foto sirve para toda la isla en todos los cuadros: solo se pinta donde el relieve es distinto del actual. */ photo?: boolean; /** Profundidad del mar en los bordes del bloque (km), 0,6 si falta. */ deep?: number;
   /** Volcán en un lago, con otro lago en el cráter: radio del cráter (km) y cuánto baja su agua entre los cuadros 0 y 1 (vuelve entre 1 y 2). El agua del último cuadro es turquesa. */ pond?: { r: number; drop: number };
-  /** `photo2.jpg`: la isla tapada de ceniza, que se ve en el cuadro 1 hasta `photo2` km del centro. */ photo2?: number };
+  /** `photo2.jpg`: la isla tapada de ceniza, que se ve en el cuadro 1 hasta `photo2` km del centro. */ photo2?: number; /** `photo2` es de antes: se ve en el cuadro 0 en vez del 1, y vale para la tierra de ese momento. */ photo2First?: boolean };
 
 /** Necesita la declaración de huv() y uEpoch. rel4() = los cuatro primeros cuadros; last() = el último; framesH() = altura; de dónde viene cada roca, en srcOf(). */
 export const framesGLSL = (m: Frames) => `
@@ -62,7 +62,7 @@ export const seaFrag = (m: Frames, noise: string, height: string) => `
     float cr=smoothstep(.030,.075,w0)*smoothstep(.35,.62,fbm(vec3(vP.xz*7.,uTime*.5))), so=(1.-smoothstep(.0015,.0075+.10*max(0.,w0),d))*smoothstep(.30,.55,fbm(vec3(vP.xz*16.,uTime*.35))+.12); c=mix(c,vec3(.80,.86,.88),clamp(max(cr*.8,so*.75),0.,1.));
     // Nube ardiente sobre el agua: la tapa de ceniza y vapor.
     vec4 fw=texture2D(uFlow,vec2((8.-vP.x)/16.,(8.-vP.z)/16.)); float on=step(.01,uLahar)*smoothstep(0.,.5,uLahar-fw.r)*smoothstep(.02,.35,fw.g); c=mix(c,vec3(.40,.375,.35)*(.5+.8*fbm(vec3(vP.xz*5.,uTime*.4))),on*.9);
-    float al=mix(.42,.90,smoothstep(0.,.075,d)); gl_FragColor=vec4(c*day,clamp(max(al,max(cr,so)*.9)+on,0.,1.));${TONE} }`;
+    float al=mix(.42,${m.photo2First ? '.985' : '.90'},smoothstep(0.,.075,d)); gl_FragColor=vec4(c*day,clamp(max(al,max(cr,so)*.9)+on,0.,1.));${TONE} }`;
 /** Cara del agua en el corte y en las paredes del bloque. */
 export const seaWallFrag = (m: Frames, noise: string, height: string) => `
   varying vec3 vP; varying vec3 vN; uniform float uTime,uCut,uNight; uniform int uFace;
@@ -78,7 +78,7 @@ export const seaWallFrag = (m: Frames, noise: string, height: string) => `
 const photoPaint = (m: Frames) => `
   { float nw=last(vW.xz), ep=uEpoch, far=clamp(tpx*45.,0.,1.), wt; vec3 so=srcOf(vW,wt); float df=smoothstep(.006,.026,abs(vW.y-nw)), seen=smoothstep(.0008,.004,nw);
   float blk=mix(vn(so*vec3(75.,60.,75.)),.5,far), bd=mix(vn(vec3(so.x*3.,so.y*60.+so.x*22.,so.z*3.)),.5,far*.5), veg=smoothstep(.38,.62,fbm(so*vec3(4.,2.,4.)+7.));
-  ${m.photo2 ? `float ph=clamp(1.-abs(ep-1.),0.,1.)*(1.-smoothstep(${NUM(m.photo2 - 1.6)},${NUM(m.photo2)},length(vW.xz-vec2(.3,0.)))); vec3 s2=pow(texture2D(uPhoto2,tuv).rgb,vec3(.92))*1.35; tc=mix(tc,s2*mix(1.,.72+.56*tn,.6),ph);` : ''}
+  ${m.photo2 ? `float ph=clamp(1.-abs(ep-${m.photo2First ? '0.' : '1.'}),0.,1.)*(1.-smoothstep(${NUM(m.photo2 - 1.6)},${NUM(m.photo2)},length(vW.xz-vec2(.3,0.)))); vec3 s2=pow(texture2D(uPhoto2,tuv).rgb,vec3(.92))*1.35; tc=mix(tc,s2*mix(1.,.72+.56*tn,.6),ph);${m.photo2First ? ' df*=1.-ph; seen=mix(seen,smoothstep(.0008,.004,vW.y),ph);' : ''}` : ''}
   vec3 sco=mix(vec3(.088,.078,.076),vec3(.190,.135,.110),smoothstep(.38,.70,fbm(so*vec3(5.,7.,5.)+6.)))*(.45+.7*tn+.35*blk);
   vec3 cut=mix(vec3(.135,.108,.094),vec3(.330,.215,.140),smoothstep(.32,.68,bd))*(.5+.9*tn);
   vec3 old=mix(vec3(.150,.110,.075),vec3(.085,.100,.042),veg)*(.5+1.*tn);
