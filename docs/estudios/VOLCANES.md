@@ -31,7 +31,8 @@ En el modelo (`InsideModel`):
 - `crater`: el cráter central, opcional. Con él, `lake` va entre `floor` y `rim`; sin él, es la altura del magma en el conducto.
 - `craters`: otros cráteres, cada uno con su lugar `at: [x, z]`.
 - `bodies[].tilt`: inclinación en grados; positivo levanta el lado oeste.
-- `dome`: relieve que crece de `before.png` al actual, con espina opcional. En `strata`, `before(vec2)` da la altura anterior.
+- `dome`: relieve que crece de `before.png` al actual, con espina opcional. En `strata`, `before(vec2)` da la altura anterior. Con `load: true` es al revés: `before.png` tiene material suelto apoyado encima, que se va cuando `grow` pasa de 0 a 1 (ver Fuego y `scripts/fuego-relief.ts`).
+- `volcano-block --fundir=km` funde el corte entre dos escenas (la primera, al sur). `volcano-flows --traza=x,z;x,z|…` suma cauces copiados de la foto, para lo que se desbordó.
 - `epochs`: tres relieves medidos. La etapa elige con `epoch` (0 antes, 1 después del colapso, 2 hoy) y anima con `epochFrom`. Con `fill`, el piso se hunde a golpes y el pozo se llena de lava (Kīlauea).
 - `epochs.slide`: en vez de hundirse, la ladera del lado −x se derrumba en tres bloques (Santa Helena, `slide.ts`). La etapa suma `bulge` y `bulgeFrom` (hinchazón previa) y `blast` (explosión de costado).
 - `epochs.cone`: de la época 1 a la 2 crece un cono dentro del pozo, y las ciudades de la foto se pintan de campo en las épocas anteriores (Vesubio). Si los relieves anteriores son una reconstrucción y no una medición, se dice en la etapa y en `basis` (`scripts/vesuvius-relief.ts`).

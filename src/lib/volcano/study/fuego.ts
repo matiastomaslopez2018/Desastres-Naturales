@@ -15,7 +15,7 @@ export const FUEGO: VolcanoStudyData = {
   },
   stages: [
     {
-      id: 'today', kind: 'measured', cam: [-9.6, 7.6, -13.4], target: [-1.8, 1.5, -2.2], fit: 1.3, cut: 8, night: 0, pulse: 0.2, lake: 3.72, ...QUIET, grow: 1, from: [0, 3.76, 0],
+      id: 'today', kind: 'measured', cam: [-11.4, 8.6, -15.2], target: [-1.9, 1.2, -2.6], fit: 1.3, cut: 8, night: 0, pulse: 0.2, lake: 3.72, ...QUIET, grow: 1, from: [0, 3.76, 0],
       name: { es: 'Hoy', en: 'Today' },
       text: {
         es: 'Lo mirás desde el sudeste. Mide unos 3.763 m {naismith19}. Las franjas grises son barrancas llenas de material volcánico. La más ancha es Las Lajas, la de 2018. Atrás asoma el volcán Acatenango, su vecino. La foto es de unos meses después del desastre. El relieve se midió antes.',
@@ -42,8 +42,8 @@ export const FUEGO: VolcanoStudyData = {
       id: 'load', kind: 'schematic', cam: [-4.4, 5.2, -4.8], target: [-0.5, 3.15, -0.5], fit: 1.3, cut: 8, night: 0.45, pulse: 0.85, lake: 3.76, plumeKm: 2.6, plume: 0.75, ash: 0.6, fountKm: 0.35, fount: 0.9, swell: 0, grow: 0, from: [0, 3.76, 0], flow: 'lava', flowSet: 'lava', flowKm: 2.4,
       name: { es: '2015 a 2018: la carga', en: '2015 to 2018: the load' },
       text: {
-        es: 'Desde 2015 las erupciones fuertes se hicieron casi mensuales {naismith24}. Cada una tiraba lava, piedras y ceniza cerca de la cima. Parte quedó apoyada en un hueco de la ladera sudeste, arriba de Las Lajas {charbonnier23}. Es la zona más clara del modelo. Se sabe dónde estaba, pero no su forma: eso es un dibujo.',
-        en: 'From 2015 strong eruptions became almost monthly {naismith24}. Each one threw lava, stones and ash near the summit. Some of it came to rest in a hollow on the southeast slope, above Las Lajas {charbonnier23}. It is the paler area in the model. We know where it was, but not its shape: that part is drawn.',
+        es: 'Desde 2015 las erupciones fuertes se hicieron casi mensuales {naismith24}. Cada una tiraba lava, piedras y ceniza cerca de la cima. Parte quedó apoyada en un hueco de la ladera sudeste, arriba de Las Lajas {charbonnier23}. Es la franja oscura del modelo. Se sabe dónde estaba, pero no su forma: eso es un dibujo.',
+        en: 'From 2015 strong eruptions became almost monthly {naismith24}. Each one threw lava, stones and ash near the summit. Some of it came to rest in a hollow on the southeast slope, above Las Lajas {charbonnier23}. It is the dark strip in the model. We know where it was, but not its shape: that part is drawn.',
       },
     },
     {
