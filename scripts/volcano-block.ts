@@ -6,6 +6,7 @@
  *   before.png  con --antes: el mismo relieve en febrero de 2000 (SRTM), solo el recuadro central de ±2,5 km y a menos de 1,6 km del
  *               centro; más afuera es igual al actual. Sirve para mostrar un domo o una caldera antes y después.
  *   npx tsx scripts/volcano-block.ts villarrica [escena,escena] [--centro=lon,lat] [--antes]
+ *   --fundir=km                funde el corte entre dos escenas (la primera, al sur).
  *   --domo=diámetro,alto (m)   dibuja en el centro un domo posterior al relieve; before.png queda con el relieve medido, sin domo.
  * Sin escenas usa las de meta.json. --centro es para calderas, domos y escudos, donde el centro no es el punto más alto.
  */
@@ -105,6 +106,8 @@ async function main() {
 
   // Escenas en orden: cada una completa los píxeles sin datos (negros) que dejó la anterior.
   const ids = args[1]?.split(',') ?? meta.scene.scenes.map((x) => x.id), used: { id: string; date: string }[] = [];
+  // --fundir=km: borde este-oeste entre dos escenas; la segunda se mezcla de a poco sobre la primera hasta esa distancia al sur del corte.
+  const mix = (Number(opt('fundir') ?? 0) / (2 * HALF_KM)) * IMG, edge = new Int32Array(IMG).fill(IMG);
   const rgb = Buffer.alloc(IMG * IMG * 3); let left = IMG * IMG;
   for (const sid of ids) {
     if (!left) break;
@@ -117,14 +120,14 @@ async function main() {
     if (x1 - x0 < 3 || y1 - y0 < 3) continue;
     const ras = (await img.readRasters({ window: [x0, y0, x1, y1], interleave: true })) as unknown as Uint8Array, W = x1 - x0, H = y1 - y0, before = left;
     for (let j = 0; j < IMG; j++) for (let i = 0; i < IMG; i++) {
-      const o = (j * IMG + i) * 3; if (rgb[o] || rgb[o + 1] || rgb[o + 2]) continue;
+      const o = (j * IMG + i) * 3, full = rgb[o] || rgb[o + 1] || rgb[o + 2], t = full && used.length && j >= edge[i] ? Math.min(1, (j - edge[i]) / mix) : 1; if (full && !(t < 1)) continue;
       const [px, py] = P(b.w + ((b.e - b.w) * (i + 0.5)) / IMG, b.n - ((b.n - b.s) * (j + 0.5)) / IMG), fx = px - x0 - 0.5, fy = py - y0 - 0.5;
       const a = Math.floor(fx), q = Math.floor(fy), u = fx - a, w = fy - q;
       if (a < 0 || q < 0 || a + 1 >= W || q + 1 >= H) continue;
       const g = (xx: number, yy: number, k: number) => ras[(yy * W + xx) * 3 + k], none = (xx: number, yy: number) => !(g(xx, yy, 0) + g(xx, yy, 1) + g(xx, yy, 2));
       if (none(a, q) || none(a + 1, q) || none(a, q + 1) || none(a + 1, q + 1)) continue;
-      for (let k = 0; k < 3; k++) rgb[o + k] = Math.max(1, Math.round(g(a, q, k) * (1 - u) * (1 - w) + g(a + 1, q, k) * u * (1 - w) + g(a, q + 1, k) * (1 - u) * w + g(a + 1, q + 1, k) * u * w));
-      left--;
+      for (let k = 0; k < 3; k++) { const v = Math.max(1, Math.round(g(a, q, k) * (1 - u) * (1 - w) + g(a + 1, q, k) * u * (1 - w) + g(a, q + 1, k) * (1 - u) * w + g(a + 1, q + 1, k) * u * w)); rgb[o + k] = full ? Math.round(v + (rgb[o + k] - v) * t * t * (3 - 2 * t)) : v; }
+      if (!full) left--; if (!used.length) edge[i] = Math.min(edge[i], j);
     }
     if (left < before) used.push({ id: sid, date: String(it.properties.datetime).slice(0, 10) });
   }
