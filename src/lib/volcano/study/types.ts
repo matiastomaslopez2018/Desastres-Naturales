@@ -21,7 +21,8 @@ export type InsideStage = {
   lahar?: boolean;
   /** Qué corre por los cauces de flows.json: barro (igual que `lahar`), lava o una nube ardiente de ceniza y bloques. */ flow?: 'mud' | 'lava' | 'ash';
   /** Recorrido en el que se detiene el flujo, en km. */ flowKm?: number;
-  /** El magma sube desde esta altura hasta `lake` en unos segundos, y se repite. */ lakeFrom?: number;
+  /** El magma sube (o baja) desde esta altura hasta `lake` en unos segundos, y se repite. */ lakeFrom?: number;
+  /** Explosiones sueltas: la pluma y la fuente salen de golpe cada tantos segundos, en vez de sin pausa. */ burst?: number;
   /** Con `dome`: cuánto creció el relieve, de 0 (antes) a 1 (hoy). `growFrom` lo anima. */ grow?: number; growFrom?: number;
   /** Con `dome.spine`: altura de la espina, 0 a 1. */ spine?: number;
   /** Ceniza que tapa el terreno, 0 a 1. */ ashfall?: number;

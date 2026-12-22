@@ -41,6 +41,9 @@ En cada etapa (`InsideStage`):
 
 - `flow: 'mud' | 'lava' | 'ash'`: qué baja por los cauces. `flowKm` corta el recorrido. `lahar: true` es lo mismo que `'mud'`.
 - `lakeFrom`: el magma sube desde ahí hasta `lake`, y se repite.
+- `burst`: explosiones sueltas cada tantos segundos; la pluma y la fuente salen de golpe en vez de sin pausa.
+- `crust: true` en el modelo: en vez de lago de lava, el fondo del cráter lleva un domo chato. Su nivel es `lake`; si `lakeFrom` está más arriba que `lake`, el centro se hunde como un pistón.
+- `ice.dir` y `ice.half`: el hielo cubre solo ese lado de la montaña. `fume`: radio en el que lo blanco de la foto es humo y se pinta de roca.
 - `grow` (0 antes, 1 hoy), `growFrom` y `spine`: crecimiento del domo.
 - `ashfall` (0 a 1): ceniza caída sobre el terreno.
 - `from: [x, y, z]`: boca de la que salen la pluma y la fuente, si no es la central.

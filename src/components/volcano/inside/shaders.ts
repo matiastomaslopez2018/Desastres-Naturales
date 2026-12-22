@@ -57,10 +57,15 @@ const OUT = `
 
 export const rockVert = 'varying vec3 vP; varying vec3 vN; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*w; }';
 
+/** Radio de la pared del cráter a la altura y, y superficie del domo chato: abombada y con borde empinado; al hundirse, el centro baja como un pistón. */
+const wallR = (c: Crater) => `float wallR(float y){ float t=(y-${f(c.floor)})/${f(+(c.rim - c.floor).toFixed(4))}; return ${f(c.r0 + 0.001)}+${f(+(c.r1 - c.r0).toFixed(4))}*(.5+(t-.5)*.68); }`;
+const crustTop = (c: Crater) => `${wallR(c)}
+  uniform float uSag; float crustTop(vec2 p){ float R=wallR(uLake), q=length(p)/R; return uLake+.013*(1.-pow(min(q,1.),5.))-uSag*(.026*(1.-smoothstep(.60,.72,q))+.012*(1.-smoothstep(.30,.42,q)))+.0035*(vn(vec3(p*95.,3.))-.5)*(1.-smoothstep(.9,1.,q)); }`;
+
 export const rockFrag = (m: InsideModel) => `
   varying vec3 vP; varying vec3 vN;
   uniform float uCut,uTime,uR,uNight,uHeat,uPulse,uLake; uniform vec3 uSun; uniform vec4 uC[${m.bodies.length}]; uniform vec3 uS[${m.bodies.length}]; uniform vec2 uT[${m.bodies.length}]; uniform int uFace;
-  ${NOISE}${height(m)}
+  ${NOISE}${height(m)}${m.crust ? crustTop(m.crater!) : ''}
   // Trazado del conducto y de los diques que lo alimentan.
   ${m.shift ? `uniform float uVentX; float pathX0(float y){ ${m.pathX.glsl} }
   float pathX(float y){ return pathX0(y)+uVentX*smoothstep(${m.shift.map(f).join(',')},y); }` : `float pathX(float y){ ${m.pathX.glsl} }`}
@@ -97,8 +102,17 @@ export const rockFrag = (m: InsideModel) => `
     if(uFace==0){ if(uCut>7.99) discard; } else if(p.z>uCut+.0005) discard;
     float px=length(fwidth(p)), h=hgt(p.xz);
     // El corte también muestra la lava que llena el fondo del cráter.
-    bool pool=${m.crater ? `p.y>h&&p.y<uLake&&length(p.xz)<${f(+(m.crater.r - 0.005).toFixed(4))}${m.epochs ? '&&uEpoch<.5' : ''}` : 'false'}; if(p.y>h&&!pool) discard;
-    if(pool){ float f=fbm(vec3(p.x*60.,(p.y-uTime*.012)*42.,2.)); vec3 c=mix(vec3(.30,.020,.002),vec3(2.0,.46,.05),smoothstep(.25,.72,f))*(.8+.8*uPulse*uPulse);
+    bool pool=${m.crater ? `p.y>h&&p.y<${m.crust ? 'crustTop(p.xz)' : 'uLake'}&&length(p.xz)<${f(+(m.crater.r - 0.005).toFixed(4))}${m.epochs ? '&&uEpoch<.5' : ''}` : 'false'}; if(p.y>h&&!pool) discard;
+${m.crust ? `    if(pool){
+      // Domo por dentro: costra de bloques fríos arriba y contra la pared, y masa todavía caliente en el centro, que sube por el conducto.
+      float dt=crustTop(p.xz)-p.y, g=dn(p,px), q=length(p.xz)/wallR(p.y), f=fbm(vec3(p.x*42.,(p.y-uTime*.0016)*60.,2.)), cold=max(1.-smoothstep(.006,.016,dt+.006*(vn(p*160.)-.5)),smoothstep(.72,.98,q+.10*(vn(p*90.)-.5)));
+      vec3 blk=mix(vec3(.085,.078,.076),vec3(.205,.150,.125),smoothstep(.45,.70,vn(p*60.+4.)))*(.4+1.0*g)*mix(.45,1.,smoothstep(.22,.42,vn(p*210.)))*mix(1.,.22,uNight);
+      float ck=1.-smoothstep(0.,.07,abs(fbm(p*vec3(38.,60.,38.))-.47)); vec3 c=mix(mix(vec3(.30,.020,.002),vec3(1.7,.34,.035),smoothstep(.30,.75,f+.25*(1.-q)))*(.18+.42*uPulse),blk+vec3(1.4,.20,.02)*ck*uPulse*.35,cold);
+      gl_FragColor=vec4(c,1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      return; }
+` : ''}    if(pool){ float f=fbm(vec3(p.x*60.,(p.y-uTime*.012)*42.,2.)); vec3 c=mix(vec3(.30,.020,.002),vec3(2.0,.46,.05),smoothstep(.25,.72,f))*(.8+.8*uPulse*uPulse);
       gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -182,34 +196,57 @@ export const lakeFrag = (c: Crater) => `
     vec3 c=mix(vec3(.05,.03,.028)*(.5+tex),vec3(.42,.035,.004),.35*tex)+vec3(2.6,.56,.05)*crack*(.55+.7*tex)+vec3(3.4,1.0,.13)*burst*(.4+.9*tex)+vec3(1.3,.26,.025)*uPulse*tex;
     gl_FragColor=vec4(c,1.);${OUT}`;
 
+/** Domo chato en el fondo del cráter: bloques oscuros, crestas y grietas en anillo con brasa. */
+export const crustVert = (c: Crater) => `varying vec3 vP; varying float vQ; uniform float uLake; ${NOISE}${crustTop(c)}
+  void main(){ float R=wallR(uLake)+.002; vec3 q=vec3(position.x*R,0.,position.z*R); q.y=crustTop(q.xz)+.0008; vQ=length(position.xz); vP=q; gl_Position=projectionMatrix*viewMatrix*vec4(q,1.); }`;
+export const crustFrag = `
+  varying vec3 vP; varying float vQ; uniform float uTime,uCut,uPulse,uNight,uSag; uniform vec3 uSun; ${NOISE}
+  void main(){
+    if(vP.z>uCut+.0005) discard;
+    vec2 p=vP.xz; float px=length(fwidth(vP)), wob=.055*(fbm(vec3(p*26.,1.))-.5)*2., q=vQ+wob;
+    // Bloques: celdas de dos tamaños, con sombra entre una y otra.
+    float a=9.,b=9.; vec2 s=p*150., g=floor(s); vec2 id=g;
+    for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 o=g+vec2(float(i),float(j)); vec2 c=o+vec2(h31(vec3(o,1.)),h31(vec3(o,2.))); float d=length(s-c); if(d<a){ b=a; a=d; id=o; } else if(d<b) b=d; }
+    float gap=1.-smoothstep(.02,.20,b-a), h=h31(vec3(id,5.)), fine=vn(vec3(p*620.,2.));
+    float ring=abs(fract(q*5.5-uTime*.012*uPulse)-.5)*2., fold=smoothstep(.15,.9,ring);
+    vec3 N=normalize(cross(dFdx(vP),dFdy(vP))); if(N.y<0.) N=-N; N=normalize(N+vec3((h-.5)*.7,0.,(h31(vec3(id,9.))-.5)*.7));
+    vec3 c=mix(vec3(.105,.098,.096),vec3(.235,.170,.140),smoothstep(.55,.85,h))*(.55+.6*fine)*(.62+.45*fold)*mix(1.,.30,gap);
+    c*=(vec3(.62,.70,.82)*.55+vec3(1.,.92,.80)*1.5*max(0.,dot(N,uSun)))*mix(1.,.10,uNight);
+    // Fracturas en anillo: por ahí escapa el gas. Al hundirse el centro se abren y se cierran.
+    float rf=1.-smoothstep(0.,.022,abs(q-.66)), rf2=1.-smoothstep(0.,.016,abs(q-.36)), edge=1.-smoothstep(0.,.05,abs(q-.97)), vein=1.-smoothstep(0.,.035,abs(fbm(vec3(p*34.,3.))-.47));
+    float heat=max(max(rf,rf2*.8)*(.45+.55*vn(vec3(p*70.,uTime*.2))),max(edge*.8,vein*smoothstep(.75,.0,q)))*mix(.55,1.,gap);
+    c+=vec3(1.9,.36,.035)*heat*uPulse*mix(.55,1.15,uNight)+vec3(1.2,.16,.015)*gap*uPulse*.35*(1.-q)*mix(.5,1.,uNight);
+    gl_FragColor=vec4(c,1.);${OUT}`;
+
 /** Pluma: cada bocanada nace en el cráter, sube, se abre y el viento la lleva. Todo en la placa de video. */
 export const plumeVert = `
-  attribute vec4 seed; uniform vec3 uVent; uniform vec2 uWind; uniform float uTime,uScale,uTop,uAmt,uAsh,uLife,uNight; varying float vA; varying vec3 vC; varying float vR;
+  attribute vec4 seed; uniform vec3 uVent; uniform vec2 uWind; uniform float uTime,uScale,uTop,uAmt,uAsh,uLife,uNight,uBurst; varying float vA; varying vec3 vC; varying float vR;
   void main(){
-    float a=fract(seed.x+uTime/uLife), s=1.-exp(-a*mix(2.6,5.,uAsh)), H=uTop*(.55+.45*seed.w)*s;
+    // En una explosión suelta todas las bocanadas nacen casi juntas; si no, salen sin pausa.
+    float a=fract(seed.x+uTime/uLife), on=1.; if(uBurst>=0.){ a=(uBurst-seed.x*seed.x*7.)/uLife; on=step(0.,a)*step(a,1.); a=clamp(a,0.,1.); } float s=1.-exp(-a*mix(2.6,5.,uAsh)), H=uTop*(.55+.45*seed.w)*s;
     float w=mix(.035+.12*H,.06+.17*H,uAsh)*(1.+uAsh*1.3*smoothstep(.62,1.,s)*seed.w);
     float th=seed.y*6.2832+a*2.*(seed.z-.5), rr=w*sqrt(seed.z);
     vec3 p=uVent+vec3(cos(th)*rr,H+(seed.y-.5)*w*.5,sin(th)*rr);
     float wd=(.38*a*a+.10*a)*uTop*mix(.9,1.5,uAsh*smoothstep(.15,.7,a)), wc=.16*a*a*uTop; p.xz+=uWind*wd+uWind.yx*wc;
     vec4 m=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m;
     gl_PointSize=min(420.,w*mix(1.5,1.25,uAsh)*uScale/max(.05,-m.z));
-    vA=uAmt*smoothstep(0.,.06,a)*pow(1.-a,mix(1.3,.8,uAsh))*mix(.15,mix(.5,.66,smoothstep(5.,12.,uTop)),uAsh)*step(seed.w*.98,uAmt+.25);
+    vA=on*uAmt*smoothstep(0.,.06,a)*pow(1.-a,mix(1.3,.8,uAsh))*mix(.15,mix(.5,.66,smoothstep(5.,12.,uTop)),uAsh)*step(seed.w*.98,uAmt+.25);
     float l=.62+.38*(sin(th)*.75+.35*(seed.y-.5));
     vec3 st=mix(vec3(.86,.88,.90)*l,vec3(.20,.175,.16)*(.6+.8*l),uAsh); st*=mix(1.,.30,uNight)*mix(1.,.62+.76*fract(seed.w*57.3),smoothstep(5.,12.,uTop));
-    vC=st+vec3(1.7,.32,.04)*uAsh*uNight*exp(-H*.95)*1.1+vec3(.75,.15,.03)*uNight*(1.-uAsh)*exp(-H*9.); vR=seed.y;
+    vC=st+vec3(1.7,.32,.04)*uAsh*uNight*(uBurst>=0.?exp(-H*1.1-uBurst*.55)*1.5:exp(-H*.95)*1.1)+vec3(.75,.15,.03)*uNight*(1.-uAsh)*exp(-H*9.); vR=seed.y;
   }`;
 export const plumeFrag = `uniform sampler2D map; varying float vA; varying vec3 vC; varying float vR;
   void main(){ vec2 c=gl_PointCoord-.5; float a=vR*6.28; c=mat2(cos(a),-sin(a),sin(a),cos(a))*c+.5; vec4 t=texture2D(map,c); float k=t.a*vA; if(k<.004) discard; gl_FragColor=vec4(vC*(.55+.6*t.r),k);${OUT}`;
 
 /** Fuente de lava: proyectiles con trayectoria balística que se enfrían al caer. */
 export const fountVert = `
-  attribute vec4 seed; uniform vec3 uFrom; uniform float uTime,uScale,uAmt,uTopF; varying float vA; varying vec3 vC;
+  attribute vec4 seed; uniform vec3 uFrom; uniform float uTime,uScale,uAmt,uTopF,uBurst; varying float vA; varying vec3 vC;
   void main(){
-    float per=mix(2.4,4.2,seed.x), a=fract(seed.y+uTime/per), H=uTopF*(.18+.82*pow(seed.z,1.7)), v=4.*H, y=v*a-v*a*a;
+    float per=mix(2.4,4.2,seed.x), a=fract(seed.y+uTime/per), on=1.; if(uBurst>=0.){ a=(uBurst-seed.y*seed.y*2.2)/(per*1.5); on=step(0.,a)*step(a,1.); a=clamp(a,0.,1.); } float H=uTopF*(.18+.82*pow(seed.z,1.7)), v=4.*H, y=v*a-v*a*a;
     float th=seed.w*6.2832, sp=(.10+.36*fract(seed.x*17.3))*uTopF; vec3 p=uFrom+vec3(cos(th)*sp*a-.10*uTopF*a*a,y-.5*smoothstep(.85,1.,a)*sp,sin(th)*sp*a);
     vec4 m=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m;
     gl_PointSize=clamp((.012+.026*fract(seed.w*31.))*(.02+uTopF*.75)*uScale/max(.05,-m.z),1.2,26.);
-    float c=1.-a; vA=step(seed.x*.98,uAmt)*step(.02,uAmt)*(1.-smoothstep(.86,1.,a)); vC=mix(vec3(.75,.055,.006),vec3(5.2,1.75,.28),c*c);
+    float c=1.-a; vA=on*step(seed.x*.98,uAmt)*step(.02,uAmt)*(1.-smoothstep(.86,1.,a)); vC=mix(vec3(.75,.055,.006),vec3(5.2,1.75,.28),c*c);
   }`;
 export const fountFrag = `varying float vA; varying vec3 vC; void main(){ float d=length(gl_PointCoord-.5); float k=(1.-smoothstep(.12,.5,d))*vA; if(k<.01) discard; gl_FragColor=vec4(vC*k,k);${OUT}`;
 
@@ -236,7 +273,9 @@ export const terrainMap = (m: InsideModel) => `
   float tn=fbm(vW*42.), tm=vn(vW*vec3(330.)), tr=length(vW.xz);
   float snow=smoothstep(${(m.snowLum ?? [0.34, 0.62]).map(f).join(',')},tl)*smoothstep(${m.snow.map(f).join(',')},vW.y);
   tc=mix(pow(tc,vec3(.86))*${f(m.photo ?? 2.15)}+.006,vec3(.80,.85,.92)*(.78+.30*tn),snow);
-  tc*=mix(1.,.66+.68*tn,.75*clamp(1.-tpx*9.,0.,1.)); tc*=mix(1.,.72+.56*tm,clamp(1.-tpx*130.,0.,1.));
+${m.fume ? `  { float bnd=vn(vec3(vW.x*4.,vW.y*62.+2.*vn(vW*7.),vW.z*4.)), stF=1.-abs(normalize(cross(dFdx(vW),dFdy(vW))).y); vec3 rkF=mix(vec3(.150,.132,.122),vec3(.300,.258,.225),smoothstep(.30,.70,mix(tn,bnd,smoothstep(.15,.4,stF))))*(.6+.75*tn);
+    tc=mix(tc,rkF,(1.-smoothstep(${f(+(m.fume * 0.75).toFixed(3))},${f(m.fume)},tr+.10*(tn-.5)))*smoothstep(.10,.20,tl)); }
+` : ''}  tc*=mix(1.,.66+.68*tn,.75*clamp(1.-tpx*9.,0.,1.)); tc*=mix(1.,.72+.56*tm,clamp(1.-tpx*130.,0.,1.));
 ${m.dome ? `  // La foto es posterior a la erupción: mientras el domo no terminó de crecer se pinta el suelo de antes y la lava nueva.
   float zn=(1.-smoothstep(${f(+(m.dome.r * 0.86).toFixed(3))},${f(+(m.dome.r * 1.02).toFixed(3))},tr))${m.dome.drawn ? '' : '*(1.-smoothstep(.93,1.,uGrow))'}, fresh=smoothstep(.004,.02,vG.y);
   float blk=vn(vW*vec3(75.,60.,75.)), rid=abs(fract((tr+.10*fbm(vW*4.))*13.)-.5)*2., far=clamp(tpx*45.,0.,1.); blk=mix(blk,.5,far); rid=mix(rid,.5,far); vec3 gN=normalize(cross(dFdx(vW),dFdy(vW))); float stp=1.-abs(gN.y);
@@ -265,7 +304,7 @@ ${m.epochs?.slide ? `  // La foto es de hoy: antes de la erupción se pinta la m
   float ck=1.-smoothstep(0.,.055,abs(fbm(vec3(vW.xz*7.,uTime*.03))-.47)); pn=mix(pn,vec3(.032,.029,.031)*(.6+1.1*tn),lva);
   tc=mix(tc,pn,zn);` : ''}
 ${m.ice ? `  // Hielo de otra época: nieve arriba y, hacia el borde, hielo gris con grietas. Se retira cuesta arriba cuando uIce baja.
-  float il=mix(${f(m.ice.top)},${f(m.ice.from)},uIce)+.10*(fbm(vW*vec3(1.6,0.,1.6)+5.)-.5)+.05*(fbm(vW*vec3(7.,0.,7.))-.5), ik=smoothstep(0.,.012,vW.y-il)*smoothstep(${f(m.ice.hole)},${f(+(m.ice.hole + 0.05).toFixed(3))},tr+.08*(tn-.5))*step(.02,uIce);
+  float il=mix(${f(m.ice.top)},${f(m.ice.from)},uIce)+.10*(fbm(vW*vec3(1.6,0.,1.6)+5.)-.5)+.05*(fbm(vW*vec3(7.,0.,7.))-.5), ik=smoothstep(0.,.012,vW.y-il)*smoothstep(${f(m.ice.hole)},${f(+(m.ice.hole + 0.05).toFixed(3))},tr+.08*(tn-.5))*step(.02,uIce)${m.ice.dir ? `*smoothstep(${f(+Math.cos((((m.ice.half ?? 30) + 5) * Math.PI) / 180).toFixed(4))},${f(+Math.cos((((m.ice.half ?? 30) - 3) * Math.PI) / 180).toFixed(4))},dot(vW.xz/max(tr,.001),normalize(vec2(${m.ice.dir.map(f).join(',')})))+.10*(fbm(vW*vec3(5.,0.,5.))-.5))` : ''};
   float crv=1.-smoothstep(.0,.10,abs(fbm(vec3(vW.x*5.,vW.y*34.,vW.z*5.))-.47)), bare=1.-smoothstep(.0,.16,vW.y-il);
   vec3 icc=mix(vec3(.80,.85,.92)*(.82+.24*tn),vec3(.50,.60,.66)*(.62+.55*tn),bare*.8)*(1.-.42*crv*clamp(1.2-tpx*14.,0.,1.)*(.35+.65*bare)); tc=mix(tc,icc,ik);` : ''}
   // Ceniza caída: tapa parejo lo plano y deja ver algo del suelo en lo empinado.
@@ -293,7 +332,7 @@ ${m.ice ? `  // Hielo de otra época: nieve arriba y, hacia el borde, hielo gris
   }
   diffuseColor.rgb*=tc;`;
 export const terrainEmis = (m: InsideModel) => `totalEmissiveRadiance+=lavaE;
-  ${cratersOf(m).map((c) => `totalEmissiveRadiance+=vec3(1.,.16,.02)*(1.-smoothstep(${f(+(c.r1 - 0.003).toFixed(4))},${f(+(c.r1 + 0.027).toFixed(4))},length(vW.xz-vec2(${c.at.map(f).join(',')}))))*uGlow*.42*pow(1.-smoothstep(${f(+(c.floor + 0.1).toFixed(3))},${f(+(c.rim - 0.015).toFixed(3))},vW.y),1.5)${m.epochs ? '*(1.-smoothstep(0.,.35,uEpoch))' : ''}*(.3+1.3*tn);`).join('\n  ')}
+  ${cratersOf(m).map((c) => `totalEmissiveRadiance+=vec3(1.,.16,.02)*(1.-smoothstep(${f(+(c.r1 - 0.003).toFixed(4))},${f(+(c.r1 + 0.027).toFixed(4))},length(vW.xz-vec2(${c.at.map(f).join(',')}))))*uGlow*${m.crust ? '.10' : '.42'}*pow(1.-smoothstep(${f(+(c.floor + 0.1).toFixed(3))},${f(+(c.rim - 0.015).toFixed(3))},vW.y),1.5)${m.epochs ? '*(1.-smoothstep(0.,.35,uEpoch))' : ''}*(.3+1.3*tn);`).join('\n  ')}
   ${m.dome ? 'float dck=1.-smoothstep(0.,.045,abs(fbm(vW*vec3(16.,11.,16.))-.46)); totalEmissiveRadiance+=vec3(1.7,.30,.03)*fresh*uPulse*(.03+.97*uNight)*dck*(.25+vn(vW*34.))*(1.-smoothstep(.35,1.15,tr))*(.35+.65*(1.-smoothstep(.93,1.,uGrow)));' : ''}
   ${m.epochs?.slide ? 'totalEmissiveRadiance+=vec3(1.7,.30,.03)*grw*t2*ck*vn(vW*26.)*(.10+.8*uNight)*uPulse;' : m.epochs ? 'totalEmissiveRadiance+=vec3(1.9,.34,.03)*zn*lva*ck*(.25+.9*vn(vW*vec3(26.)))*(.25+.75*uPulse);' : ''}
   totalEmissiveRadiance+=vec3(1.,.17,.025)*uNight*uNight*uGlow*.09*exp(-tr*1.1);`;

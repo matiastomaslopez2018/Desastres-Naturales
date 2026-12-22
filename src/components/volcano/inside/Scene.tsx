@@ -113,7 +113,7 @@ export default function InsideScene(props: InsideProps) {
     const u = {
       uTime: { value: 0 }, uCut: { value: P.cut }, uR: { value: 0.03 }, uNight: { value: st0.night }, uHeat: { value: 1 }, uPulse: { value: st0.pulse }, uLake: { value: st0.lake }, uSun: { value: sunDir },
       uH: { value: null as THREE.Texture | null }, uFlow: { value: null as THREE.Texture | null }, uLahar: { value: -1 }, uGlow: { value: 1 }, uSwell: { value: 0 },
-      uKind: { value: 0 }, uGrow: { value: st0.growFrom ?? st0.grow ?? 1 }, uSpine: { value: st0.spine ?? 0 }, uAshfall: { value: st0.ashfall ?? 0 }, uIce: { value: st0.ice ?? 0 }, uEpoch: { value: st0.epoch ?? 2 }, uVentX: { value: st0.ventX ?? 0 }, uBulge: { value: st0.bulge ?? 0 },
+      uKind: { value: 0 }, uGrow: { value: st0.growFrom ?? st0.grow ?? 1 }, uSpine: { value: st0.spine ?? 0 }, uAshfall: { value: st0.ashfall ?? 0 }, uIce: { value: st0.ice ?? 0 }, uEpoch: { value: st0.epoch ?? 2 }, uVentX: { value: st0.ventX ?? 0 }, uBulge: { value: st0.bulge ?? 0 }, uSag: { value: 0 }, uBurst: { value: -1 },
       uC: { value: BODIES.map((b) => new THREE.Vector4(...b.c, b.hot)) }, uT: { value: BODIES.map((b) => new THREE.Vector2(Math.cos(((b.tilt ?? 0) * Math.PI) / 180), Math.sin(((b.tilt ?? 0) * Math.PI) / 180))) }, uS: { value: BODIES.map((b) => new THREE.Vector3(...b.s)) },
     };
     const defs = (o: number) => ({ OCT: small ? o - 1 : o });
@@ -157,16 +157,16 @@ export default function InsideScene(props: InsideProps) {
     const M = new THREE.Matrix4();
 
     // Lago de lava, pluma y fuente.
-    const lake = G3.crater && new THREE.Mesh(keep(new THREE.CircleGeometry(G3.crater.r1 + 0.002, 64).rotateX(-Math.PI / 2)), keep(new THREE.ShaderMaterial({ uniforms: u, defines: defs(4), vertexShader: S.lakeVert, fragmentShader: S.lakeFrag(G3.crater) }))); if (lake) { lake.position.y = st0.lake; scene.add(lake); }
+    const lake = G3.crater && G3.crust ? new THREE.Mesh(keep(new THREE.RingGeometry(0.0001, 1, 96, 40).rotateX(-Math.PI / 2)), keep(new THREE.ShaderMaterial({ uniforms: u, defines: defs(4), vertexShader: S.crustVert(G3.crater), fragmentShader: S.crustFrag, side: THREE.DoubleSide }))) : G3.crater && new THREE.Mesh(keep(new THREE.CircleGeometry(G3.crater.r1 + 0.002, 64).rotateX(-Math.PI / 2)), keep(new THREE.ShaderMaterial({ uniforms: u, defines: defs(4), vertexShader: S.lakeVert, fragmentShader: S.lakeFrag(G3.crater) }))); if (lake) { lake.position.y = G3.crust ? 0 : st0.lake; lake.frustumCulled = !G3.crust; scene.add(lake); }
     const points = (n: number, uniforms: Record<string, THREE.IUniform>, v: string, f: string, add: boolean, order: number) => {
       const g = keep(new THREE.BufferGeometry()), a = new Float32Array(n * 4); let s = 5; for (let i = 0; i < a.length; i++) { s = (s * 16807) % 2147483647; a[i] = s / 2147483647; }
       g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('seed', new THREE.BufferAttribute(a, 4));
       const m = new THREE.Points(g, keep(new THREE.ShaderMaterial({ uniforms, vertexShader: v, fragmentShader: f, transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending }))); m.frustumCulled = false; m.renderOrder = order; scene.add(m);
     };
-    const plU = { uTime: u.uTime, uNight: u.uNight, uScale: { value: 800 }, uTop: { value: st0.plumeKm }, uAmt: { value: st0.plume }, uAsh: { value: st0.ash }, uLife: { value: 16 }, uVent: { value: new THREE.Vector3() }, uWind: { value: new THREE.Vector2(...(G3.wind ?? [-1, 0])) }, map: { value: keep(puff()) } };
+    const plU = { uTime: u.uTime, uBurst: u.uBurst, uNight: u.uNight, uScale: { value: 800 }, uTop: { value: st0.plumeKm }, uAmt: { value: st0.plume }, uAsh: { value: st0.ash }, uLife: { value: 16 }, uVent: { value: new THREE.Vector3() }, uWind: { value: new THREE.Vector2(...(G3.wind ?? [-1, 0])) }, map: { value: keep(puff()) } };
     const uBig = { value: 1 };
     let spray: ((head: number) => void) | null = null;
-    const foU = { uTime: u.uTime, uFrom: { value: new THREE.Vector3() }, uScale: plU.uScale, uAmt: { value: 0 }, uTopF: { value: 0.05 } };
+    const foU = { uTime: u.uTime, uBurst: u.uBurst, uFrom: { value: new THREE.Vector3() }, uScale: plU.uScale, uAmt: { value: 0 }, uTopF: { value: 0.05 } };
     points(small ? 700 : 1500, plU, S.plumeVert, S.plumeFrag, false, 5); points(small ? 2500 : 6000, foU, S.fountVert, S.fountFrag, true, 6);
 
     // Explosión lateral: sale cuando el derrumbe destapa el magma.
@@ -239,10 +239,10 @@ export default function InsideScene(props: InsideProps) {
           runs.forEach((f, a) => {
             let i = 1;
             for (let b = 0; b < per; b++) {
-              const o = a * per + b, r1 = rnd(o + 1), r2 = rnd(o * 1.7 + 5), r3 = rnd(o * 2.3 + 9), s = head - (ash ? 1.5 : 0.45) * ((b / per) ** 1.6), far = b / per;
+              const o = a * per + b, r1 = rnd(o + 1), r2 = rnd(o * 1.7 + 5), r3 = rnd(o * 2.3 + 9), s = head - (ash ? 1.5 : 0.45) * ((b / per) ** 1.6) - (ash ? 0.35 * r3 * r3 : 0), far = b / per;
               if (s <= f.s0 || s >= f.acc[f.acc.length - 1]) { kind.setY(o, 0); continue; }
               while (i < f.acc.length - 1 && f.acc[i] < s) i++; while (i > 1 && f.acc[i - 1] > s) i--;
-              const t = (s - f.acc[i - 1]) / (f.acc[i] - f.acc[i - 1] || 1), [x0, z0] = f.p[i - 1], [x1, z1] = f.p[i], L = Math.hypot(x1 - x0, z1 - z0) || 1, side = (r1 - 0.5) * 0.17;
+              const t = (s - f.acc[i - 1]) / (f.acc[i] - f.acc[i - 1] || 1), [x0, z0] = f.p[i - 1], [x1, z1] = f.p[i], L = Math.hypot(x1 - x0, z1 - z0) || 1, side = (r1 - 0.5) * (ash ? 0.3 : 0.17);
               const hop = Math.abs(Math.sin(clock * (3 + 5 * r2) + r3 * 6.3));
               pos.setXYZ(o, x0 + (x1 - x0) * t - ((z1 - z0) / L) * side, f.y[i - 1] + (f.y[i] - f.y[i - 1]) * t + (ash ? 0.03 + 0.5 * r2 * far * (0.7 + 0.3 * hop) : 0.012 + 0.055 * hop * (1 - far)), z0 + (z1 - z0) * t + ((x1 - x0) / L) * side);
               kind.setXY(o, r3 > 0.45 ? 1 : 0, (1 - far) ** 0.7);
@@ -299,18 +299,19 @@ export default function InsideScene(props: InsideProps) {
       section.position.z = u.uCut.value; u.uR.value = Math.max(0.03, Math.min(0.13, dist * 0.0052));
       mv(u.uNight, s.night); mv(u.uPulse, s.pulse); mv(u.uSpine, s.spine ?? 0); mv(u.uAshfall, s.ashfall ?? 0); mv(u.uIce, s.ice ?? 0); mv(u.uVentX, s.ventX ?? 0); ventX = u.uVentX.value;
       if (s.lakeFrom === undefined || still) mv(u.uLake, s.lake); else u.uLake.value = s.lakeFrom + (s.lake - s.lakeFrom) * cycle(since, 9, 3);
+      mv(u.uSag, s.lakeFrom !== undefined && s.lakeFrom > s.lake ? 1 : 0); u.uBurst.value = s.burst ? since % s.burst : -1;
       if (s.growFrom === undefined || still) mv(u.uGrow, s.grow ?? 1); else u.uGrow.value = s.growFrom + ((s.grow ?? 1) - s.growFrom) * cycle(since, 11, 4);
       if (s.bulgeFrom === undefined || still) mv(u.uBulge, s.bulge ?? 0); else u.uBulge.value = s.bulgeFrom + ((s.bulge ?? 0) - s.bulgeFrom) * cycle(since, 9, 3);
       // El hundimiento avanza a sacudidas; el llenado y el derrumbe de una ladera, parejos.
       if (s.epochFrom === undefined || still) { mv(u.uEpoch, s.epoch ?? 2); if (Math.abs(u.uEpoch.value - (s.epoch ?? 2)) < 0.004) u.uEpoch.value = s.epoch ?? 2; }
       else { const sl = (s.epoch ?? 2) <= 1 && G3.epochs?.slide, e = sl ? Math.min(1, (since % 21) / 17) : cycle(since, 13, 4), g = e * 14, q = (s.epoch ?? 2) > 1 || G3.epochs?.slide ? e : Math.min(1, (Math.floor(g) + smooth(0.7, 1, g % 1)) / 14); u.uEpoch.value = s.epochFrom + ((s.epoch ?? 2) - s.epochFrom) * q; }
       { const x = u.uEpoch.value; blU.uFront.value = s.blast ? (still ? 6.5 : 8.5 * Math.max(0, (x - 0.2) / 0.8) ** 0.85) : blU.uFront.value; mv(blU.uFade, s.blast ? 1 : 0); }
-      const top = G3.crater ? G3.crater.rim - 0.075 : u.uLake.value; if (s.from) { plU.uVent.value.set(...s.from); foU.uFrom.value.set(...s.from); } else { plU.uVent.value.set(0, top, 0); foU.uFrom.value.set(0, u.uLake.value, 0); } mv(plU.uTop, s.plumeKm); mv(plU.uAmt, s.plume); mv(plU.uAsh, s.ash); mv(foU.uTopF, s.fountKm); mv(foU.uAmt, s.fount); mv(u.uGlow, 0.6 + 1.6 * s.pulse + 1.4 * s.night);
-      u.uSwell.value = s.swell * (0.5 - 0.5 * Math.cos(since * 0.9)); if (lake) { lake.position.y = u.uLake.value + 0.0015; lake.visible = !G3.epochs || u.uEpoch.value < 0.5; }
+      const top = G3.crater && !G3.crust ? G3.crater.rim - 0.075 : u.uLake.value; if (s.from) { plU.uVent.value.set(...s.from); foU.uFrom.value.set(...s.from); } else { plU.uVent.value.set(0, top, 0); foU.uFrom.value.set(0, u.uLake.value, 0); } mv(plU.uTop, s.plumeKm); mv(plU.uAmt, s.plume); mv(plU.uAsh, s.ash); mv(foU.uTopF, s.fountKm); mv(foU.uAmt, s.fount); mv(u.uGlow, 0.6 + 1.6 * s.pulse + 1.4 * s.night);
+      u.uSwell.value = s.swell * (0.5 - 0.5 * Math.cos(since * 0.9)); if (lake) { if (!G3.crust) lake.position.y = u.uLake.value + 0.0015; lake.visible = !G3.epochs || u.uEpoch.value < 0.5; }
       const fl = flowOf(s), end = s.flowKm ?? 19, sp = fl === 'lava' ? 0.45 : 0.95; if (fl) u.uKind.value = KIND[fl];
       u.uLahar.value = fl ? Math.min(end, (since * sp) % (end + (s.flowKm ? 4 * sp : 0))) : -1; spray?.(u.uLahar.value);
       mv(bgU.uDeep, p.cut < 4 && s.night < 0.5 && dist > 0.9 ? 1 : 0);
-      hemi.intensity = 1.25 * (1 - 0.86 * u.uNight.value); sun.intensity = 3.0 * (1 - 0.93 * u.uNight.value); if (G3.epochs && s.from) fire.position.set(s.from[0], s.from[1] + 0.8 * s.fountKm, s.from[2] + 0.12); fire.intensity = (G3.epochs ? 5 : 34) * foU.uAmt.value * Math.min(1, foU.uTopF.value) * u.uNight.value * (0.85 + 0.15 * Math.sin(clock * 13));
+      hemi.intensity = 1.25 * (1 - 0.86 * u.uNight.value); sun.intensity = 3.0 * (1 - 0.93 * u.uNight.value); if (G3.epochs && s.from) fire.position.set(s.from[0], s.from[1] + 0.8 * s.fountKm, s.from[2] + 0.12); else if (G3.crust) fire.position.set(0, u.uLake.value + 0.5 * s.fountKm + 0.1, 0.12); fire.intensity = (G3.epochs || G3.crust ? 5 : 34) * (s.burst ? Math.exp(-(since % s.burst) / 1.6) : 1) * foU.uAmt.value * Math.min(1, foU.uTopF.value) * u.uNight.value * (0.85 + 0.15 * Math.sin(clock * 13));
       const open = u.uCut.value < 0.4, bs = Math.max(0.0036, Math.min(0.05, dist * 0.0021));
       for (let i = 0; i < NB; i++) {
         const q = seeds[i], deepB = i % 5 < 2, sp = deepB ? 0.035 : 0.055 * (1 + 2.4 * u.uPulse.value), a = (q[0] + clock * sp) % 1;

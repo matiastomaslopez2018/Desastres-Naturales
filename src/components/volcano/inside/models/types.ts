@@ -15,6 +15,8 @@ export type InsideModel = {
   pathX: { glsl: string; js: (y: number) => number };
   /** El modelo de 30 m no resuelve el cráter: dentro de `r` se talla un cono de `floor` a `rim`, entre los radios r0 y r1. Sin `crater` no hay lago de lava. */
   crater?: Crater;
+  /** En vez de un lago de lava, el fondo del cráter lleva un domo chato: costra de bloques fríos con el interior caliente. Su nivel es `lake`; si baja (`lakeFrom` más alto que `lake`), el centro se hunde. */
+  crust?: boolean;
   /** Otros cráteres abiertos, cada uno en su lugar (x, z), tallados igual que el principal. */
   craters?: (Crater & { at: [number, number] })[];
   /**
@@ -37,11 +39,12 @@ export type InsideModel = {
   /** Hacia dónde lleva el viento la pluma (x, z). Sin esto, hacia −x. */ wind?: [number, number];
   /** El conducto se corre `ventX` (lo pide la etapa) hacia el oeste entre estas dos alturas. */ shift?: [number, number];
   /** Hielo de otra época, pintado sobre la foto: cubre el terreno por encima de `from` (km), menos el cráter (radio `hole`). La etapa decide con `ice`. */
-  ice?: { from: number; top: number; hole: number };
+  ice?: { from: number; top: number; hole: number; /** Solo hacia ese lado: dirección (x, z) y medio ángulo en grados. */ dir?: [number, number]; half?: number };
   /** Tramo del conducto dibujado: hasta dónde baja, y desde qué altura se ensancha hacia abajo. */
   conduit: { bottom: number; wide: [number, number] };
   /** Altura (km) entre la que empieza y termina de verse la nieve clara de la foto. */ snow: [number, number];
   /** Para montañas de roca pálida: brillo (0 a 1) entre el que la foto se toma por nieve, y cuánto se aclara la foto. */ snowLum?: [number, number]; photo?: number;
+  /** Radio (km) alrededor del cráter en el que lo blanco de la foto es humo, no suelo: se pinta de roca gris. */ fume?: number;
   /** Recorrido de las burbujas profundas (y inicial y largo) y altura en la que empiezan las del conducto. */
   bubbles: { from: number; rise: number; conduit: number };
   /**

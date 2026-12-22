@@ -2,9 +2,10 @@ import type { InsideModel } from './types';
 import { CHAITEN_MODEL } from './chaiten';
 import { ETNA_MODEL } from './etna';
 import { KILAUEA_MODEL } from './kilauea';
+import { POPOCATEPETL_MODEL } from './popocatepetl';
 import { RUIZ_MODEL } from './ruiz';
 import { ST_HELENS_MODEL } from './st-helens';
 import { VILLARRICA_MODEL } from './villarrica';
 
 /** Interiores disponibles; cada estudio elige el suyo con `model`. null = reservado, todavía sin hacer. */
-export const MODELS: Record<string, InsideModel | null> = { villarrica: VILLARRICA_MODEL, etna: ETNA_MODEL, chaiten: CHAITEN_MODEL, ruiz: RUIZ_MODEL, kilauea: KILAUEA_MODEL, 'st-helens': ST_HELENS_MODEL };
+export const MODELS: Record<string, InsideModel | null> = { villarrica: VILLARRICA_MODEL, etna: ETNA_MODEL, chaiten: CHAITEN_MODEL, ruiz: RUIZ_MODEL, kilauea: KILAUEA_MODEL, 'st-helens': ST_HELENS_MODEL, popocatepetl: POPOCATEPETL_MODEL };
