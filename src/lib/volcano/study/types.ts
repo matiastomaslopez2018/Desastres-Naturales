@@ -32,6 +32,7 @@ export type InsideStage = {
   /** Con `epochs.slide`: hinchazón de la ladera, 0 a 1 (`bulgeFrom` la anima), y explosión lateral durante el derrumbe. */ bulge?: number; bulgeFrom?: number; blast?: boolean;
   /** Con `frames`: segundos que dura el cambio de relieve y pausa antes de repetirlo. */ epochRun?: number; epochRest?: number;
   /** Con `frames`: ola que sale de `from` (x, z) a los `at` segundos y se repite cada `every`. `h` = alto en km, exagerado. `dir` = cuánto más alta es hacia +x (0 a 1). */ wave?: { from: [number, number]; h: number; at: number; every: number; dir?: number };
+  /** Con `frames`: saca el agua del mar para ver el fondo. */ dry?: boolean;
   /** Con `shift`: cuánto se corre hacia el oeste la parte alta del conducto (km). */ ventX?: number;
   /** Hasta seis bocas alineadas (x, y, z) por las que salen a la vez la pluma y la fuente: una fisura. */ fissure?: [number, number, number][];
   /** Boca de la que salen la pluma y la fuente, si no es la central: x, y, z. */ from?: [number, number, number];

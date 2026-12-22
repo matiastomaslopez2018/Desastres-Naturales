@@ -293,7 +293,7 @@ ${m.dome ? `  // La foto es posterior a la erupción: mientras el domo no termin
   float blk=vn(vW*vec3(75.,60.,75.)), rid=abs(fract((tr+.10*fbm(vW*4.))*13.)-.5)*2., far=clamp(tpx*45.,0.,1.); blk=mix(blk,.5,far); rid=mix(rid,.5,far); vec3 gN=normalize(cross(dFdx(vW),dFdy(vW))); float stp=1.-abs(gN.y);
   vec3 old=vec3(${(m.dome.bare ?? [0.055, 0.075, 0.035]).map(f).join(',')})*(.45+1.1*tn)*(.6+.8*tm)*mix(1.,.62,smoothstep(.45,.62,fbm(vW*6.+9.))); old=mix(old,vec3(.255,.232,.205)*(.45+1.1*tn),smoothstep(.16,.42,stp+.35*(fbm(vW*9.)-.5))*.85); vec3 lav=mix(vec3(.37,.335,.31),vec3(.40,.215,.13),smoothstep(.5,.72,fbm(vW*5.+2.)))*(.40+.55*blk+.35*tn)*(.80+.28*rid);
   tc=mix(tc,mix(old,lav,fresh),zn);` : '  float fresh=0.;'}
-${m.frames ? framesPaint : ''}
+${m.frames ? framesPaint(m.frames) : ''}
 ${m.epochs?.slide ? `  // La foto es de hoy: antes de la erupción se pinta la montaña de mayo de 1980 (bosque, roca y nieve) y, después, el cráter y la ladera arrasada.
   float stp=1.-abs(normalize(cross(dFdx(vW),dFdy(vW))).y), far=clamp(tpx*45.,0.,1.), t1=1.-smoothstep(.985,1.,uEpoch), t2=1.-smoothstep(1.90,1.999,uEpoch);
   float veg=smoothstep(.0,.012,sat.g-sat.r)*(1.-smoothstep(.06,.12,tl)), wat=1.-smoothstep(.006,.016,tl-.35*max(0.,sat.b-sat.r)), on=fbm(vO*vec3(5.,0.,5.)+3.), onf=fbm(vO*42.), blk=mix(vn(vO*vec3(75.,60.,75.)),.5,far);

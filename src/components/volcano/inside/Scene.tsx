@@ -176,7 +176,7 @@ export default function InsideScene(props: InsideProps) {
     const blU = { uTime: u.uTime, uScale: plU.uScale, uH: u.uH, uVent: { value: new THREE.Vector3(...(G3.epochs?.slide?.crypto.c ?? [0, 0, 0])) }, uFront: { value: 0 }, uFade: { value: 0 }, map: plU.map };
     if (G3.epochs?.slide) points(small ? 1300 : 3200, blU, blastVert, S.plumeFrag, false, 5);
 
-    let seaCut: THREE.Mesh | null = null;
+    let seaCut: THREE.Mesh | null = null; const seas: THREE.Mesh[] = [];
     // Terreno: grilla más densa hacia el cráter.
     (async () => {
       const meta = (await (await fetch(`${P.dataUrl}/block.json`)).json()) as { n: number; offset?: number; before?: { half: number } }, n = meta.n, three = !!G3.epochs;
@@ -241,10 +241,10 @@ export default function InsideScene(props: InsideProps) {
       if (fr) {
         // El mar: superficie con olas y las caras de agua del corte y de las paredes.
         const sg = keep(new THREE.PlaneGeometry(16, 16, small ? 160 : 280, small ? 160 : 280)); sg.rotateX(-Math.PI / 2);
-        const sea = new THREE.Mesh(sg, keep(new THREE.ShaderMaterial({ uniforms: u, defines: defs(4), vertexShader: S.seaVert(G3), fragmentShader: S.seaFrag(G3), transparent: true, side: THREE.DoubleSide }))); sea.frustumCulled = false; sea.renderOrder = 2; scene.add(sea);
-        const wg = keep(new THREE.PlaneGeometry(16, 0.6)), face = (k: number) => keep(new THREE.ShaderMaterial({ uniforms: { ...u, uFace: { value: k } }, defines: defs(4), vertexShader: S.rockVert, fragmentShader: S.seaWallFrag(G3), transparent: true, side: THREE.DoubleSide })), fs = face(1);
-        const cutSea = new THREE.Mesh(wg, face(0)); cutSea.position.y = -0.12; cutSea.renderOrder = 3; scene.add(cutSea); seaCut = cutSea;
-        for (const [x, z, a] of [[HALF, 0, Math.PI / 2], [-HALF, 0, -Math.PI / 2], [0, -HALF, Math.PI], [0, HALF, 0]]) { const m = new THREE.Mesh(wg, fs); m.position.set(x, -0.12, z); m.rotation.y = a; m.renderOrder = 3; scene.add(m); }
+        const sea = new THREE.Mesh(sg, keep(new THREE.ShaderMaterial({ uniforms: u, defines: defs(4), vertexShader: S.seaVert(G3), fragmentShader: S.seaFrag(G3), transparent: true, side: THREE.DoubleSide }))); sea.frustumCulled = false; sea.renderOrder = 2; scene.add(sea); seas.push(sea);
+        const deep = G3.frames?.deep ?? 0.42, wg = keep(new THREE.PlaneGeometry(16, deep + 0.18)), face = (k: number) => keep(new THREE.ShaderMaterial({ uniforms: { ...u, uFace: { value: k } }, defines: defs(4), vertexShader: S.rockVert, fragmentShader: S.seaWallFrag(G3), transparent: true, side: THREE.DoubleSide })), fs = face(1);
+        const cutSea = new THREE.Mesh(wg, face(0)); cutSea.position.y = 0.09 - deep / 2; cutSea.renderOrder = 3; scene.add(cutSea); seas.push(cutSea); seaCut = cutSea;
+        for (const [x, z, a] of [[HALF, 0, Math.PI / 2], [-HALF, 0, -Math.PI / 2], [0, -HALF, Math.PI], [0, HALF, 0]]) { const m = new THREE.Mesh(wg, fs); m.position.set(x, 0.09 - deep / 2, z); m.rotation.y = a; m.renderOrder = 3; scene.add(m); seas.push(m); }
       }
 
       // Frente de cada lahar: partículas repartidas detrás de la punta, sobre el cauce. Los tramos cortos no llevan.
@@ -327,6 +327,7 @@ export default function InsideScene(props: InsideProps) {
       else if (G3.frames) { const to = s.epoch ?? 4, run = s.epochRun ?? 12, x = Math.min(1, (since % (run + (s.epochRest ?? 6))) / run); u.uEpoch.value = s.epochFrom + (to - s.epochFrom) * x; }
       else { const sl = (s.epoch ?? 2) <= 1 && G3.epochs?.slide, e = sl ? Math.min(1, (since % 21) / 17) : cycle(since, 13, 4), g = e * 14, q = (s.epoch ?? 2) > 1 || G3.epochs?.slide || G3.epochs?.lava ? e : Math.min(1, (Math.floor(g) + smooth(0.7, 1, g % 1)) / 14); u.uEpoch.value = s.epochFrom + ((s.epoch ?? 2) - s.epochFrom) * q; }
       { const x = u.uEpoch.value; blU.uFront.value = s.blast ? (still ? 6.5 : 8.5 * Math.max(0, (x - 0.2) / 0.8) ** 0.85) : blU.uFront.value; mv(blU.uFade, s.blast ? 1 : 0); }
+      seas.forEach((m) => { m.visible = !s.dry; });
       { const w = s.wave; u.uWaveH.value = w && !still ? w.h : 0; if (w) { const T = since % w.every; u.uWave.value = T - w.at; u.uWaveDir.value = w.dir ?? 0; u.uWaveAt.value.set(...w.from); } else u.uWave.value = -1; }
       plU.uFisN.value = s.fissure?.length ?? 0; s.fissure?.slice(0, 6).forEach((q, i) => plU.uFis.value[i].set(...q));
       const top = G3.crater && !G3.crust ? G3.crater.rim - 0.075 : u.uLake.value; if (s.from) { plU.uVent.value.set(...s.from); foU.uFrom.value.set(...s.from); } else { plU.uVent.value.set(0, top, 0); foU.uFrom.value.set(0, u.uLake.value, 0); } mv(plU.uTop, s.plumeKm); mv(plU.uAmt, s.plume); mv(plU.uAsh, s.ash); mv(foU.uTopF, s.fountKm); mv(foU.uAmt, s.fount); mv(u.uGlow, s.fissure ? 0 : 0.6 + 1.6 * s.pulse + 1.4 * s.night);

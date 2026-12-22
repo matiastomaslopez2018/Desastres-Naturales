@@ -5,7 +5,8 @@
  * uH lleva los cuadros 0 a 3 y uH2 el último. El mar es una superficie aparte, con olas que salen de uWave.
  */
 const NUM = (x: number) => (Number.isInteger(x) ? `${x}.` : String(x));
-export type Frames = { /** Recorrido del deslizamiento hacia +x (km). */ run: number; /** Alto que falta cuando el cono empieza a crecer (km). */ grow: number };
+export type Frames = { /** Recorrido del deslizamiento hacia +x (km). */ run: number; /** Alto que falta cuando el cono empieza a crecer (km). */ grow: number;
+  /** La foto sirve para toda la isla en todos los cuadros: solo se pinta donde el relieve es distinto del actual. */ photo?: boolean; /** Profundidad del mar en los bordes del bloque (km), 0,6 si falta. */ deep?: number };
 
 /** Necesita la declaración de huv() y uEpoch. rel4() = los cuatro primeros cuadros; last() = el último; framesH() = altura; de dónde viene cada roca, en srcOf(). */
 export const framesGLSL = (m: Frames) => `
@@ -71,7 +72,18 @@ export const seaWallFrag = (noise: string, height: string) => `
     gl_FragColor=vec4(c*mix(1.,.16,uNight),.88);${TONE} }`;
 
 /** Pintura del suelo. La foto es del último cuadro: en los demás, y bajo el agua, se pinta. */
-export const framesPaint = `
+/** Con `photo`: la foto vale donde el relieve es el de hoy; lo demás es ladera vieja, corte recién abierto o escoria suelta. */
+const photoPaint = `
+  { float nw=last(vW.xz), ep=uEpoch, far=clamp(tpx*45.,0.,1.), wt; vec3 so=srcOf(vW,wt); float df=smoothstep(.006,.026,abs(vW.y-nw)), seen=smoothstep(.0008,.004,nw);
+  float blk=mix(vn(so*vec3(75.,60.,75.)),.5,far), bd=mix(vn(vec3(so.x*3.,so.y*60.+so.x*22.,so.z*3.)),.5,far*.5), veg=smoothstep(.38,.62,fbm(so*vec3(4.,2.,4.)+7.));
+  vec3 sco=mix(vec3(.088,.078,.076),vec3(.190,.135,.110),smoothstep(.38,.70,fbm(so*vec3(5.,7.,5.)+6.)))*(.45+.7*tn+.35*blk);
+  vec3 cut=mix(vec3(.135,.108,.094),vec3(.330,.215,.140),smoothstep(.32,.68,bd))*(.5+.9*tn);
+  vec3 old=mix(vec3(.150,.110,.075),vec3(.085,.100,.042),veg)*(.5+1.*tn);
+  vec3 pn=ep<1.?mix(old,cut,smoothstep(.1,.7,ep)):ep<2.?mix(cut,sco,smoothstep(1.,1.8,ep)):mix(mix(cut,sco,.4),sco*1.15,wt);
+  float dp=clamp(-vW.y*.45,0.,1.); vec3 bed=mix(vec3(.225,.200,.165),vec3(.105,.120,.130),dp)*mix(.70,1.15,smoothstep(.3,.7,fbm(vW*vec3(2.,3.,2.)+4.)))*(.6+.6*tn+.2*blk);
+  bed=mix(bed,vec3(.110,.092,.084)*(.55+.9*tn),smoothstep(.30,.60,1.-abs(normalize(cross(dFdx(vW),dFdy(vW))).y))*.8); bed=mix(bed,mix(cut,sco,.5)*1.1,df*.75);
+  tc=mix(bed,mix(pn,tc,seen*(1.-df)),smoothstep(-.004,.003,vW.y)); }`;
+export const framesPaint = (m: Frames) => m.photo ? photoPaint : `
   { vec4 fa=rel4(vW.xz); float nw=last(vW.xz), ep=uEpoch, stp=1.-abs(normalize(cross(dFdx(vW),dFdy(vW))).y), far=clamp(tpx*45.,0.,1.), rr=length(vW.xz), wt; vec3 so=srcOf(vW,wt);
   float on=fbm(so*vec3(3.,0.,3.)+3.), blk=mix(vn(so*vec3(75.,60.,75.)),.5,far), ctr=1.-smoothstep(1.75,1.95,rr), seen=smoothstep(.0008,.004,nw)*smoothstep(-.02,.02,sat.r-sat.b*.92);
   vec3 wood=mix(vec3(.030,.056,.020),vec3(.046,.074,.026),smoothstep(.2,.8,fbm(so*vec3(7.,3.,7.)+3.)))*(.45+1.2*tn)*(.7+.6*tm), rock=mix(vec3(.105,.092,.084),vec3(.225,.180,.145),smoothstep(.35,.68,fbm(so*5.+2.)))*(.45+.9*tn);
