@@ -33,14 +33,19 @@ function check(d: VolcanoStudyData) {
   d.eruptions.forEach((e) => text(`erupción ${e.date.es}`, e.what, true));
   for (const k of ['measured', 'inferred', 'schematic']) if (!d.basis.some((b) => b.kind === k)) bad.push(`falta aclarar qué es "${k}" en basis`);
   for (const [k, r] of Object.entries(d.refs)) { if (!/^https:\/\//.test(r.url)) bad.push(`ref ${k}: url sin https`); if (!used.has(k)) bad.push(`ref ${k}: no se cita`); }
-  for (const f of ['block.json', 'block.png', 'block.jpg', ...(d.stages.some((s) => s.lahar) ? ['flows.json'] : [])]) if (!existsSync(join(process.cwd(), 'public', d.dataUrl, f))) bad.push(`falta ${d.dataUrl}/${f}`);
+  for (const f of ['block.json', 'block.png', 'block.jpg', ...(d.stages.some((s) => s.lahar || s.flow) ? ['flows.json'] : []), ...(m?.dome ? ['before.png'] : [])]) if (!existsSync(join(process.cwd(), 'public', d.dataUrl, f))) bad.push(`falta ${d.dataUrl}/${f}`);
   if (!m) bad.push(`el modelo "${d.model}" no existe`);
   else {
-    m.bodies.forEach((b, i) => { if (b.c[1] - b.s[1] < m.bottom || b.c[1] + b.s[1] > m.top || Math.abs(b.c[0]) + b.s[0] > 8 || Math.abs(b.c[2]) + b.s[2] > 8) bad.push(`cuerpo de magma ${i}: se sale del bloque`); if (b.s.some((x) => x <= 0)) bad.push(`cuerpo de magma ${i}: semieje no positivo`); });
+    m.bodies.forEach((b, i) => { const a = ((b.tilt ?? 0) * Math.PI) / 180, hx = Math.hypot(b.s[0] * Math.cos(a), b.s[1] * Math.sin(a)), hy = Math.hypot(b.s[0] * Math.sin(a), b.s[1] * Math.cos(a)); if (b.c[1] - hy < m.bottom || b.c[1] + hy > m.top || Math.abs(b.c[0]) + hx > 8 || Math.abs(b.c[2]) + b.s[2] > 8) bad.push(`cuerpo de magma ${i}: se sale del bloque`); if (b.s.some((x) => x <= 0)) bad.push(`cuerpo de magma ${i}: semieje no positivo`); });
     m.dikes.forEach((k, i) => { if (k.y0 >= k.y1 || k.y0 < m.bottom) bad.push(`dique ${i}: alturas inválidas`); });
     if (!/vec3 strata\(/.test(m.strata) || !/float melt\(/.test(m.strata)) bad.push('strata debe definir strata() y melt()');
-    const c = m.crater; if (!(c.r0 < c.r1 && c.r1 < c.r && c.floor < c.rim && c.rim <= m.top)) bad.push('cráter: medidas incoherentes');
-    for (const s of d.stages) if (s.lake < c.floor || s.lake > c.rim) bad.push(`etapa ${s.id}: el nivel del lago queda fuera del cráter`);
+    for (const c of [m.crater, ...(m.craters ?? [])]) if (c && !(c.r0 < c.r1 && c.r1 < c.r && c.floor < c.rim && c.rim <= m.top)) bad.push('cráter: medidas incoherentes');
+    const c = m.crater;
+    for (const s of d.stages) {
+      if (c ? s.lake < c.floor || s.lake > c.rim : s.lake < m.bottom || s.lake > m.top) bad.push(`etapa ${s.id}: el nivel del magma queda fuera del ${c ? 'cráter' : 'bloque'}`);
+      if (!m.dome && (s.grow !== undefined || s.growFrom !== undefined || s.spine)) bad.push(`etapa ${s.id}: usa grow o spine, pero el modelo no tiene dome`);
+      for (const [k, v] of Object.entries({ grow: s.grow, growFrom: s.growFrom, spine: s.spine, ashfall: s.ashfall })) if (v !== undefined && (v < 0 || v > 1)) bad.push(`etapa ${s.id}: ${k} fuera de 0 a 1`);
+    }
   }
   return bad;
 }

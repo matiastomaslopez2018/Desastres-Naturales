@@ -9,8 +9,9 @@ Cómo se agrega un volcán con texto científico y modelo 3D del interior. Vale 
 | `src/lib/volcano/study/<id>.ts` | Texto en español e inglés, etapas del modelo, rótulos, gráficos y erupciones. Tipo `VolcanoStudyData`. |
 | `src/lib/volcano/study/<id>Refs.ts` | Lista de fuentes. Tipo `Record<string, StudyRef>`. |
 | `src/components/volcano/inside/models/<id>.ts` | Geometría del interior. Tipo `InsideModel`; cada campo está explicado en `models/types.ts`. |
-| `public/data/volcano/<id>/block.{png,jpg,json}` | Relieve e imagen. Se generan con `npm run volcano-block -- <id>`. |
-| `public/data/volcano/<id>/flows.json` | Cauces, solo si hay una etapa de lahares. `npm run volcano-flows -- <id>`. |
+| `public/data/volcano/<id>/block.{png,jpg,json}` | Relieve e imagen. Se generan con `npm run volcano-block -- <id>`. Con `--centro=lon,lat` el centro es ese punto y no el más alto (calderas, domos, escudos). |
+| `public/data/volcano/<id>/before.png` | Relieve de febrero de 2000 (SRTM), solo para volcanes con `dome`. Se genera agregando `--antes`. |
+| `public/data/volcano/<id>/flows.json` | Cauces, solo si una etapa usa `lahar` o `flow`. `npm run volcano-flows -- <id> [radio de salida]`, o `"--desde=x,z;x,z"` para bocas en el flanco. Hay un solo juego de cauces por volcán. |
 
 `<id>` es el de `src/lib/volcano/presets.ts`. Un archivo que exporta `null` está reservado: la ficha sigue igual hasta que se completa.
 
@@ -22,18 +23,35 @@ Cómo se agrega un volcán con texto científico y modelo 3D del interior. Vale 
 - El bloque mide 16 × 16 km (de -8 a 8). La cámara mira por defecto desde el norte, por eso `x` crece hacia el oeste.
 - Las profundidades de los trabajos se cuentan casi siempre desde la superficie: `y = altura de la cima − profundidad`. Si un trabajo usa el nivel del mar como referencia, `y = −profundidad`. Hay que fijarse en cada uno.
 
-## Límites actuales de la base
+## Qué permite la base
 
-- Un solo cráter, en el centro, con lago o columna de magma visible (`lake` debe quedar entre `crater.floor` y `crater.rim`).
-- El centro del bloque es el punto más alto. No sirve para calderas ni escudos sin ajustar.
-- La lava que corre por la ladera todavía no tiene representación propia; los cauces son de barro.
+En el modelo (`InsideModel`):
+
+- `crater`: el cráter central, opcional. Con él, `lake` va entre `floor` y `rim`; sin él, es la altura del magma en el conducto.
+- `craters`: otros cráteres, cada uno con su lugar `at: [x, z]`.
+- `bodies[].tilt`: inclinación en grados; positivo levanta el lado oeste.
+- `dome`: relieve que crece de `before.png` al actual, con espina opcional. En `strata`, `before(vec2)` da la altura anterior.
+
+En cada etapa (`InsideStage`):
+
+- `flow: 'mud' | 'lava' | 'ash'`: qué baja por los cauces. `flowKm` corta el recorrido. `lahar: true` es lo mismo que `'mud'`.
+- `lakeFrom`: el magma sube desde ahí hasta `lake`, y se repite.
+- `grow` (0 antes, 1 hoy), `growFrom` y `spine`: crecimiento del domo.
+- `ashfall` (0 a 1): ceniza caída sobre el terreno.
+- `from: [x, y, z]`: boca de la que salen la pluma y la fuente, si no es la central.
+
+## Límites actuales
+
+- Solo el cráter central tiene lago de lava; los demás se ven tallados y con resplandor.
+- El conducto que se anima es uno. Los otros se dibujan con `dikes` o en `strata`.
+- El bloque es siempre de 16 × 16 km. La imagen satelital es una sola: en las etapas viejas, lo que cambió se pinta y se aclara en `basis`.
 
 ## Reglas del texto
 
 - Cada dato lleva su cita con la clave de la fuente: `'… a 4,2 km {romero18}.'`. Las mismas citas en los dos idiomas.
 - Se escribe para alguien sin formación en geología: frases cortas, términos técnicos explicados en la misma frase. Español rioplatense neutro (vos), sin emojis.
 - Paráfrasis, nunca párrafos copiados. Sin datos de memoria: si no se encontró la fuente, no va.
-- `read: 'full'` solo si se leyó el texto completo; si no, `'abstract'`. La página lo muestra.
+- `read: 'full'` solo si se leyó el texto completo; `'part'` si se leyeron secciones; si no, `'abstract'`. La página lo muestra.
 - Si dos trabajos se contradicen, se dicen los dos valores.
 - Cada etapa declara `kind`: `measured` (observado), `inferred` (deducido) o `schematic` (dibujo). `basis` explica qué parte es cada cosa. Lo exagerado se aclara en el texto.
 - Fuentes: trabajos con revisión de pares, servicios geológicos y observatorios. Preprints y resúmenes de congreso, solo si se aclara.

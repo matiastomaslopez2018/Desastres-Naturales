@@ -2,14 +2,16 @@
  * Cauces por los que bajaría el barro en el bloque 3D, en public/data/volcano/<volcán>/flows.json.
  * Se rellenan los pozos del relieve (inundación por prioridad) y desde un anillo alrededor del cráter se sigue la pendiente
  * de celda en celda. Donde dos caminos se juntan queda uno solo, con más caudal. No es un modelo de lahares ni de peligro.
- *   npx tsx scripts/volcano-flows.ts villarrica [radio de salida en km]
+ *   npx tsx scripts/volcano-flows.ts villarrica [radio de salida en km] ["--desde=x,z;x,z"]
+ * Con --desde los caminos salen de esos puntos y no del anillo: para una boca en el flanco o un domo que se desborda por un solo lado.
  * Formato: { paths: [{ s0, q, p: [[x, z], …] }] } en km (x al oeste, z al norte), s0 = recorrido previo, q = cuántas salidas junta.
  */
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 
-const id = process.argv[2] ?? 'villarrica', R0 = Number(process.argv[3] ?? 1.3), STARTS = 72, SIZE = 16;
+const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), from = process.argv.find((a) => a.startsWith('--desde='))?.slice(8).split(';').map((p) => p.split(',').map(Number));
+const id = args[0] ?? 'villarrica', R0 = Number(args[1] ?? 1.3), STARTS = 72, SIZE = 16;
 const dir = join(process.cwd(), 'public', 'data', 'volcano', id);
 
 async function main() {
@@ -30,8 +32,9 @@ async function main() {
   const next = (k: number) => { const i = k % n, j = (k / n) | 0; if (to[k] < 0) return -1; let best = to[k], g = (fill[k] - fill[best]) / (Math.abs((best % n) - i) + Math.abs(((best / n) | 0) - j) > 1 ? Math.SQRT2 : 1); for (const [a, b] of D) { const q = (j + b) * n + i + a, s = (fill[k] - fill[q]) / (a && b ? Math.SQRT2 : 1); if (s > g) { g = s; best = q; } } return best; };
 
   const cell = SIZE / (n - 1), mid = (n - 1) / 2, raw: number[][] = [];
-  for (let a = 0; a < STARTS; a++) {
-    const th = (a / STARTS) * 2 * Math.PI; let k = Math.round(mid + (Math.sin(th) * R0) / cell) * n + Math.round(mid + (Math.cos(th) * R0) / cell);
+  const starts = from ?? Array.from({ length: STARTS }, (_, a) => { const th = (a / STARTS) * 2 * Math.PI; return [-Math.cos(th) * R0, -Math.sin(th) * R0]; });
+  for (const [x, z] of starts) {
+    let k = Math.round(mid - z / cell) * n + Math.round(mid - x / cell);
     const p = [k]; while ((k = next(k)) >= 0) p.push(k); raw.push(p);
   }
   // Árbol: el camino más largo es el principal y los demás terminan donde lo encuentran.
@@ -51,7 +54,7 @@ async function main() {
     return { s0: o.s0, q: o.q, p: p.filter((_, i) => i % 2 === 0 || i === p.length - 1).map((c) => c.map((x) => Math.round(x * 1000) / 1000)) };
   });
   // Los cauces largos que juntan una sola salida no llevarían caudal: se descartan.
-  const keep = paths.filter((p) => p.q > 1 || p.p.length < 60), s = JSON.stringify({ paths: keep }); writeFileSync(join(dir, 'flows.json'), s);
+  const keep = paths.filter((p) => from || p.q > 1 || p.p.length < 60), s = JSON.stringify({ paths: keep }); writeFileSync(join(dir, 'flows.json'), s);
   console.log(id, keep.length, 'cauces', (s.length / 1024).toFixed(0), 'kB');
 }
 void main();

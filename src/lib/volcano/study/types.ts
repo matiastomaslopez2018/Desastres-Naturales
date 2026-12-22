@@ -2,7 +2,7 @@ import type { Lang } from '@/lib/types';
 
 /** Texto en los dos idiomas. Las citas van entre llaves con la clave del trabajo: "… {romero22,romero18}". */
 export type Bi = Record<Lang, string>;
-export type StudyRef = { authors: string; year: number | null; title: string; journal: string; url: string; read: 'full' | 'abstract' };
+export type StudyRef = { authors: string; year: number | null; title: string; journal: string; url: string; read: 'full' | 'part' | 'abstract' };
 export type Certainty = 'measured' | 'inferred' | 'schematic';
 
 /** Etapa del modelo 3D. Distancias en km; x hacia el oeste, y altura sobre el mar, z hacia el norte, cráter en x = z = 0. */
@@ -19,6 +19,13 @@ export type InsideStage = {
   plumeKm: number; plume: number; ash: number; fountKm: number; fount: number;
   /** Cuánto se infla el reservorio somero (exagerado para que se vea). */ swell: number;
   lahar?: boolean;
+  /** Qué corre por los cauces de flows.json: barro (igual que `lahar`), lava o una nube ardiente de ceniza y bloques. */ flow?: 'mud' | 'lava' | 'ash';
+  /** Recorrido en el que se detiene el flujo, en km. */ flowKm?: number;
+  /** El magma sube desde esta altura hasta `lake` en unos segundos, y se repite. */ lakeFrom?: number;
+  /** Con `dome`: cuánto creció el relieve, de 0 (antes) a 1 (hoy). `growFrom` lo anima. */ grow?: number; growFrom?: number;
+  /** Con `dome.spine`: altura de la espina, 0 a 1. */ spine?: number;
+  /** Ceniza que tapa el terreno, 0 a 1. */ ashfall?: number;
+  /** Boca de la que salen la pluma y la fuente, si no es la central: x, y, z. */ from?: [number, number, number];
 };
 export type InsideMark = { at: [number, number, number]; text: Bi; kind: Certainty; stages: number[]; side: 'l' | 'r' };
 

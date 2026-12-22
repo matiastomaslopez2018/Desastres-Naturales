@@ -3,16 +3,21 @@
  *   block.png   relieve de N×N (altura en m = R·256 + G + B/256; filas de norte a sur). Fuente: Copernicus DEM GLO-30.
  *   block.jpg   imagen Sentinel-2 L2A en color real de 10 m del mismo recuadro, la misma escena que usa el simulador.
  *   block.json  centro (el cráter, buscado como el punto más alto), medio lado del recuadro, escena y atribuciones.
- *   npx tsx scripts/volcano-block.ts villarrica [escena,escena]    (sin escenas, usa las de meta.json)
+ *   before.png  con --antes: el mismo relieve en febrero de 2000 (SRTM), solo el recuadro central de ±2,5 km y a menos de 1,6 km del
+ *               centro; más afuera es igual al actual. Sirve para mostrar un domo o una caldera antes y después.
+ *   npx tsx scripts/volcano-block.ts villarrica [escena,escena] [--centro=lon,lat] [--antes]
+ * Sin escenas usa las de meta.json. --centro es para calderas, domos y escudos, donde el centro no es el punto más alto.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { fromUrl } from 'geotiff';
+import { gunzipSync } from 'node:zlib';
 import { VOLCANOES } from '../src/lib/volcano/presets';
 
 const HALF_KM = 8, N = 641, IMG = 2048;
-const id = process.argv[2] ?? 'villarrica';
+const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), opt = (k: string) => process.argv.find((a) => a === `--${k}` || a.startsWith(`--${k}=`))?.split('=')[1] ?? (process.argv.includes(`--${k}`) ? '' : undefined);
+const id = args[0] ?? 'villarrica';
 const v = VOLCANOES.find((x) => x.id === id)!;
 const dir = join(process.cwd(), 'public', 'data', 'volcano', id);
 const meta = JSON.parse(readFileSync(join(dir, 'meta.json'), 'utf8')) as { scene: { scenes: { id: string }[] } };
@@ -45,6 +50,25 @@ function utm(lon: number, lat: number, zone: number, south: boolean) {
   return [x, south ? y + 10000000 : y];
 }
 
+/** Relieve de febrero de 2000 (SRTM de 1 segundo, dominio público) en la grilla del bloque, corregido por la diferencia media con el actual alrededor. */
+async function old(b: { w: number; e: number; s: number; n: number }, now: Float64Array) {
+  const la = Math.floor((b.s + b.n) / 2), lo = Math.floor((b.w + b.e) / 2), nm = `${la < 0 ? 'S' : 'N'}${String(Math.abs(la)).padStart(2, '0')}`;
+  const z = gunzipSync(Buffer.from(await (await fetch(`https://elevation-tiles-prod.s3.amazonaws.com/skadi/${nm}/${nm}${lo < 0 ? 'W' : 'E'}${String(Math.abs(lo)).padStart(3, '0')}.hgt.gz`)).arrayBuffer()));
+  const at = (lon: number, lat: number) => { const x = (lon - lo) * 3600, y = (la + 1 - lat) * 3600, i = Math.floor(x), j = Math.floor(y), u = x - i, w = y - j, g = (a: number, c: number) => z.readInt16BE(2 * (c * 3601 + a)); return (g(i, j) * (1 - u) + g(i + 1, j) * u) * (1 - w) + (g(i, j + 1) * (1 - u) + g(i + 1, j + 1) * u) * w; };
+  const H = 100, n = 2 * H + 1, m = (N - 1) / 2, km = (2 * HALF_KM) / (N - 1), d = new Float64Array(n * n), ring: number[] = [];
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const x = m - H + i, y = m - H + j, r = Math.hypot(i - H, j - H) * km;
+    d[j * n + i] = now[y * N + x] - at(b.w + ((b.e - b.w) * x) / (N - 1), b.n - ((b.n - b.s) * y) / (N - 1)); if (r > 1.9 && r < 2.5) ring.push(d[j * n + i]);
+  }
+  const bias = ring.sort((p, q) => p - q)[ring.length >> 1], buf = Buffer.alloc(n * n * 3); let vol = 0;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const r = Math.hypot(i - H, j - H) * km, t = Math.max(0, Math.min(1, (1.8 - r) / 0.25)), e = (d[j * n + i] - bias) * t * t * (3 - 2 * t); vol += (e * km * km) / 1000;
+    const h = Math.max(0, now[(m - H + j) * N + m - H + i] - e), o = (j * n + i) * 3; buf[o] = Math.floor(h / 256); buf[o + 1] = Math.floor(h) % 256; buf[o + 2] = Math.floor((h - Math.floor(h)) * 4) * 64;
+  }
+  await sharp(buf, { raw: { width: n, height: n, channels: 3 } }).png({ compressionLevel: 9 }).toFile(join(dir, 'before.png'));
+  return { half: H, date: '2000-02', bias: +bias.toFixed(1), km3: +vol.toFixed(2) };
+}
+
 async function main() {
   // Cráter: el punto más alto a menos de 2 km de la ubicación del catálogo.
   let best = [-1e9, v.lon, v.lat];
@@ -58,17 +82,20 @@ async function main() {
     const lon = best[1] + i * 0.0003, lat = best[2] + j * 0.00023;
     if ((await get(lon, lat)) > best[0] - 60) { sx += lon; sy += lat; c++; }
   }
-  const lon0 = sx / c, lat0 = sy / c, dLat = HALF_KM / 111.32, dLon = HALF_KM / (111.32 * Math.cos((lat0 * Math.PI) / 180));
+  const fixed = opt('centro')?.split(',').map(Number), lon0 = fixed?.[0] ?? sx / c, lat0 = fixed?.[1] ?? sy / c, dLat = HALF_KM / 111.32, dLon = HALF_KM / (111.32 * Math.cos((lat0 * Math.PI) / 180));
   const b = { w: lon0 - dLon, e: lon0 + dLon, s: lat0 - dLat, n: lat0 + dLat };
-  const out = Buffer.alloc(N * N * 3);
+  const out = Buffer.alloc(N * N * 3), now = new Float64Array(N * N);
+  const put = (buf: Buffer, o: number, h: number) => { buf[o] = Math.floor(h / 256); buf[o + 1] = Math.floor(h) % 256; buf[o + 2] = Math.floor((h - Math.floor(h)) * 4) * 64; }; // 0,25 m
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const h = await get(b.w + ((b.e - b.w) * i) / (N - 1), b.n - ((b.n - b.s) * j) / (N - 1)), o = (j * N + i) * 3;
-    out[o] = Math.floor(h / 256); out[o + 1] = Math.floor(h) % 256; out[o + 2] = Math.floor((h - Math.floor(h)) * 4) * 64; // 0,25 m
+    // El mar puede dar alturas apenas negativas, que no entran en el formato.
+    const h = Math.max(0, await get(b.w + ((b.e - b.w) * i) / (N - 1), b.n - ((b.n - b.s) * j) / (N - 1))); now[j * N + i] = h; put(out, (j * N + i) * 3, h);
   }
   await sharp(out, { raw: { width: N, height: N, channels: 3 } }).png({ compressionLevel: 9 }).toFile(join(dir, 'block.png'));
 
+  const before = opt('antes') === undefined ? undefined : await old(b, now);
+
   // Escenas en orden: cada una completa los píxeles sin datos (negros) que dejó la anterior.
-  const ids = process.argv[3]?.split(',') ?? meta.scene.scenes.map((x) => x.id), used: { id: string; date: string }[] = [];
+  const ids = args[1]?.split(',') ?? meta.scene.scenes.map((x) => x.id), used: { id: string; date: string }[] = [];
   const rgb = Buffer.alloc(IMG * IMG * 3); let left = IMG * IMG;
   for (const sid of ids) {
     if (!left) break;
@@ -96,8 +123,8 @@ async function main() {
   await sharp(rgb, { raw: { width: IMG, height: IMG, channels: 3 } }).jpeg({ quality: 82, mozjpeg: true }).toFile(join(dir, 'block.jpg'));
   writeFileSync(join(dir, 'block.json'), JSON.stringify({
     center: [+lon0.toFixed(5), +lat0.toFixed(5)], halfKm: HALF_KM, n: N, top: Math.round(best[0]),
-    scene: used[0], scenes: used,
-    credit: 'Copernicus DEM GLO-30 © DLR e.V. 2010–2014 y © Airbus Defence and Space GmbH 2014–2018, provisto por COPERNICUS (Unión Europea y ESA). Copernicus Sentinel-2.',
+    scene: used[0], scenes: used, ...(before ? { before } : {}),
+    credit: 'Copernicus DEM GLO-30 © DLR e.V. 2010–2014 y © Airbus Defence and Space GmbH 2014–2018, provisto por COPERNICUS (Unión Europea y ESA). Copernicus Sentinel-2.' + (before ? ' Relieve anterior: NASA SRTM (febrero de 2000).' : ''),
   }));
   console.log(id, lon0, lat0, best[0]);
 }
