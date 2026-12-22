@@ -20,6 +20,8 @@ export type InsideModel = {
   crater?: Crater;
   /** En vez de un lago de lava, el fondo del cráter lleva un domo chato: costra de bloques fríos con el interior caliente. Su nivel es `lake`; si baja (`lakeFrom` más alto que `lake`), el centro se hunde. */
   crust?: boolean;
+  /** En vez de lava, el cráter tiene un lago de agua ácida: `lake` es el nivel del agua y el magma llega hasta `magma`, los dos de la etapa. */
+  acid?: boolean;
   /** Otros cráteres abiertos, cada uno en su lugar (x, z), tallados igual que el principal. */
   craters?: (Crater & { at: [number, number] })[];
   /**

@@ -76,7 +76,7 @@ const crustTop = (c: Crater) => `${wallR(c)}
 
 export const rockFrag = (m: InsideModel) => `
   varying vec3 vP; varying vec3 vN;
-  uniform float uCut,uTime,uR,uNight,uHeat,uPulse,uLake; uniform vec3 uSun; uniform vec4 uC[${m.bodies.length}]; uniform vec3 uS[${m.bodies.length}]; uniform vec2 uT[${m.bodies.length}]; uniform int uFace;
+  uniform float uCut,uTime,uR,uNight,uHeat,uPulse,uLake,uMag; uniform vec3 uSun; uniform vec4 uC[${m.bodies.length}]; uniform vec3 uS[${m.bodies.length}]; uniform vec2 uT[${m.bodies.length}]; uniform int uFace;
   ${NOISE}${height(m)}${m.crust ? crustTop(m.crater!) : ''}
   // Trazado del conducto y de los diques que lo alimentan.
   ${m.shift ? `uniform float uVentX; float pathX0(float y){ ${m.pathX.glsl} }
@@ -124,6 +124,13 @@ ${m.crust ? `    if(pool){
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       return; }
+` : ''}${m.acid ? `    if(pool){
+      // Agua ácida vista de costado: turquesa lechoso arriba, más oscura abajo, con columnas de burbujas.
+      float dw=uLake-p.y, bb=smoothstep(.60,.80,vn(vec3(p.x*190.,(p.y-uTime*.018)*150.,2.)))*smoothstep(.10,.0,abs(p.x)); vec3 c=mix(vec3(.10,.42,.44),vec3(.035,.150,.165),smoothstep(0.,.055,dw))*(.85+.3*vn(p*60.))+vec3(.30,.34,.30)*bb; c*=mix(1.,.16,uNight);
+      gl_FragColor=vec4(c,1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      return; }
 ` : ''}    if(pool){ float f=fbm(vec3(p.x*60.,(p.y-uTime*.012)*42.,2.)); vec3 c=mix(vec3(.30,.020,.002),vec3(2.0,.46,.05),smoothstep(.25,.72,f))*(.8+.8*uPulse*uPulse);
       gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
@@ -158,12 +165,12 @@ ${m.dome ? `    // Lava nueva del domo: vidrio volcánico con bandas de flujo qu
     // Magma: conducto con convección (sube gas y magma caliente por el centro, baja desgasado por el borde).
     float cx=p.x-pathX(p.y), rad=uR*(1.+.35*(1.-smoothstep(${m.conduit.wide.map(f).join(',')},p.y)))*(1.+.22*(vn(vec3(p.y*9.,0.,2.))-.5));
     float rr=length(vec2(cx,p.z))/rad; vec3 em=hotLava;
-    if(rr<1.&&p.y>${f(m.conduit.bottom)}&&p.y<uLake){
+    if(rr<1.&&p.y>${f(m.conduit.bottom)}&&p.y<uMag){
       float up=1.-rr*rr*1.7, sp=mix(.10,.42,uPulse), sc=.05/uR;
       float f1=fbm(vec3(cx*46.*sc,(p.y-uTime*sp*.55*uR/.03)*20.*sc,1.)), f2=fbm(vec3(cx*46.*sc,(p.y+uTime*sp*.22*uR/.03)*20.*sc,7.));
       float hot=clamp(mix(f2*.55,f1*1.35,smoothstep(-.35,.35,up))+.25*up,0.,1.2);
       em=mix(vec3(.16,.008,.001),vec3(2.1,.46,.045),smoothstep(.25,.95,hot))*(.9+1.3*uPulse*uPulse); em*=(1.-smoothstep(.84,1.,rr))*.92+.08; lit*=0.;
-    } else if(p.y<uLake+.06&&p.y>${f(m.conduit.bottom - 0.1)}){ em+=vec3(1.,.15,.015)*.26*exp(-(rr-1.)*2.2)*(1.+uPulse)*(.4+1.2*n2); }
+    } else if(p.y<uMag+.06&&p.y>${f(m.conduit.bottom - 0.1)}){ em+=vec3(1.,.15,.015)*.26*exp(-(rr-1.)*2.2)*(1.+uPulse)*(.4+1.2*n2); }
     // Calor alrededor de los cuerpos de magma y cristales con algo de líquido entre las lentes profundas.
     float glow=0.; for(int i=0;i<${m.bodies.length};i++){ vec3 a=p-uC[i].xyz; a.xy=vec2(a.x*uT[i].x+a.y*uT[i].y,a.y*uT[i].x-a.x*uT[i].y); a/=uS[i]; float k=length(a); float sd=(k-1.)*min(uS[i].x,min(uS[i].y,uS[i].z)); glow+=uC[i].w*exp(-max(0.,sd)*(uS[i].y>.3?5.:4.5)); }
     em+=vec3(1.,.15,.018)*glow*.17*uHeat*(.6+.8*n2);
@@ -207,6 +214,29 @@ export const lakeFrag = (c: Crater) => `
     float burst=0.; for(int i=0;i<5;i++){ float k=float(i), T=uTime*.45+k*.37, n=floor(T), f=fract(T); vec2 c=(vec2(h31(vec3(n,k,3.)),h31(vec3(n,k,5.)))-.5)*2.6; float R=f*1.15+.001, d=length(p-c); burst+=(1.-smoothstep(R*.45,R,d))*(1.-f)*(1.-f)*2.; burst+=(1.-smoothstep(0.,.12,abs(d-R)))*(1.-f)*.7; }
     vec3 c=mix(vec3(.05,.03,.028)*(.5+tex),vec3(.42,.035,.004),.35*tex)+vec3(2.6,.56,.05)*crack*(.55+.7*tex)+vec3(3.4,1.0,.13)*burst*(.4+.9*tex)+vec3(1.3,.26,.025)*uPulse*tex;
     gl_FragColor=vec4(c,1.);${OUT}`;
+
+/** Lago de agua ácida: turquesa lechoso, con manchas de azufre que flotan, burbujas y, si `uFrost` sube, una capa de hielo con agujeros. */
+export const acidFrag = (c: Crater) => `
+  varying vec3 vP; uniform float uTime,uCut,uPulse,uNight,uFrost,uMag; uniform vec3 uSun; ${NOISE}
+  void main(){
+    float lt=(vP.y-${f(c.floor)})/${f(+(c.rim - c.floor).toFixed(4))}; if(vP.z>uCut+.0005||length(vP.xz)>${f(c.r0 + 0.001)}+${f(+(c.r1 - c.r0).toFixed(4))}*(.5+(lt-.5)*.68)) discard;
+    // Al secarse, el agua que queda se junta en un charco en el centro.
+    vec2 p=vP.xz; if(length(p)>${f(c.r1)}*mix(.13,1.,smoothstep(${f(c.floor)},${f(+(c.floor + 0.022).toFixed(4))},vP.y))*(.9+.2*vn(vec3(p*40.,6.)))) discard;
+    float t=uTime, a=vn(vec3(p*120.+vec2(t*.5,t*.3),1.)), b=vn(vec3(p*230.-vec2(t*.6,-t*.4),4.));
+    vec3 N=normalize(vec3((a-.5)*.35,1.,(b-.5)*.35)); float sp=pow(max(0.,dot(reflect(-uSun,N),normalize(cameraPosition-vP))),60.);
+    vec2 w=vec2(fbm(vec3(p*14.,t*.02)),fbm(vec3(p*14.+5.,t*.02)));
+    vec3 col=mix(vec3(.070,.330,.360),vec3(.200,.560,.540),smoothstep(.30,.70,fbm(vec3(p*22.+w*3.,t*.03))));
+    // Azufre: manchas amarillas y grises que el viento estira.
+    float su=smoothstep(.56,.66,fbm(vec3((p+w*.05)*vec2(30.,58.)+vec2(t*.05,0.),7.))); col=mix(col,mix(vec3(.55,.52,.30),vec3(.42,.44,.40),b),su*.75);
+    // Burbujeo del gas que entra por el fondo.
+    float bu=0.; for(int i=0;i<4;i++){ float k=float(i), T=t*.5+k*.31, n=floor(T), g=fract(T); vec2 q=(vec2(h31(vec3(n,k,3.)),h31(vec3(n,k,5.)))-.5)*.11; float R=.004+.020*g, d=length(p-q); bu+=(1.-smoothstep(0.,.004,abs(d-R)))*(1.-g)+(1.-smoothstep(0.,.010,d))*(1.-g)*(1.-g); }
+    col+=vec3(.40,.46,.42)*bu*(.25+uPulse)*(1.-uFrost);
+    // Hielo: placas blancas; queda agua libre donde entra el calor.
+    float hole=fbm(vec3(p*24.,2.))*.7+.6*exp(-dot(p-vec2(.03,.02),p-vec2(.03,.02))*300.), ice=smoothstep(0.,.05,uFrost*.86-hole+.02)*step(.01,uFrost); float ck=1.-smoothstep(0.,.03,abs(fbm(vec3(p*38.,9.))-.47));
+    col=mix(col,vec3(.70,.76,.80)*(.8+.3*vn(vec3(p*90.,2.)))*(1.-.35*ck),ice);
+    col=col*(vec3(.62,.70,.82)*.55+vec3(1.,.92,.80)*1.1*max(0.,dot(N,uSun)))+vec3(1.,.95,.85)*sp*.5*(1.-ice);
+    col*=mix(1.,.14,uNight); if(uMag>${f(c.floor)}){ float cz=fbm(vec3(p*60.,t*.3)); col=mix(vec3(.10,.012,.002),vec3(2.6,.62,.06),smoothstep(.35,.62,cz)); }
+    gl_FragColor=vec4(col,1.);${OUT}`;
 
 /** Domo chato en el fondo del cráter: bloques oscuros, crestas y grietas en anillo con brasa. */
 export const crustVert = (c: Crater) => `varying vec3 vP; varying float vQ; uniform float uLake; ${NOISE}${crustTop(c)}
@@ -334,7 +364,7 @@ ${m.ice ? `  // Hielo de otra época: nieve arriba y, hacia el borde, hielo gris
   // Ceniza caída: tapa parejo lo plano y deja ver algo del suelo en lo empinado.
   tc=mix(tc,vec3(.47,.455,.435)*(.66+.55*tn)*(.86+.28*tm),uAshfall*${m.ashWind ? `clamp(.34+.13*dot(vW.xz,vec2(${m.wind!.map(f).join(',')}))+.25*(fbm(vW*.7+2.)-.5),.04,1.)*` : ''}clamp(.72+.55*(fbm(vW*3.+4.)-.35),0.,1.)*(1.-.8*fresh));
   // Interior del cráter: aglutinado y escoria, con el resplandor del lago.
-  float cr=0.; ${cratersOf(m).map((c) => `cr=max(cr,1.-smoothstep(${f(+(c.r1 - 0.003).toFixed(4))},${f(+(c.r1 + 0.027).toFixed(4))},length(vW.xz-vec2(${c.at.map(f).join(',')}))));`).join(' ')} cr=cr${m.epochs ? '*(1.-smoothstep(0.,.35,uEpoch))' : ''}; vec3 crc=mix(vec3(.055,.045,.045),vec3(.19,.075,.045),smoothstep(.35,.65,vn(vec3(vW.x*30.,vW.y*170.,vW.z*30.))))*(.6+.8*tm); tc=mix(tc,crc,cr);
+  float cr=0.; ${cratersOf(m).map((c) => `cr=max(cr,1.-smoothstep(${f(+(c.r1 - 0.003).toFixed(4))},${f(+(c.r1 + 0.027).toFixed(4))},length(vW.xz-vec2(${c.at.map(f).join(',')}))));`).join(' ')} cr=cr${m.epochs ? '*(1.-smoothstep(0.,.35,uEpoch))' : ''}; vec3 crc=mix(${m.acid ? 'vec3(.150,.140,.130),vec3(.42,.36,.24)' : 'vec3(.055,.045,.045),vec3(.19,.075,.045)'},smoothstep(.35,.65,vn(vec3(vW.x*30.,vW.y*170.,vW.z*30.))))*(.6+.8*tm); tc=mix(tc,crc,cr);
   // Lahar. uFlow: r = recorrido desde la salida (km), g = cercanía al centro del cauce (0 a 1), b = caudal relativo.
   vec4 fw=texture2D(uFlow,vec2(tuv.x,1.-tuv.y)); float back=uLahar-fw.r; vec3 lavaE=vec3(0.);
   if(uLahar>0.){
@@ -344,7 +374,8 @@ ${m.ice ? `  // Hielo de otra época: nieve arriba y, hacia el borde, hielo gris
     float sd=vn(vec3(vW.xz*2.5,4.))*5.; float st=fbm(vec3(fw.g*4.5+sd,fw.r*5.-uTime*3.6,sd)), st2=vn(vec3(fw.g*15.+sd*3.,fw.r*20.-uTime*14.,2.));
     vec3 mud=mix(vec3(.085,.046,.024),vec3(.27,.170,.100),smoothstep(.34,.66,st)*(.55+.6*st2)), dk=vec3(.050,.032,.021);
     mud=mix(mud,vec3(.62,.47,.33)*(.55+.8*st2),clamp(head*1.15*smoothstep(.28,.6,st+.3*head),0.,1.));
-    if(uKind>1.5){ mud=mix(vec3(.21,.20,.19),vec3(.50,.47,.44),st)*(.7+.5*tn); dk=vec3(.30,.29,.28); }
+    if(uKind>2.5){ mud=mix(vec3(.120,.250,.235),vec3(.52,.60,.50),smoothstep(.38,.72,st*.6+st2*.5)); dk=vec3(.40,.33,.20); }
+    else if(uKind>1.5){ mud=mix(vec3(.21,.20,.19),vec3(.50,.47,.44),st)*(.7+.5*tn); dk=vec3(.30,.29,.28); }
     else if(uKind>.5){
       // Lava: canal incandescente en el medio, costra que se parte al enfriarse y bordes de bloques.
       vec2 lp=vec2(fw.g*3.+sd,fw.r*7.-uTime*.35); float cz=fbm(vec3(lp*2.1,1.)), ck=1.-smoothstep(.0,.11,abs(cz-.47)), age=exp(-max(0.,back)*.28), mid=smoothstep(.45,.95,eg);
