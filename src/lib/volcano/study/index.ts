@@ -5,6 +5,7 @@ const STUDIES: Record<number, () => Promise<VolcanoStudyData | null>> = {
   357120: () => import('./villarrica').then((m) => m.VILLARRICA),
   211040: () => import('./stromboli').then((m) => m.STROMBOLI),
   352050: () => import('./cotopaxi').then((m) => m.COTOPAXI),
+  263250: () => import('./merapi').then((m) => m.MERAPI),
   342090: () => import('./fuego').then((m) => m.FUEGO),
   358020: () => import('./calbuco').then((m) => m.CALBUCO),
   358041: () => import('./chaiten').then((m) => m.CHAITEN),
