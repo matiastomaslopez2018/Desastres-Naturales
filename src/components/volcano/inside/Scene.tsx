@@ -13,6 +13,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import type { InsideMark, InsideStage } from '@/lib/volcano/study/types';
 import { MODELS } from './models';
 import * as S from './shaders';
+import { blastVert } from './slide';
 
 export type InsideProps = {
   dataUrl: string; model: string; stages: InsideStage[]; stage: number; cut: number; paused: boolean; labels: boolean;
@@ -112,7 +113,7 @@ export default function InsideScene(props: InsideProps) {
     const u = {
       uTime: { value: 0 }, uCut: { value: P.cut }, uR: { value: 0.03 }, uNight: { value: st0.night }, uHeat: { value: 1 }, uPulse: { value: st0.pulse }, uLake: { value: st0.lake }, uSun: { value: sunDir },
       uH: { value: null as THREE.Texture | null }, uFlow: { value: null as THREE.Texture | null }, uLahar: { value: -1 }, uGlow: { value: 1 }, uSwell: { value: 0 },
-      uKind: { value: 0 }, uGrow: { value: st0.growFrom ?? st0.grow ?? 1 }, uSpine: { value: st0.spine ?? 0 }, uAshfall: { value: st0.ashfall ?? 0 }, uIce: { value: st0.ice ?? 0 }, uEpoch: { value: st0.epoch ?? 2 }, uVentX: { value: st0.ventX ?? 0 },
+      uKind: { value: 0 }, uGrow: { value: st0.growFrom ?? st0.grow ?? 1 }, uSpine: { value: st0.spine ?? 0 }, uAshfall: { value: st0.ashfall ?? 0 }, uIce: { value: st0.ice ?? 0 }, uEpoch: { value: st0.epoch ?? 2 }, uVentX: { value: st0.ventX ?? 0 }, uBulge: { value: st0.bulge ?? 0 },
       uC: { value: BODIES.map((b) => new THREE.Vector4(...b.c, b.hot)) }, uT: { value: BODIES.map((b) => new THREE.Vector2(Math.cos(((b.tilt ?? 0) * Math.PI) / 180), Math.sin(((b.tilt ?? 0) * Math.PI) / 180))) }, uS: { value: BODIES.map((b) => new THREE.Vector3(...b.s)) },
     };
     const defs = (o: number) => ({ OCT: small ? o - 1 : o });
@@ -162,11 +163,15 @@ export default function InsideScene(props: InsideProps) {
       g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('seed', new THREE.BufferAttribute(a, 4));
       const m = new THREE.Points(g, keep(new THREE.ShaderMaterial({ uniforms, vertexShader: v, fragmentShader: f, transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending }))); m.frustumCulled = false; m.renderOrder = order; scene.add(m);
     };
-    const plU = { uTime: u.uTime, uNight: u.uNight, uScale: { value: 800 }, uTop: { value: st0.plumeKm }, uAmt: { value: st0.plume }, uAsh: { value: st0.ash }, uLife: { value: 16 }, uVent: { value: new THREE.Vector3() }, map: { value: keep(puff()) } };
+    const plU = { uTime: u.uTime, uNight: u.uNight, uScale: { value: 800 }, uTop: { value: st0.plumeKm }, uAmt: { value: st0.plume }, uAsh: { value: st0.ash }, uLife: { value: 16 }, uVent: { value: new THREE.Vector3() }, uWind: { value: new THREE.Vector2(...(G3.wind ?? [-1, 0])) }, map: { value: keep(puff()) } };
     const uBig = { value: 1 };
     let spray: ((head: number) => void) | null = null;
     const foU = { uTime: u.uTime, uFrom: { value: new THREE.Vector3() }, uScale: plU.uScale, uAmt: { value: 0 }, uTopF: { value: 0.05 } };
     points(small ? 700 : 1500, plU, S.plumeVert, S.plumeFrag, false, 5); points(small ? 2500 : 6000, foU, S.fountVert, S.fountFrag, true, 6);
+
+    // Explosión lateral: sale cuando el derrumbe destapa el magma.
+    const blU = { uTime: u.uTime, uScale: plU.uScale, uH: u.uH, uVent: { value: new THREE.Vector3(...(G3.epochs?.slide?.crypto.c ?? [0, 0, 0])) }, uFront: { value: 0 }, uFade: { value: 0 }, map: plU.map };
+    if (G3.epochs?.slide) points(small ? 1300 : 3200, blU, blastVert, S.plumeFrag, false, 5);
 
     // Terreno: grilla más densa hacia el cráter.
     (async () => {
@@ -216,9 +221,9 @@ export default function InsideScene(props: InsideProps) {
       }
       const mat = keep(new THREE.MeshStandardMaterial({ map, roughness: 0.94, metalness: 0, side: THREE.DoubleSide })); mat.defines = { ...mat.defines, ...defs(5) };
       mat.onBeforeCompile = (sh) => {
-        Object.assign(sh.uniforms, { uCut: u.uCut, uTime: u.uTime, uLahar: u.uLahar, uFlow: u.uFlow, uNight: u.uNight, uGlow: u.uGlow, uKind: u.uKind, uAshfall: u.uAshfall, uIce: u.uIce, uGrow: u.uGrow, uSpine: u.uSpine, uPulse: u.uPulse, uEpoch: u.uEpoch });
+        Object.assign(sh.uniforms, { uCut: u.uCut, uTime: u.uTime, uLahar: u.uLahar, uFlow: u.uFlow, uNight: u.uNight, uGlow: u.uGlow, uKind: u.uKind, uAshfall: u.uAshfall, uIce: u.uIce, uGrow: u.uGrow, uSpine: u.uSpine, uPulse: u.uPulse, uEpoch: u.uEpoch, uBulge: u.uBulge, uH: u.uH });
         sh.vertexShader = S.terrainVertPars(G3) + '\n' + sh.vertexShader.replace('#include <beginnormal_vertex>', S.terrainNormal(G3)).replace('#include <begin_vertex>', S.terrainVert(G3));
-        sh.fragmentShader = S.terrainPars + '\n' + sh.fragmentShader.replace('#include <map_fragment>', S.terrainMap(G3)).replace('#include <emissivemap_fragment>', S.terrainEmis(G3));
+        sh.fragmentShader = S.terrainPars(G3) + '\n' + sh.fragmentShader.replace('#include <map_fragment>', S.terrainMap(G3)).replace('#include <emissivemap_fragment>', S.terrainEmis(G3));
       };
       scene.add(new THREE.Mesh(geo, mat));
 
@@ -295,9 +300,11 @@ export default function InsideScene(props: InsideProps) {
       mv(u.uNight, s.night); mv(u.uPulse, s.pulse); mv(u.uSpine, s.spine ?? 0); mv(u.uAshfall, s.ashfall ?? 0); mv(u.uIce, s.ice ?? 0); mv(u.uVentX, s.ventX ?? 0); ventX = u.uVentX.value;
       if (s.lakeFrom === undefined || still) mv(u.uLake, s.lake); else u.uLake.value = s.lakeFrom + (s.lake - s.lakeFrom) * cycle(since, 9, 3);
       if (s.growFrom === undefined || still) mv(u.uGrow, s.grow ?? 1); else u.uGrow.value = s.growFrom + ((s.grow ?? 1) - s.growFrom) * cycle(since, 11, 4);
-      // El hundimiento avanza a sacudidas; el llenado, parejo.
+      if (s.bulgeFrom === undefined || still) mv(u.uBulge, s.bulge ?? 0); else u.uBulge.value = s.bulgeFrom + ((s.bulge ?? 0) - s.bulgeFrom) * cycle(since, 9, 3);
+      // El hundimiento avanza a sacudidas; el llenado y el derrumbe de una ladera, parejos.
       if (s.epochFrom === undefined || still) { mv(u.uEpoch, s.epoch ?? 2); if (Math.abs(u.uEpoch.value - (s.epoch ?? 2)) < 0.004) u.uEpoch.value = s.epoch ?? 2; }
-      else { const e = cycle(since, 13, 4), g = e * 14, q = (s.epoch ?? 2) > 1 ? e : Math.min(1, (Math.floor(g) + smooth(0.7, 1, g % 1)) / 14); u.uEpoch.value = s.epochFrom + ((s.epoch ?? 2) - s.epochFrom) * q; }
+      else { const e = cycle(since, 13, 4), g = e * 14, q = (s.epoch ?? 2) > 1 || G3.epochs?.slide ? e : Math.min(1, (Math.floor(g) + smooth(0.7, 1, g % 1)) / 14); u.uEpoch.value = s.epochFrom + ((s.epoch ?? 2) - s.epochFrom) * q; }
+      { const x = u.uEpoch.value; blU.uFront.value = s.blast ? (still ? 6.5 : 8.5 * Math.max(0, (x - 0.2) / 0.8) ** 0.85) : blU.uFront.value; mv(blU.uFade, s.blast ? 1 : 0); }
       const top = G3.crater ? G3.crater.rim - 0.075 : u.uLake.value; if (s.from) { plU.uVent.value.set(...s.from); foU.uFrom.value.set(...s.from); } else { plU.uVent.value.set(0, top, 0); foU.uFrom.value.set(0, u.uLake.value, 0); } mv(plU.uTop, s.plumeKm); mv(plU.uAmt, s.plume); mv(plU.uAsh, s.ash); mv(foU.uTopF, s.fountKm); mv(foU.uAmt, s.fount); mv(u.uGlow, 0.6 + 1.6 * s.pulse + 1.4 * s.night);
       u.uSwell.value = s.swell * (0.5 - 0.5 * Math.cos(since * 0.9)); if (lake) { lake.position.y = u.uLake.value + 0.0015; lake.visible = !G3.epochs || u.uEpoch.value < 0.5; }
       const fl = flowOf(s), end = s.flowKm ?? 19, sp = fl === 'lava' ? 0.45 : 0.95; if (fl) u.uKind.value = KIND[fl];

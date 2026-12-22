@@ -27,6 +27,7 @@ export type InsideStage = {
   /** Ceniza que tapa el terreno, 0 a 1. */ ashfall?: number;
   /** Con `ice` en el modelo: cuánto hielo de aquella época queda, de 0 (como en la foto) a 1 (todo). */ ice?: number;
   /** Con `epochs`: 0 = antes del colapso, 1 = pozo, 2 = hoy. `epochFrom` lo anima. */ epoch?: number; epochFrom?: number;
+  /** Con `epochs.slide`: hinchazón de la ladera, 0 a 1 (`bulgeFrom` la anima), y explosión lateral durante el derrumbe. */ bulge?: number; bulgeFrom?: number; blast?: boolean;
   /** Con `shift`: cuánto se corre hacia el oeste la parte alta del conducto (km). */ ventX?: number;
   /** Boca de la que salen la pluma y la fuente, si no es la central: x, y, z. */ from?: [number, number, number];
 };

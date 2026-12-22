@@ -13,7 +13,7 @@ import sharp from 'sharp';
 import { fromFile, fromUrl } from 'geotiff';
 
 const dir = join(process.cwd(), 'public', 'data', 'volcano', 'st-helens');
-const meta = JSON.parse(readFileSync(join(dir, 'block.json'), 'utf8')) as { center: number[]; halfKm: number; n: number };
+const meta = JSON.parse(readFileSync(join(dir, 'block.json'), 'utf8')) as { center: number[]; halfKm: number; n: number; turned?: boolean };
 const N = meta.n, m = (N - 1) / 2, H = m, [lon0, lat0] = meta.center, dLat = meta.halfKm / 111.32, dLon = meta.halfKm / (111.32 * Math.cos((lat0 * Math.PI) / 180)), cell = (2 * meta.halfKm * 1000) / (N - 1);
 const lonOf = (i: number) => lon0 - dLon + (2 * dLon * i) / (N - 1), latOf = (j: number) => lat0 + dLat - (2 * dLat * j) / (N - 1);
 const A = 6378137, F = 1 / 298.257222101, E2 = F * (2 - F), RAD = Math.PI / 180, FT = 0.30480060960121924;
@@ -65,12 +65,14 @@ async function main() {
   console.log(`faltante ${lost.toFixed(2)} km³ | depósito al norte dentro del bloque ${dep.toFixed(2)} km³ | crecido en el cráter ${dome.toFixed(3)} km³ | cima ${top.toFixed(0)} → ${topN.toFixed(0)} m`);
   const hr = (x: Float64Array) => Array.from({ length: 33 }, (_, k) => x[(m - (k - 8) * 10) * N + m].toFixed(0)).join(' ');
   console.log('perfil sur→norte por x=0, cada 250 m desde z=−2\n antes  ', hr(old), '\n después', hr(after), '\n hoy    ', hr(now));
+  /* El modelo se mira desde el oeste, para que el corte pase de sur a norte por el derrumbe: x queda hacia el sur y z hacia el oeste. */
   const save = (src: Float64Array, name: string) => {
-    const buf = Buffer.alloc(N * N * 3); for (let k = 0; k < N * N; k++) { const h = src[k]; buf[3 * k] = Math.floor(h / 256); buf[3 * k + 1] = Math.floor(h) % 256; buf[3 * k + 2] = Math.floor((h - Math.floor(h)) * 4) * 64; }
+    const buf = Buffer.alloc(N * N * 3); for (let k = 0; k < N * N; k++) { const h = src[(N - 1 - (k % N)) * N + Math.floor(k / N)]; buf[3 * k] = Math.floor(h / 256); buf[3 * k + 1] = Math.floor(h) % 256; buf[3 * k + 2] = Math.floor((h - Math.floor(h)) * 4) * 64; }
     return sharp(buf, { raw: { width: N, height: N, channels: 3 } }).png({ compressionLevel: 9 }).toFile(join(dir, name));
   };
   await save(now, 'block.png'); await save(old, 'before.png'); await save(after, 'pit.png');
-  writeFileSync(join(dir, 'block.json'), JSON.stringify({ ...meta, top: Math.round(topN), before: { half: H, date: '1952' }, pit: { half: H, date: '1980-10', lost: +lost.toFixed(2) },
+  if (!meta.turned) { const jpg = join(dir, 'block.jpg'), b = await sharp(readFileSync(jpg)).rotate(90).jpeg({ quality: 88, mozjpeg: true }).toBuffer(); writeFileSync(jpg, b); }
+  writeFileSync(join(dir, 'block.json'), JSON.stringify({ ...meta, turned: true, top: Math.round(topN), before: { half: H, date: '1952' }, pit: { half: H, date: '1980-10', lost: +lost.toFixed(2) },
     credit: 'Relieve: U.S. Geological Survey (3DEP; mapas de 1952; cráter de octubre de 1980; vuelo de 1987), dominio público. Imagen: Copernicus Sentinel-2.' }));
 }
 void main();

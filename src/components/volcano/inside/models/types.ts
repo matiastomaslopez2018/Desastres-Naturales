@@ -26,7 +26,15 @@ export type InsideModel = {
    * Tres relieves medidos: antes (`before.png`), pozo (`pit.png`) y hoy (`block.png`). La etapa elige con `epoch`: de 0 a 1 el piso se hunde y de 1 a 2
    * el pozo se llena de lava, con la superficie a nivel entre `fill[0]` y `fill[1]` (km). El cráter tallado y su lago solo existen en la época 0.
    */
-  epochs?: { fill: [number, number] };
+  epochs?: { fill?: [number, number];
+    /**
+     * La ladera del lado −x se derrumba entre las épocas 0 y 1 (ver slide.ts). `planes` = por dónde sale a la superficie cada plano (x, y), `slope` su
+     * pendiente, `region` = hasta dónde llega lo que falta (−x, +x, ±z), `toe` = pie de la ladera. `bulge` = hinchazón previa: centro, radio, alto y grieta de la cima.
+     * `crypto` = magma metido dentro del cono, que crece con el bulto. De 1 a 2 crecen los domos.
+     */
+    slide?: { planes: [[number, number], [number, number]]; slope: number; region: [number, number, number]; toe: number; speed?: number;
+      bulge: { x: number; r: number; h: number; graben: number }; crypto: { c: [number, number, number]; s: [number, number, number] } } };
+  /** Hacia dónde lleva el viento la pluma (x, z). Sin esto, hacia −x. */ wind?: [number, number];
   /** El conducto se corre `ventX` (lo pide la etapa) hacia el oeste entre estas dos alturas. */ shift?: [number, number];
   /** Hielo de otra época, pintado sobre la foto: cubre el terreno por encima de `from` (km), menos el cráter (radio `hole`). La etapa decide con `ice`. */
   ice?: { from: number; top: number; hole: number };
