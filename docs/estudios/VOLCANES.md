@@ -12,7 +12,7 @@ Cómo se agrega un volcán con texto científico y modelo 3D del interior. Vale 
 | `public/data/volcano/<id>/block.{png,jpg,json}` | Relieve e imagen. Se generan con `npm run volcano-block -- <id>`. Con `--centro=lon,lat` el centro es ese punto y no el más alto (calderas, domos, escudos). |
 | `public/data/volcano/<id>/before.png` | Relieve de febrero de 2000 (SRTM), solo para volcanes con `dome`. Se genera agregando `--antes`. |
 | `public/data/volcano/<id>/pit.png` | Con `epochs`: relieve medido justo después del colapso. Junto con `before.png` y `block.png` da tres épocas; `before.half` en `block.json` dice cuántas celdas cambian a cada lado del centro. Ejemplos: `scripts/kilauea-relief.ts` y `scripts/st-helens-relief.ts`. |
-| `public/data/volcano/<id>/flows.json` | Cauces, solo si una etapa usa `lahar` o `flow`. `npm run volcano-flows -- <id> [radio de salida]`, o `"--desde=x,z;x,z"` para bocas en el flanco. `"--hasta=x,z;x,z"` busca el camino con menos subida hasta esos puntos, para un cráter cerrado. Hay un solo juego de cauces por volcán. |
+| `public/data/volcano/<id>/flows.json` | Cauces, solo si una etapa usa `lahar` o `flow`. `npm run volcano-flows -- <id> [radio de salida]`, o `"--desde=x,z;x,z"` para bocas en el flanco. `"--hasta=x,z;x,z"` busca el camino con menos subida hasta esos puntos, para un cráter cerrado. Puede haber varios juegos con nombre (`--juego=`). |
 
 `<id>` es el de `src/lib/volcano/presets.ts`. Un archivo que exporta `null` está reservado: la ficha sigue igual hasta que se completa.
 
@@ -47,6 +47,7 @@ En cada etapa (`InsideStage`):
 
 - `flow: 'mud' | 'lava' | 'ash'`: qué baja por los cauces. `flowKm` corta el recorrido. `lahar: true` es lo mismo que `'mud'`.
 - `flowSet`: si `flows.json` tiene varios juegos de cauces, cuál usa la etapa. Se generan con `--juego=nombre`, y `--ancho=5` los dibuja más anchos (nubes ardientes que tapan la ladera).
+- `flowSize` (0,4 a 1): tamaño de la nube ardiente, para explosiones chicas. `cold: true`: de noche la pluma no brilla abajo, para explosiones de vapor sin lava.
 - `lakeFrom`: el magma sube desde ahí hasta `lake`, y se repite.
 - `burst`: explosiones sueltas cada tantos segundos; la pluma y la fuente salen de golpe en vez de sin pausa.
 - `crust: true` en el modelo: en vez de lago de lava, el fondo del cráter lleva un domo chato. Su nivel es `lake`; si `lakeFrom` está más arriba que `lake`, el centro se hunde como un pistón.
@@ -73,6 +74,7 @@ En cada etapa (`InsideStage`):
 - Si dos trabajos se contradicen, se dicen los dos valores.
 - Cada etapa declara `kind`: `measured` (observado), `inferred` (deducido) o `schematic` (dibujo). `basis` explica qué parte es cada cosa. Lo exagerado se aclara en el texto.
 - Fuentes: trabajos con revisión de pares, servicios geológicos y observatorios. Preprints y resúmenes de congreso, solo si se aclara.
+- Antes de cerrar un volcán, buscar qué hizo en los últimos doce meses y ponerlo con fecha. Las noticias solo valen para la actividad reciente, se dice que son notas de prensa y se remite al observatorio. En Nevados de Chillán los trabajos daban por terminada una erupción y en 2026 había vuelto a explotar.
 - Datos e imágenes con licencia que permita uso con atribución. Anotar la licencia.
 
 ## Antes de entregar
