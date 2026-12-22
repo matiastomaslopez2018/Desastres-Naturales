@@ -3,7 +3,7 @@
  *   block.png   relieve de N×N (altura en m = R·256 + G + B/256; filas de norte a sur). Fuente: Copernicus DEM GLO-30.
  *   block.jpg   imagen Sentinel-2 L2A en color real de 10 m del mismo recuadro, la misma escena que usa el simulador.
  *   block.json  centro (el cráter, buscado como el punto más alto), medio lado del recuadro, escena y atribuciones.
- *   npx tsx scripts/volcano-block.ts villarrica
+ *   npx tsx scripts/volcano-block.ts villarrica [escena,escena]    (sin escenas, usa las de meta.json)
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -67,27 +67,36 @@ async function main() {
   }
   await sharp(out, { raw: { width: N, height: N, channels: 3 } }).png({ compressionLevel: 9 }).toFile(join(dir, 'block.png'));
 
-  const sid = meta.scene.scenes[0].id;
-  const it = await (await fetch(`https://earth-search.aws.element84.com/v1/collections/sentinel-2-c1-l2a/items/${sid}`)).json() as { properties: Record<string, string>; assets: Record<string, { href: string }> };
-  const epsg = Number(String(it.properties['proj:code'] ?? it.properties['proj:epsg']).replace('EPSG:', ''));
-  const img = await (await fromUrl(it.assets.visual.href)).getImage(0), res = img.getResolution()[0], [ox, oy] = img.getOrigin();
-  const P = (lon: number, lat: number) => { const [x, y] = utm(lon, lat, epsg % 100, Math.floor(epsg / 100) === 327); return [(x - ox) / res, (oy - y) / res]; };
-  const cs = [P(b.w, b.n), P(b.e, b.n), P(b.w, b.s), P(b.e, b.s)];
-  const x0 = Math.floor(Math.min(...cs.map((q) => q[0]))) - 2, x1 = Math.ceil(Math.max(...cs.map((q) => q[0]))) + 3, y0 = Math.floor(Math.min(...cs.map((q) => q[1]))) - 2, y1 = Math.ceil(Math.max(...cs.map((q) => q[1]))) + 3;
-  const ras = (await img.readRasters({ window: [x0, y0, x1, y1], interleave: true })) as unknown as Uint8Array, W = x1 - x0;
-  const rgb = Buffer.alloc(IMG * IMG * 3);
-  for (let j = 0; j < IMG; j++) for (let i = 0; i < IMG; i++) {
-    const [px, py] = P(b.w + ((b.e - b.w) * (i + 0.5)) / IMG, b.n - ((b.n - b.s) * (j + 0.5)) / IMG), fx = px - x0 - 0.5, fy = py - y0 - 0.5;
-    const a = Math.floor(fx), q = Math.floor(fy), u = fx - a, w = fy - q;
-    for (let k = 0; k < 3; k++) {
-      const g = (xx: number, yy: number) => ras[(yy * W + xx) * 3 + k];
-      rgb[(j * IMG + i) * 3 + k] = Math.round(g(a, q) * (1 - u) * (1 - w) + g(a + 1, q) * u * (1 - w) + g(a, q + 1) * (1 - u) * w + g(a + 1, q + 1) * u * w);
+  // Escenas en orden: cada una completa los píxeles sin datos (negros) que dejó la anterior.
+  const ids = process.argv[3]?.split(',') ?? meta.scene.scenes.map((x) => x.id), used: { id: string; date: string }[] = [];
+  const rgb = Buffer.alloc(IMG * IMG * 3); let left = IMG * IMG;
+  for (const sid of ids) {
+    if (!left) break;
+    const it = await (await fetch(`https://earth-search.aws.element84.com/v1/collections/sentinel-2-c1-l2a/items/${sid}`)).json() as { properties: Record<string, string>; assets: Record<string, { href: string }> };
+    const epsg = Number(String(it.properties['proj:code'] ?? it.properties['proj:epsg']).replace('EPSG:', ''));
+    const img = await (await fromUrl(it.assets.visual.href)).getImage(0), res = img.getResolution()[0], [ox, oy] = img.getOrigin();
+    const P = (lon: number, lat: number) => { const [x, y] = utm(lon, lat, epsg % 100, Math.floor(epsg / 100) === 327); return [(x - ox) / res, (oy - y) / res]; };
+    const cs = [P(b.w, b.n), P(b.e, b.n), P(b.w, b.s), P(b.e, b.s)], xs = cs.map((q) => q[0]), ys = cs.map((q) => q[1]);
+    const x0 = Math.max(0, Math.floor(Math.min(...xs)) - 2), x1 = Math.min(img.getWidth(), Math.ceil(Math.max(...xs)) + 3), y0 = Math.max(0, Math.floor(Math.min(...ys)) - 2), y1 = Math.min(img.getHeight(), Math.ceil(Math.max(...ys)) + 3);
+    if (x1 - x0 < 3 || y1 - y0 < 3) continue;
+    const ras = (await img.readRasters({ window: [x0, y0, x1, y1], interleave: true })) as unknown as Uint8Array, W = x1 - x0, H = y1 - y0, before = left;
+    for (let j = 0; j < IMG; j++) for (let i = 0; i < IMG; i++) {
+      const o = (j * IMG + i) * 3; if (rgb[o] || rgb[o + 1] || rgb[o + 2]) continue;
+      const [px, py] = P(b.w + ((b.e - b.w) * (i + 0.5)) / IMG, b.n - ((b.n - b.s) * (j + 0.5)) / IMG), fx = px - x0 - 0.5, fy = py - y0 - 0.5;
+      const a = Math.floor(fx), q = Math.floor(fy), u = fx - a, w = fy - q;
+      if (a < 0 || q < 0 || a + 1 >= W || q + 1 >= H) continue;
+      const g = (xx: number, yy: number, k: number) => ras[(yy * W + xx) * 3 + k], none = (xx: number, yy: number) => !(g(xx, yy, 0) + g(xx, yy, 1) + g(xx, yy, 2));
+      if (none(a, q) || none(a + 1, q) || none(a, q + 1) || none(a + 1, q + 1)) continue;
+      for (let k = 0; k < 3; k++) rgb[o + k] = Math.max(1, Math.round(g(a, q, k) * (1 - u) * (1 - w) + g(a + 1, q, k) * u * (1 - w) + g(a, q + 1, k) * (1 - u) * w + g(a + 1, q + 1, k) * u * w));
+      left--;
     }
+    if (left < before) used.push({ id: sid, date: String(it.properties.datetime).slice(0, 10) });
   }
+  if (left > IMG * IMG * 0.001) console.warn(`Atención: ${((100 * left) / IMG / IMG).toFixed(1)} % de la imagen sin datos`);
   await sharp(rgb, { raw: { width: IMG, height: IMG, channels: 3 } }).jpeg({ quality: 82, mozjpeg: true }).toFile(join(dir, 'block.jpg'));
   writeFileSync(join(dir, 'block.json'), JSON.stringify({
     center: [+lon0.toFixed(5), +lat0.toFixed(5)], halfKm: HALF_KM, n: N, top: Math.round(best[0]),
-    scene: { id: sid, date: String(it.properties.datetime).slice(0, 10) },
+    scene: used[0], scenes: used,
     credit: 'Copernicus DEM GLO-30 © DLR e.V. 2010–2014 y © Airbus Defence and Space GmbH 2014–2018, provisto por COPERNICUS (Unión Europea y ESA). Copernicus Sentinel-2.',
   }));
   console.log(id, lon0, lat0, best[0]);
