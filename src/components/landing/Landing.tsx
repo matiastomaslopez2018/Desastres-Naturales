@@ -5,6 +5,7 @@ import { VolcanoGeology } from '@/components/geology/VolcanoGeology';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { Glyph } from '@/components/Glyph';
 import { VolcanoStudy } from '@/components/volcano/inside/VolcanoStudy';
+import { StudyPhoto } from '@/components/volcano/inside/StudyPhoto';
 import { MediaFigure } from '@/components/MediaFigure';
 import { NATIONAL } from '@/components/CountryHistory';
 import { SiteFooter, SiteHeader } from '@/components/SiteHeader';
@@ -416,7 +417,7 @@ export async function VolcanoPage({ lang, slug }: { lang: Lang; slug: string }) 
         </p>
       </>} ld={ld}>
       <div className="ed-grid">
-        <MediaFigure lang={lang} q={{ volcano: v.num }} />
+        {study ? <StudyPhoto lang={lang} name={name} d={study} /> : <MediaFigure lang={lang} q={{ volcano: v.num }} />}
         <dl className="ev-facts">
           {[[s.facts.country, country], [s.facts.type, localVolcanoType(v.vtype, lang)], [s.facts.last, last], [s.facts.coords, fmtCoords(lang, v.lat, v.lon)], [s.facts.number, String(v.num)]]
             .filter(([, x]) => x).map(([k, x]) => <div key={k} style={{ display: 'contents' }}><dt>{k}</dt><dd>{x}</dd></div>)}

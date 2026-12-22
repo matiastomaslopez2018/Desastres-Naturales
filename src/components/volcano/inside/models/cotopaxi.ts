@@ -36,7 +36,7 @@ export const COTOPAXI_MODEL: InsideModel = {
     bump=0.; vec3 col; float r=length(p.xz), g=dn(p,px), g2=dn(p*3.1+7.,px), h=hgt(p.xz), d=h-p.y;
     vec3 lava=vec3(.118,.108,.108), sco=vec3(.205,.098,.062), tef=vec3(.250,.205,.160), pum=vec3(.520,.480,.410);
     // Superficies que separan: cordillera, volcán viejo de riolita, primer cono de andesita y cono actual.
-    float yb=2.95+.35*(n1-.5)+.05*sin(p.x*.9), s1=3.62+.26*exp(-r*r*.06)+.22*(n1-.5)-.012*r, s2=3.98+.95*exp(-r*r*.16)-.035*r+.16*(n1-.5);
+    float yb=2.92+.95*(n1-.5)+.16*sin(p.x*.62+1.)+.10*(n2-.5)-.018*r, s1=3.60+.30*exp(-r*r*.06)+.42*(n1-.5)-.028*r, s2=3.98+.95*exp(-r*r*.16)-.035*r+.16*(n1-.5);
     vec2 pl=r>.5?p.xz:p.xz/max(r,.001)*.5; float dl=hgt(pl)+(max(r,.5)-r)*.35-p.y;
     if(p.y>s2){
       // Cono actual: coladas y escoria que siguen la ladera, con capas claras de pómez de las erupciones grandes.
@@ -47,9 +47,9 @@ export const COTOPAXI_MODEL: InsideModel = {
       col=layers(p.y+.20*r-.006*r*r,.058,lava*1.12,sco*.8,tef*.85,p,px,bump); if(p.y>s2-.04){ col=pum*vec3(.92,.86,.78)*(.45+.7*dn(p*2.,px)); bump=n2-.5; }
     } else if(p.y>yb){
       // Riolita vieja: nubes ardientes y pómez en bancos claros.
-      float y=p.y+.05*n1+.02*sin(p.x*1.7), b=vn(vec3(p.x*.25,y*11.,2.)), b2=mix(.5,vn(vec3(p.x*.8,y*46.,6.)),clamp(1.4-px*12.,0.,1.));
+      float y=p.y+.34*n1+.05*n2+.03*r, b=vn(vec3(p.x*.25,y*11.,2.)), b2=mix(.5,vn(vec3(p.x*.8,y*46.,6.)),clamp(1.4-px*12.,0.,1.));
       col=mix(vec3(.300,.250,.205),pum,smoothstep(.28,.72,b*.6+b2*.4))*(.45+.8*g); col=mix(col,vec3(.36,.22,.15)*(.5+.8*g),smoothstep(.62,.72,vn(vec3(4.,y*7.,1.)))*.7); bump=(b2-.5)*.5;
-      float bl=smoothstep(.70,.76,vn(p*vec3(24.,30.,24.)))*smoothstep(.4,.6,b); col=mix(col,vec3(.16,.14,.13)*(.6+.8*g2),bl*.7);
+      float bl=smoothstep(.78,.84,vn(p*vec3(26.,34.,26.)))*smoothstep(.45,.7,b); col=mix(col,vec3(.16,.14,.13)*(.6+.8*g2),bl*.7);
     } else {
       // Cordillera: esquistos plegados con vetas claras y cuerpos de granito.
       float w=p.x*1.1+p.y*2.6+3.4*n1+1.2*n2, b1=vn(vec3(w*3.2,1.,2.)), b2=vn(vec3(w*12.,4.,2.)), b3=mix(.5,vn(vec3(w*41.,7.,2.)),clamp(1.3-px*30.,0.,1.)), band=b1*.45+b2*.35+b3*.20;

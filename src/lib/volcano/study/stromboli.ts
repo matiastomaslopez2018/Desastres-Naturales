@@ -9,7 +9,7 @@ const QUIET = { plumeKm: 0.4, plume: 0.2, ash: 0.05, fountKm: 0.03, fount: 0, sw
 const vent: [number, number, number] = [0.02, 0.775, 0];
 
 export const STROMBOLI: VolcanoStudyData = {
-  num: 211040, dataUrl: '/data/volcano/stromboli', model: 'stromboli', imageDate: '2026-07-20', refs: STROMBOLI_REFS,
+  num: 211040, dataUrl: '/data/volcano/stromboli', model: 'stromboli', imageDate: '2026-07-20', photoZoom: 2, refs: STROMBOLI_REFS,
   intro: {
     es: 'Le dicen el faro del Mediterráneo porque lanza lava cada pocos minutos. Pero tiene un costado que se cae al mar: en 2002 causó dos tsunamis en menos de diez minutos. Este bloque de 16 × 16 km muestra la isla y también el fondo del mar, sin exagerar la altura.',
     en: 'It is called the lighthouse of the Mediterranean because it throws out lava every few minutes. But one of its sides falls into the sea: in 2002 it caused two tsunamis in under ten minutes. This 16 × 16 km block shows the island and the sea floor too, with no vertical exaggeration.',

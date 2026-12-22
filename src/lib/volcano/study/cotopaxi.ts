@@ -31,7 +31,7 @@ export const COTOPAXI: VolcanoStudyData = {
       },
     },
     {
-      id: 'y2015', kind: 'inferred', cam: [2.6, 6.2, 10.4], target: [0.2, 4.3, 0], fit: 1.1, cut: 0, night: 0.05, pulse: 0.65, lake: 5.61, plumeKm: 3.4, plume: 0.75, ash: 0.55, fountKm: 0.05, fount: 0, swell: 0.07, ice: 0, burst: 9, from: vent,
+      id: 'y2015', kind: 'inferred', cam: [2.6, 6.2, 10.4], target: [0.2, 4.3, 0], fit: 1.1, cut: 0, night: 0.05, pulse: 0.65, lake: 5.61, plumeKm: 3.4, plume: 0.85, ash: 0.85, fountKm: 0.05, fount: 0, swell: 0.07, ice: 0, burst: 9, from: vent,
       name: { es: 'El susto de 2015', en: 'The scare of 2015' },
       text: {
         es: 'En abril de 2015 subió magma. Calentó el agua atrapada en el cono, y el 14 de agosto hubo cuatro explosiones {hidalgo18}. La columna de ceniza llegó a 6 km sobre el cráter como máximo {hidalgo18}. Salió muy poco: quedó adentro unas 50 veces más magma que el que salió {hidalgo18}.',
@@ -42,8 +42,8 @@ export const COTOPAXI: VolcanoStudyData = {
       id: 'boil', kind: 'schematic', cam: [6.2, 10.0, 12.4], target: [0, 5.5, 0], fit: 1.15, cut: 8, night: 0.12, pulse: 1, lake: 5.64, plumeKm: 8, plume: 1, ash: 1, fountKm: 0.4, fount: 0.5, swell: 0, ice: 0.98, flow: 'ash', flowKm: 4.2, from: vent,
       name: { es: '26 de junio de 1877', en: '26 June 1877' },
       text: {
-        es: 'A las 10 de la mañana, un testigo dijo que el volcán rebalsó como una olla de arroz al fuego {vasconez24}. Nubes de roca y gas muy calientes bajaron sobre el hielo durante 15 a 30 minutos {vasconez24}. La columna subió unos 8 km sobre el cráter {vasconez24}. El hielo de esa época está dibujado, más extenso que hoy.',
-        en: 'At 10 in the morning, a witness said the volcano boiled over like a pot of rice on the fire {vasconez24}. Clouds of very hot rock and gas ran down over the ice for 15 to 30 minutes {vasconez24}. The column rose about 8 km above the crater {vasconez24}. The ice of that time is drawn, wider than today.',
+        es: 'A las 10 de la mañana, el volcán rebalsó, contó Theodor Wolf, como una olla de arroz al fuego {vasconez24}. Nubes de roca y gas muy calientes bajaron sobre el hielo durante 15 a 30 minutos {vasconez24}. La columna subió unos 8 km sobre el cráter {vasconez24}. El hielo de esa época está dibujado, más extenso que hoy.',
+        en: 'At 10 in the morning, Theodor Wolf wrote, the volcano boiled over like a pot of rice on the fire {vasconez24}. Clouds of very hot rock and gas ran down over the ice for 15 to 30 minutes {vasconez24}. The column rose about 8 km above the crater {vasconez24}. The ice of that time is drawn, wider than today.',
       },
     },
     {
@@ -79,8 +79,8 @@ export const COTOPAXI: VolcanoStudyData = {
       es: 'La profundidad del magma según los cristales y vidrios de la ceniza {hidalgo18}, la lámina inclinada según el movimiento del suelo {morales17} y el orden de las capas {hall07}.',
       en: 'The depth of the magma from the crystals and glass in the ash {hidalgo18}, the tilted sheet from the movement of the ground {morales17} and the order of the layers {hall07}.' } },
     { kind: 'schematic', text: {
-      es: 'La forma de los cuerpos de magma y de las capas, el hielo de antes y los recorridos del barro. La lámina real está al sudoeste; acá se corrió hasta el corte para que se vea. No es un mapa de peligro: los oficiales son los del Instituto Geofísico de Ecuador.',
-      en: 'The shape of the magma bodies and the layers, the earlier ice and the paths of the mud. The real sheet lies to the southwest; here it was moved to the cut so that it can be seen. This is not a hazard map: the official ones are those of the Geophysical Institute of Ecuador.' } },
+      es: 'La forma de los cuerpos de magma y de las capas, el hielo de antes y los recorridos del barro. El cuerpo más hondo, de donde vendría el magma, es un supuesto. La lámina real está al sudoeste; acá se corrió hasta el corte para que se vea. No es un mapa de peligro: los oficiales son los del Instituto Geofísico de Ecuador.',
+      en: 'The shape of the magma bodies and the layers, the earlier ice and the paths of the mud. The deepest body, where the magma would come from, is an assumption. The real sheet lies to the southwest; here it was moved to the cut so that it can be seen. This is not a hazard map: the official ones are those of the Geophysical Institute of Ecuador.' } },
   ],
   sections: [
     { id: 'speed', h: { es: 'Más rápido que un caballo', en: 'Faster than a horse' }, p: [
@@ -98,15 +98,15 @@ export const COTOPAXI: VolcanoStudyData = {
         { name: { es: 'Los Chillos, a 40 km al norte {vasconez24}', en: 'Los Chillos, 40 km north {vasconez24}' }, from: 0, to: 60, value: { es: 'menos de 1 h', en: 'under 1 h' }, strong: true },
         { name: { es: 'Puente al pie del Tungurahua, a 100 km {vasconez24}', en: 'Bridge at the foot of Tungurahua, 100 km {vasconez24}' }, from: 0, to: 180, value: { es: 'unas 3 h', en: 'about 3 h' } },
       ] }] },
-    { id: 'ice', h: { es: 'Menos hielo, el mismo peligro', en: 'Less ice, the same danger' }, p: [
+    { id: 'ice', h: { es: 'Menos hielo, pero alcanza', en: 'Less ice, but still enough' }, p: [
       { es: 'El glaciar perdió casi la mitad de su superficie desde 1976 {vasconez24}. Igual le quedan unos 450 millones de m³ {wyk22}. Una simulación de algo parecido a 1877 con el hielo de hoy usa 121 millones de m³ de agua {vasconez25}.',
         en: 'The glacier has lost almost half its area since 1976 {vasconez24}. It still holds about 450 million m³ {wyk22}. A simulation of something like 1877 with today\'s ice uses 121 million m³ of water {vasconez25}.' },
-      { es: 'También importa cómo baja lo caliente. En 1877 fueron lenguas angostas, que derritieron poco. De las erupciones que hubo desde 1742 con ríos de barro, la de 1877 fue la más chica {pistolesi13}.',
-        en: 'How the hot material comes down matters too. In 1877 it came in narrow tongues, which melted little. Of the eruptions with rivers of mud since 1742, the one in 1877 was the smallest {pistolesi13}.' },
+      { es: 'También importa cómo baja lo caliente. En 1877 fueron lenguas angostas, que derritieron menos. De las erupciones que hubo desde 1742 con ríos de barro, la de 1877 fue la más chica {pistolesi13}.',
+        en: 'How the hot material comes down matters too. In 1877 it came in narrow tongues, which melted less. Of the eruptions with rivers of mud since 1742, the one in 1877 was the smallest {pistolesi13}.' },
     ], charts: [{
       title: { es: 'Superficie del glaciar', en: 'Area of the glacier' },
       note: { es: 'En km². Medido con fotos aéreas y satélites.', en: 'In km². Measured from aerial photos and satellites.' },
-      domain: [0, 23], ticks: [0, 5, 10, 15, 20].map((at) => ({ at, text: { es: `${at}`, en: `${at}` } })),
+      domain: [0, 25], ticks: [0, 5, 10, 15, 20].map((at) => ({ at, text: { es: `${at}`, en: `${at}` } })),
       rows: [
         { name: { es: '1976 {vasconez24}', en: '1976 {vasconez24}' }, from: 0, to: 19.19, value: { es: '19,2 km²', en: '19.2 km²' } },
         { name: { es: '1997 {vasconez24}', en: '1997 {vasconez24}' }, from: 0, to: 13.45, value: { es: '13,5 km²', en: '13.5 km²' } },

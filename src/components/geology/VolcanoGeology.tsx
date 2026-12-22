@@ -46,7 +46,7 @@ function Timeline({ lang, list }: { lang: Lang; list: Eruption[] }) {
   return (
     <svg className="vtl" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={VOLC[lang].history}>
       {[0, 2, 4, 6].map((v) => <g key={v}><line x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} className="xsec-grid" /><text x={L - 6} y={Y(v) + 4} textAnchor="end" className="xsec-tick">{v}</text></g>)}
-      {ticks.map((y) => <text key={y} x={X(y)} y={H - 8} textAnchor="middle" className="xsec-tick">{yr(y)}</text>)}
+      {ticks.map((y, i) => <text key={y} x={i === 4 ? W : X(y)} y={H - 8} textAnchor={i === 4 ? 'end' : 'middle'} className="xsec-tick">{yr(y)}</text>)}
       {shown.map((e) => {
         const v = e.vei ?? 0.4;
         return <rect key={e.number} x={X(e.year) - 2} y={Y(v)} width={4} height={Math.max(2, Y(0) - Y(v))} className={e.vei == null ? 'vtl-bar nov' : e.vei >= 4 ? 'vtl-bar big' : 'vtl-bar'}><title>{`${yr(e.year)} · VEI ${e.vei ?? '?'}`}</title></rect>;

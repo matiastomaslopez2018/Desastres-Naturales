@@ -48,7 +48,7 @@ export type StudySection = { id: string; h: Bi; p: Bi[]; charts?: StudyChart[] }
 export type StudyEruption = { date: Bi; what: Bi };
 export type VolcanoStudyData = {
   /** Número del volcán en el catálogo del Smithsonian. */ num: number;
-  dataUrl: string; imageDate: string;
+  dataUrl: string; imageDate: string; /** Acercamiento de la foto de arriba de la ficha (2 = 8 km de ancho). */ photoZoom?: number;
   /** Interior del modelo 3D: clave de `components/volcano/inside/models`. */ model: string;
   intro: Bi; stages: InsideStage[]; marks: InsideMark[];
   /** Qué parte del modelo es dato y qué parte es dibujo. */ basis: { kind: Certainty; text: Bi }[];
