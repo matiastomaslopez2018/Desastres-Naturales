@@ -8,6 +8,7 @@
  * Con --juego=nombre se guarda como un juego aparte (la etapa lo elige con `flowSet`) y los otros juegos del archivo quedan como están.
  * Con --ancho=2 los cauces de ese juego se dibujan el doble de anchos: para nubes ardientes que tapan toda la ladera.
  * Con --antes se usa el relieve de before.png en el centro: para lo que corrió cuando la montaña tenía otra forma.
+ * Con --traza=x,z;x,z|x,z;x,z se suman cauces copiados a mano de la foto satelital: para lo que se desbordó y no siguió el relieve viejo.
  * Formato: { paths: [{ s0, q, p: [[x, z], …] }] } en km (x al oeste, z al norte), s0 = recorrido previo, q = cuántas salidas junta.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -76,6 +77,13 @@ async function main() {
     for (let r = 0; r < 3; r++) p = p.map((c, i) => (i && i < p.length - 1 ? [(p[i - 1][0] + 2 * c[0] + p[i + 1][0]) / 4, (p[i - 1][1] + 2 * c[1] + p[i + 1][1]) / 4] : c));
     return { s0: o.s0, q: o.q, p: p.filter((_, i) => goals || i % 2 === 0 || i === p.length - 1).map((c) => c.map((x) => Math.round(x * 1000) / 1000)) };
   });
+  for (const l of process.argv.find((a) => a.startsWith('--traza='))?.slice(8).split('|') ?? []) {
+    let p = l.split(';').map((q) => q.split(',').map(Number));
+    for (let k = 0; k < 4; k++) p = p.flatMap((c, i) => (i === p.length - 1 ? [c] : [...(i ? [] : [c]), ...[0.25, 0.75].map((u) => c.map((v, m) => v + (p[i + 1][m] - v) * u))]));
+    // Un ramal arranca cuando la corriente llega a la bifurcación.
+    let s0 = 0; for (const o of paths) { let s = 0; o.p.forEach((c, i) => { s += i ? Math.hypot(c[0] - o.p[i - 1][0], c[1] - o.p[i - 1][1]) : 0; if (s > 1 && Math.hypot(c[0] - p[0][0], c[1] - p[0][1]) < 0.3) s0 = Math.round(s * 100) / 100; }); }
+    paths.push({ s0, q: 3, p: p.map((c) => c.map((v) => Math.round(v * 1000) / 1000)) });
+  }
   // Los cauces largos que juntan una sola salida no llevarían caudal: se descartan.
   const keep = paths.filter((p) => from || p.q > 1 || p.p.length < 60), file = join(dir, 'flows.json'), others = set && existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as { paths: { set?: string }[] }).paths.filter((p) => p.set && p.set !== set) : [], s = JSON.stringify({ paths: [...others, ...keep.map((p) => ({ ...(set ? { set } : {}), ...(wide !== 1 ? { w: wide } : {}), ...p }))] }); writeFileSync(join(dir, 'flows.json'), s);
   console.log(id, keep.length, 'cauces', (s.length / 1024).toFixed(0), 'kB');

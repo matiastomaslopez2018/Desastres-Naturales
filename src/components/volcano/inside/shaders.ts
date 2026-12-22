@@ -277,7 +277,7 @@ export const terrainNormal = (m: InsideModel) => (m.frames ? `float fh=hgt(posit
 export const terrainVert = (m: InsideModel) => (m.frames ? '#include <begin_vertex>\ntransformed.y=fh; vG=vec2(1.,0.); vW=transformed;' : m.epochs?.slide ? `#include <begin_vertex>
 transformed.y=sh; vW=transformed; vO=uEpoch<1.?so:transformed; vG=vec2(smoothstep(.015,.05,max(yb-yp,abs(position.y-yp)*step(length(position.xz),1.6))),uEpoch<1.?smv:sh-yp);` : m.epochs?.lava ? `#include <begin_vertex>
 transformed.y=flood(vec3(position.y,yb,yp),position.xz); vG=vec2(smoothstep(.004,.016,position.y-yp),uEpoch>1.?transformed.y-yp:0.); vW=transformed;` : m.epochs ? `#include <begin_vertex>
-transformed.y=epochs(vec3(position.y,yb,yp)); vG=vec2(smoothstep(.006,.025,max(abs(position.y-yp),abs(yb-yp))),uEpoch>1.?transformed.y-yp:0.); vW=transformed;` : m.dome ? '#include <begin_vertex>\ntransformed.y=mix(yb,position.y,gk)+sk; vG=vec2(gk,transformed.y-yb); vW=transformed;' : '#include <begin_vertex>\nvG=vec2(1.,0.); vW=position;');
+transformed.y=epochs(vec3(position.y,yb,yp)); vG=vec2(smoothstep(.006,.025,max(abs(position.y-yp),abs(yb-yp))),uEpoch>1.?transformed.y-yp:0.); vW=transformed;` : m.dome ? '#include <begin_vertex>\ntransformed.y=mix(yb,position.y,gk)+sk; vG=vec2(gk,' + (m.dome.load ? 'max(0.,transformed.y-position.y)' : 'transformed.y-yb') + '); vW=transformed;' : '#include <begin_vertex>\nvG=vec2(1.,0.); vW=position;');
 export const terrainMap = (m: InsideModel) => `
   if(vW.z>uCut) discard;
   vec2 tuv=vec2((8.-vW.x)/16.,1.-(8.-vW.z)/16.); vec4 sat=texture2D(map,tuv);
@@ -289,7 +289,7 @@ ${m.fume ? `  { float bnd=vn(vec3(vW.x*4.,vW.y*62.+2.*vn(vW*7.),vW.z*4.)), stF=1
     tc=mix(tc,rkF,(1.-smoothstep(${f(+(m.fume * 0.75).toFixed(3))},${f(m.fume)},tr+.10*(tn-.5)))*smoothstep(.10,.20,tl)); }
 ` : ''}  tc*=mix(1.,.66+.68*tn,.75*clamp(1.-tpx*9.,0.,1.)); tc*=mix(1.,.72+.56*tm,clamp(1.-tpx*130.,0.,1.));
 ${m.dome ? `  // La foto es posterior a la erupción: mientras el domo no terminó de crecer se pinta el suelo de antes y la lava nueva.
-  float zn=(1.-smoothstep(${f(+(m.dome.r * 0.86).toFixed(3))},${f(+(m.dome.r * 1.02).toFixed(3))},tr))${m.dome.drawn ? '' : '*(1.-smoothstep(.93,1.,uGrow))'}, fresh=smoothstep(.004,.02,vG.y);
+  ${m.dome.load ? 'float zn=smoothstep(.0015,.012,vG.y), fresh=0.;' : `float zn=(1.-smoothstep(${f(+(m.dome.r * 0.86).toFixed(3))},${f(+(m.dome.r * 1.02).toFixed(3))},tr))${m.dome.drawn ? '' : '*(1.-smoothstep(.93,1.,uGrow))'}, fresh=smoothstep(.004,.02,vG.y);`}
   float blk=vn(vW*vec3(75.,60.,75.)), rid=abs(fract((tr+.10*fbm(vW*4.))*13.)-.5)*2., far=clamp(tpx*45.,0.,1.); blk=mix(blk,.5,far); rid=mix(rid,.5,far); vec3 gN=normalize(cross(dFdx(vW),dFdy(vW))); float stp=1.-abs(gN.y);
   vec3 old=vec3(${(m.dome.bare ?? [0.055, 0.075, 0.035]).map(f).join(',')})*(.45+1.1*tn)*(.6+.8*tm)*mix(1.,.62,smoothstep(.45,.62,fbm(vW*6.+9.))); old=mix(old,vec3(.255,.232,.205)*(.45+1.1*tn),smoothstep(.16,.42,stp+.35*(fbm(vW*9.)-.5))*.85); vec3 lav=mix(vec3(.37,.335,.31),vec3(.40,.215,.13),smoothstep(.5,.72,fbm(vW*5.+2.)))*(.40+.55*blk+.35*tn)*(.80+.28*rid);
   tc=mix(tc,mix(old,lav,fresh),zn);` : '  float fresh=0.;'}
