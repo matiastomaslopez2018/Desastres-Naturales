@@ -4,6 +4,7 @@
  * Ejes en km: x hacia el oeste, y altura sobre el mar, z hacia el norte; el cráter en x = z = 0.
  */
 import type { Frames } from '../frames';
+import type { Sheet } from '../sheet';
 
 export type Crater = { r: number; r0: number; r1: number; floor: number; rim: number };
 export type InsideModel = {
@@ -44,6 +45,7 @@ export type InsideModel = {
     slide?: { planes: [[number, number], [number, number]]; slope: number; region: [number, number, number]; toe: number; speed?: number;
       bulge: { x: number; r: number; h: number; graben: number }; crypto: { c: [number, number, number]; s: [number, number, number] } } };
   /** Volcán en el mar con cinco relieves guardados, de tierra y fondo (ver frames.ts): block.png y f0, f1, f3 y f4. `epoch` va de 0 a 4. */ frames?: Frames;
+  /** Lámina de magma que corre bajo tierra, a la vista en las etapas con `sheet` (ver sheet.ts). */ sheet?: Sheet;
   /** Hacia dónde lleva el viento la pluma (x, z). Sin esto, hacia −x. */ wind?: [number, number];
   /** La ceniza que cae tapa mucho más el lado hacia donde va el viento (`wind`). */ ashWind?: boolean;
   /** El conducto se corre `ventX` (lo pide la etapa) hacia el oeste entre estas dos alturas. */ shift?: [number, number];

@@ -13,6 +13,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import type { InsideMark, InsideStage } from '@/lib/volcano/study/types';
 import { MODELS } from './models';
 import { makeBolts } from './bolts';
+import { makeSheet } from './sheet';
 import * as S from './shaders';
 import { blastVert } from './slide';
 
@@ -169,7 +170,7 @@ export default function InsideScene(props: InsideProps) {
     const uBig = { value: 1 };
     let spray: ((head: number) => void) | null = null; let pickFlow: ((k?: string) => void) | null = null, flowSet = P.stages[P.stage].flowSet;
     const foU = { uFis: plU.uFis, uFisN: plU.uFisN, uTime: u.uTime, uBurst: u.uBurst, uFrom: { value: new THREE.Vector3() }, uScale: plU.uScale, uAmt: { value: 0 }, uTopF: { value: 0.05 } };
-    const bolts = makeBolts(scene, keep);
+    const bolts = makeBolts(scene, keep); let sheet: ReturnType<typeof makeSheet> | null = null;
     points(small ? 700 : 1500, plU, S.plumeVert, S.plumeFrag, false, 5); points(small ? 2500 : 6000, foU, S.fountVert, S.fountFrag, true, 6);
 
     // Explosión lateral: sale cuando el derrumbe destapa el magma.
@@ -238,6 +239,7 @@ export default function InsideScene(props: InsideProps) {
         sh.fragmentShader = S.terrainPars(G3) + '\n' + sh.fragmentShader.replace('#include <map_fragment>', S.terrainMap(G3)).replace('#include <emissivemap_fragment>', S.terrainEmis(G3));
       };
       const ground = new THREE.Mesh(geo, mat); ground.frustumCulled = !fr; scene.add(ground);
+      if (G3.sheet) { sheet = makeSheet(G3.sheet, (x, z) => hAt(x, z), u.uTime, keep); scene.add(sheet.group); }
       if (fr) {
         // El mar: superficie con olas y las caras de agua del corte y de las paredes.
         const sg = keep(new THREE.PlaneGeometry(16, 16, small ? 160 : 280, small ? 160 : 280)); sg.rotateX(-Math.PI / 2);
@@ -327,6 +329,7 @@ export default function InsideScene(props: InsideProps) {
       else if (G3.frames) { const to = s.epoch ?? 4, run = s.epochRun ?? 12, x = Math.min(1, (since % (run + (s.epochRest ?? 6))) / run); u.uEpoch.value = s.epochFrom + (to - s.epochFrom) * x; }
       else { const sl = (s.epoch ?? 2) <= 1 && G3.epochs?.slide, e = sl ? Math.min(1, (since % 21) / 17) : cycle(since, 13, 4), g = e * 14, q = (s.epoch ?? 2) > 1 || G3.epochs?.slide || G3.epochs?.lava ? e : Math.min(1, (Math.floor(g) + smooth(0.7, 1, g % 1)) / 14); u.uEpoch.value = s.epochFrom + ((s.epoch ?? 2) - s.epochFrom) * q; }
       { const x = u.uEpoch.value; blU.uFront.value = s.blast ? (still ? 6.5 : 8.5 * Math.max(0, (x - 0.2) / 0.8) ** 0.85) : blU.uFront.value; mv(blU.uFade, s.blast ? 1 : 0); }
+      sheet?.tick(s.sheet ? 1 : 0, still || !s.sheet ? 1 : cycle(since, 13, 4), k);
       seas.forEach((m) => { m.visible = !s.dry; });
       { const w = s.wave; u.uWaveH.value = w && !still ? w.h : 0; if (w) { const T = since % w.every; u.uWave.value = T - w.at; u.uWaveDir.value = w.dir ?? 0; u.uWaveAt.value.set(...w.from); } else u.uWave.value = -1; }
       plU.uFisN.value = s.fissure?.length ?? 0; s.fissure?.slice(0, 6).forEach((q, i) => plU.uFis.value[i].set(...q));

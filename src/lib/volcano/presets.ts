@@ -265,6 +265,12 @@ export const VOLCANOES: Volcano[] = [
     note: { es: 'En Sumatra occidental. En diciembre de 2023 una explosión sin aviso mató a 24 montañistas.', en: 'In West Sumatra. In December 2023 an explosion without warning killed 24 climbers.' },
   },
   {
+    id: 'nyiragongo', gvp: 223030, name: 'Nyiragongo', country: { es: 'República Democrática del Congo', en: 'Democratic Republic of the Congo' }, type: 'strato',
+    lon: 29.25, lat: -1.52, elev: 3470, boxKm: 16,
+    places: [['Goma', 29.228, -1.679], ['Gisenyi', 29.257, -1.703], ['Sake', 29.045, -1.574], ['Rutshuru', 29.452, -1.186], ['Musanze', 29.635, -1.499], ['Bukavu', 28.86, -2.5], ['Kigali', 30.06, -1.95]],
+    note: { es: 'Lago de lava muy fluida sobre las ciudades de Goma y Gisenyi. En 2002 y 2021 la lava bajó hasta Goma en pocas horas.', en: 'A lake of very runny lava above the cities of Goma and Gisenyi. In 2002 and 2021 lava ran down to Goma within hours.' },
+  },
+  {
     id: 'krakatau', gvp: 262000, name: 'Krakatau (Anak Krakatau)', country: { es: 'Indonesia', en: 'Indonesia' }, type: 'caldera',
     lon: 105.4233, lat: -6.1009, elev: 285, boxKm: 10,
     places: [['Bandar Lampung', 105.3, -5.45], ['Bogor', 106.748, -6.568], ['Jakarta', 106.827, -6.172], ['Bekasi', 106.972, -6.217], ['Sukabumi', 106.9, -6.91], ['Bandung', 107.568, -6.948], ['Tasikmalaya', 108.215, -7.325], ['Cirebon', 108.567, -6.733], ['Palembang', 104.748, -2.978]],
