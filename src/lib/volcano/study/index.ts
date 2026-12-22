@@ -3,6 +3,7 @@ import type { VolcanoStudyData } from './types';
 /** Volcanes con estudio propio, por número del Smithsonian. Cada archivo se carga solo en su ficha. */
 const STUDIES: Record<number, () => Promise<VolcanoStudyData | null>> = {
   357120: () => import('./villarrica').then((m) => m.VILLARRICA),
+  358020: () => import('./calbuco').then((m) => m.CALBUCO),
   358041: () => import('./chaiten').then((m) => m.CHAITEN),
   351020: () => import('./ruiz').then((m) => m.RUIZ),
   332010: () => import('./kilauea').then((m) => m.KILAUEA),
