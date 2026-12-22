@@ -135,7 +135,7 @@ export const POPOCATEPETL: VolcanoStudyData = {
     ], charts: [{
       title: { es: 'Dióxido de azufre que sale por día', en: 'Sulphur dioxide released per day' },
       note: { es: 'Toneladas por día. Son promedios y momentos distintos, medidos con métodos distintos.', en: 'Tonnes per day. These are different averages and moments, measured with different methods.' },
-      domain: [0, 14000], ticks: ([[0, '0', '0'], [4000, '4.000', '4,000'], [8000, '8.000', '8,000'], [12000, '12.000', '12,000']] as [number, string, string][]).map(([at, es, en]) => ({ at, text: { es, en } })),
+      domain: [0, 16000], ticks: ([[0, '0', '0'], [4000, '4.000', '4,000'], [8000, '8.000', '8,000'], [12000, '12.000', '12,000']] as [number, string, string][]).map(([at, es, en]) => ({ at, text: { es, en } })),
       rows: [
         { name: { es: 'Promedio de 1994 a 2017 {campion18}', en: 'Average, 1994 to 2017 {campion18}' }, from: 0, to: 4800, value: { es: '4.800', en: '4,800' }, strong: true },
         { name: { es: 'Mayo de 2012 {valade23}', en: 'May 2012 {valade23}' }, from: 0, to: 12800, value: { es: '12.800', en: '12,800' } },
