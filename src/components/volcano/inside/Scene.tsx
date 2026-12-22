@@ -80,7 +80,7 @@ export default function InsideScene(props: InsideProps) {
   useEffect(() => {
     const el = wrap.current!, marksEl = box.current!, P = ref.current, found = MODELS[P.model];
     if (!found) { P.onFail(); return; }
-    const G3 = found, { top: TOP, bottom: BOTTOM, bodies: BODIES } = G3, pathX = G3.pathX.js;
+    const G3 = found, { top: TOP, bottom: BOTTOM, bodies: BODIES } = G3; let ventX = 0; const pathX = (y: number) => G3.pathX.js(y) + (G3.shift && ventX ? ventX * smooth(G3.shift[0], G3.shift[1], y) : 0);
     const small = el.clientWidth < 700 || matchMedia('(pointer: coarse)').matches, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: small, powerPreference: 'high-performance' }); } catch { P.onFail(); return; }
@@ -112,7 +112,7 @@ export default function InsideScene(props: InsideProps) {
     const u = {
       uTime: { value: 0 }, uCut: { value: P.cut }, uR: { value: 0.03 }, uNight: { value: st0.night }, uHeat: { value: 1 }, uPulse: { value: st0.pulse }, uLake: { value: st0.lake }, uSun: { value: sunDir },
       uH: { value: null as THREE.Texture | null }, uFlow: { value: null as THREE.Texture | null }, uLahar: { value: -1 }, uGlow: { value: 1 }, uSwell: { value: 0 },
-      uKind: { value: 0 }, uGrow: { value: st0.growFrom ?? st0.grow ?? 1 }, uSpine: { value: st0.spine ?? 0 }, uAshfall: { value: st0.ashfall ?? 0 }, uIce: { value: st0.ice ?? 0 },
+      uKind: { value: 0 }, uGrow: { value: st0.growFrom ?? st0.grow ?? 1 }, uSpine: { value: st0.spine ?? 0 }, uAshfall: { value: st0.ashfall ?? 0 }, uIce: { value: st0.ice ?? 0 }, uEpoch: { value: st0.epoch ?? 2 }, uVentX: { value: st0.ventX ?? 0 },
       uC: { value: BODIES.map((b) => new THREE.Vector4(...b.c, b.hot)) }, uT: { value: BODIES.map((b) => new THREE.Vector2(Math.cos(((b.tilt ?? 0) * Math.PI) / 180), Math.sin(((b.tilt ?? 0) * Math.PI) / 180))) }, uS: { value: BODIES.map((b) => new THREE.Vector3(...b.s)) },
     };
     const defs = (o: number) => ({ OCT: small ? o - 1 : o });
@@ -170,16 +170,19 @@ export default function InsideScene(props: InsideProps) {
 
     // Terreno: grilla más densa hacia el cráter.
     (async () => {
-      const meta = (await (await fetch(`${P.dataUrl}/block.json`)).json()) as { n: number; before?: { half: number } }, n = meta.n;
+      const meta = (await (await fetch(`${P.dataUrl}/block.json`)).json()) as { n: number; before?: { half: number } }, n = meta.n, three = !!G3.epochs;
       const [h, map, flows] = await Promise.all([loadHeights(`${P.dataUrl}/block.png`, n), new THREE.TextureLoader().loadAsync(`${P.dataUrl}/block.jpg`),
         P.stages.some(flowOf) ? fetch(`${P.dataUrl}/flows.json`).then((r) => r.json() as Promise<{ paths: Flow[] }>) : { paths: [] as Flow[] }]);
       if (!alive) { map.dispose(); return; }
       keep(map); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = renderer.capabilities.getMaxAnisotropy();
       // Con domo se cargan dos relieves: el de hoy (rojo) y el de antes (verde), que solo cambia en el recuadro central.
-      const hb = G3.dome && meta.before ? h.slice() : null;
-      if (hb) { const H = meta.before!.half, w = 2 * H + 1, o = (n - 1) / 2 - H, b = await loadHeights(`${P.dataUrl}/before.png`, w); if (!alive) return; for (let j = 0; j < w; j++) hb.set(b.subarray(j * w, (j + 1) * w), (j + o) * n + o); }
-      const ch = hb ? 2 : 1, half = new Uint16Array(n * n * ch); for (let k = 0; k < h.length; k++) { half[ch * k] = THREE.DataUtils.toHalfFloat(h[k]); if (hb) half[2 * k + 1] = THREE.DataUtils.toHalfFloat(hb[k]); }
-      const ht = keep(new THREE.DataTexture(half, n, n, hb ? THREE.RGFormat : THREE.RedFormat, THREE.HalfFloatType)); ht.magFilter = ht.minFilter = THREE.LinearFilter; ht.needsUpdate = true; u.uH.value = ht;
+      const hb = (G3.dome || three) && meta.before ? h.slice() : null, hp = three ? h.slice() : null;
+      for (const [to, file] of [[hb, 'before'], [hp, 'pit']] as const) if (to) {
+        const H = meta.before!.half, w = 2 * H + 1, o = (n - 1) / 2 - H, b = await loadHeights(`${P.dataUrl}/${file}.png`, w); if (!alive) return;
+        for (let j = 0; j < w; j++) to.set(b.subarray(j * w, (j + 1) * w), (j + o) * n + o);
+      }
+      const ch = hp ? 4 : hb ? 2 : 1, half = new Uint16Array(n * n * ch); for (let k = 0; k < h.length; k++) { half[ch * k] = THREE.DataUtils.toHalfFloat(h[k]); if (hb) half[ch * k + 1] = THREE.DataUtils.toHalfFloat(hb[k]); if (hp) half[ch * k + 2] = THREE.DataUtils.toHalfFloat(hp[k]); }
+      const ht = keep(new THREE.DataTexture(half, n, n, hp ? THREE.RGBAFormat : hb ? THREE.RGFormat : THREE.RedFormat, THREE.HalfFloatType)); ht.magFilter = ht.minFilter = THREE.LinearFilter; ht.needsUpdate = true; u.uH.value = ht;
       u.uFlow.value = keep(flowMask(flows.paths));
       const G = small ? 300 : 460, geo = keep(new THREE.PlaneGeometry(1, 1, G, G)), p = geo.attributes.position as THREE.BufferAttribute;
       const warp = (t: number) => HALF * (0.17 * t + 0.83 * t * t * t);
@@ -191,8 +194,8 @@ export default function InsideScene(props: InsideProps) {
         const r = [-1, 0, 1, 2].map((q) => cub(g(i - 1, j + q), g(i, j + q), g(i + 1, j + q), g(i + 2, j + q), fx - i));
         return cub(r[0], r[1], r[2], r[3], fy - j);
       };
-      const hAt = (x: number, z: number) => {
-        let y = raw(h, x, z);
+      const hAt = (x: number, z: number, from = h, carve = !three) => {
+        let y = raw(from, x, z); if (!carve) return y;
         for (const c of holes) { const R = Math.hypot(x - c.at[0], z - c.at[1]); if (R < c.r) y = Math.min(y, c.floor + (c.rim - c.floor) * smooth(c.r0, c.r1, R + 0.006 * noise3(x * 70, z * 70, 1))); }
         return y;
       };
@@ -203,12 +206,17 @@ export default function InsideScene(props: InsideProps) {
       if (hb) {
         // Altura y normal anteriores en cada vértice, para mezclarlas en la placa de video.
         const g2 = geo.clone(), q = g2.attributes.position as THREE.BufferAttribute, yb = new Float32Array(q.count);
-        for (let k = 0; k < q.count; k++) { yb[k] = raw(hb, q.getX(k), q.getZ(k)); q.setY(k, yb[k]); }
+        for (let k = 0; k < q.count; k++) { yb[k] = hAt(q.getX(k), q.getZ(k), hb, three); q.setY(k, yb[k]); }
+        if (hp) {
+          for (let k = 0; k < q.count; k++) q.setY(k, raw(hp, q.getX(k), q.getZ(k)));
+          g2.computeVertexNormals(); geo.setAttribute('yp', new THREE.BufferAttribute(Float32Array.from({ length: q.count }, (_, k) => q.getY(k)), 1)); geo.setAttribute('np', (g2.attributes.normal as THREE.BufferAttribute).clone());
+          for (let k = 0; k < q.count; k++) q.setY(k, yb[k]);
+        }
         g2.computeVertexNormals(); geo.setAttribute('yb', new THREE.BufferAttribute(yb, 1)); geo.setAttribute('nb', g2.attributes.normal); g2.dispose();
       }
       const mat = keep(new THREE.MeshStandardMaterial({ map, roughness: 0.94, metalness: 0, side: THREE.DoubleSide })); mat.defines = { ...mat.defines, ...defs(5) };
       mat.onBeforeCompile = (sh) => {
-        Object.assign(sh.uniforms, { uCut: u.uCut, uTime: u.uTime, uLahar: u.uLahar, uFlow: u.uFlow, uNight: u.uNight, uGlow: u.uGlow, uKind: u.uKind, uAshfall: u.uAshfall, uIce: u.uIce, uGrow: u.uGrow, uSpine: u.uSpine, uPulse: u.uPulse });
+        Object.assign(sh.uniforms, { uCut: u.uCut, uTime: u.uTime, uLahar: u.uLahar, uFlow: u.uFlow, uNight: u.uNight, uGlow: u.uGlow, uKind: u.uKind, uAshfall: u.uAshfall, uIce: u.uIce, uGrow: u.uGrow, uSpine: u.uSpine, uPulse: u.uPulse, uEpoch: u.uEpoch });
         sh.vertexShader = S.terrainVertPars(G3) + '\n' + sh.vertexShader.replace('#include <beginnormal_vertex>', S.terrainNormal(G3)).replace('#include <begin_vertex>', S.terrainVert(G3));
         sh.fragmentShader = S.terrainPars + '\n' + sh.fragmentShader.replace('#include <map_fragment>', S.terrainMap(G3)).replace('#include <emissivemap_fragment>', S.terrainEmis(G3));
       };
@@ -284,11 +292,14 @@ export default function InsideScene(props: InsideProps) {
       const dist = camera.position.distanceTo(controls.target);
       u.uTime.value = clock; u.uCut.value += (p.cut - u.uCut.value) * (still ? 1 : 1 - Math.exp(-dt * 3.2)); if (Math.abs(p.cut - u.uCut.value) < 0.002) u.uCut.value = p.cut;
       section.position.z = u.uCut.value; u.uR.value = Math.max(0.03, Math.min(0.13, dist * 0.0052));
-      mv(u.uNight, s.night); mv(u.uPulse, s.pulse); mv(u.uSpine, s.spine ?? 0); mv(u.uAshfall, s.ashfall ?? 0); mv(u.uIce, s.ice ?? 0);
+      mv(u.uNight, s.night); mv(u.uPulse, s.pulse); mv(u.uSpine, s.spine ?? 0); mv(u.uAshfall, s.ashfall ?? 0); mv(u.uIce, s.ice ?? 0); mv(u.uVentX, s.ventX ?? 0); ventX = u.uVentX.value;
       if (s.lakeFrom === undefined || still) mv(u.uLake, s.lake); else u.uLake.value = s.lakeFrom + (s.lake - s.lakeFrom) * cycle(since, 9, 3);
       if (s.growFrom === undefined || still) mv(u.uGrow, s.grow ?? 1); else u.uGrow.value = s.growFrom + ((s.grow ?? 1) - s.growFrom) * cycle(since, 11, 4);
+      // El hundimiento avanza a sacudidas; el llenado, parejo.
+      if (s.epochFrom === undefined || still) { mv(u.uEpoch, s.epoch ?? 2); if (Math.abs(u.uEpoch.value - (s.epoch ?? 2)) < 0.004) u.uEpoch.value = s.epoch ?? 2; }
+      else { const e = cycle(since, 13, 4), g = e * 14, q = (s.epoch ?? 2) > 1 ? e : Math.min(1, (Math.floor(g) + smooth(0.7, 1, g % 1)) / 14); u.uEpoch.value = s.epochFrom + ((s.epoch ?? 2) - s.epochFrom) * q; }
       const top = G3.crater ? G3.crater.rim - 0.075 : u.uLake.value; if (s.from) { plU.uVent.value.set(...s.from); foU.uFrom.value.set(...s.from); } else { plU.uVent.value.set(0, top, 0); foU.uFrom.value.set(0, u.uLake.value, 0); } mv(plU.uTop, s.plumeKm); mv(plU.uAmt, s.plume); mv(plU.uAsh, s.ash); mv(foU.uTopF, s.fountKm); mv(foU.uAmt, s.fount); mv(u.uGlow, 0.6 + 1.6 * s.pulse + 1.4 * s.night);
-      u.uSwell.value = s.swell * (0.5 - 0.5 * Math.cos(since * 0.9)); if (lake) lake.position.y = u.uLake.value + 0.0015;
+      u.uSwell.value = s.swell * (0.5 - 0.5 * Math.cos(since * 0.9)); if (lake) { lake.position.y = u.uLake.value + 0.0015; lake.visible = !G3.epochs || u.uEpoch.value < 0.5; }
       const fl = flowOf(s), end = s.flowKm ?? 19, sp = fl === 'lava' ? 0.45 : 0.95; if (fl) u.uKind.value = KIND[fl];
       u.uLahar.value = fl ? Math.min(end, (since * sp) % (end + (s.flowKm ? 4 * sp : 0))) : -1; spray?.(u.uLahar.value);
       mv(bgU.uDeep, p.cut < 4 && s.night < 0.5 && dist > 0.9 ? 1 : 0);

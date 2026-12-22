@@ -60,13 +60,13 @@ async function main() {
     if (ok(v)) { pit[o] = old[o] + (v - old[o]) * t; now[o] = pit[o]; if (q > 0.7 && q < 0.85) diff.push(v - old[o]); }
     const u = mean(heli, x, y, cell); if (ok(u)) { if (ok(v) && u > 1090) diff26.push(u - v); now[o] = u; src26[o] = 1; }
   }
-  // Huecos chicos del modelo de 2026 (humo, paredes): se completan con las celdas vecinas medidas ese día.
-  for (let r = 0; r < 6; r++) {
+  // Huecos chicos del modelo de 2026 (humo) y borde sudoeste, donde se corta: se completan con las celdas vecinas medidas ese día.
+  for (let r = 0; r < 12; r++) {
     const add: [number, number][] = [];
     for (let j = m - 90; j <= m + 90; j++) for (let i = m - 90; i <= m + 90; i++) {
       const o = j * N + i; if (src26[o]) continue; let t = 0, n = 0;
       for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (src26[o + b * N + a]) { t += now[o + b * N + a]; n++; }
-      if (n > 4) add.push([o, t / n]);
+      if (n > 4 || (n > 1 && t / n - now[o] > 25)) add.push([o, t / n]);
     }
     for (const [o, v] of add) { now[o] = v; src26[o] = 1; }
   }

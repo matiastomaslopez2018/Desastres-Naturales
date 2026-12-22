@@ -22,6 +22,12 @@ export type InsideModel = {
    * `spine` es una espina de lava sólida en x = z = 0: radio y alto. `bare` = color del suelo anterior a la erupción (la foto es posterior).
    */
   dome?: { r: number; /** Domo dibujado: la foto no lo muestra y se pinta siempre. */ drawn?: boolean; spine?: { r: number; h: number }; bare?: [number, number, number] };
+  /**
+   * Tres relieves medidos: antes (`before.png`), pozo (`pit.png`) y hoy (`block.png`). La etapa elige con `epoch`: de 0 a 1 el piso se hunde y de 1 a 2
+   * el pozo se llena de lava, con la superficie a nivel entre `fill[0]` y `fill[1]` (km). El cráter tallado y su lago solo existen en la época 0.
+   */
+  epochs?: { fill: [number, number] };
+  /** El conducto se corre `ventX` (lo pide la etapa) hacia el oeste entre estas dos alturas. */ shift?: [number, number];
   /** Hielo de otra época, pintado sobre la foto: cubre el terreno por encima de `from` (km), menos el cráter (radio `hole`). La etapa decide con `ice`. */
   ice?: { from: number; top: number; hole: number };
   /** Tramo del conducto dibujado: hasta dónde baja, y desde qué altura se ensancha hacia abajo. */
@@ -31,7 +37,8 @@ export type InsideModel = {
   /** Recorrido de las burbujas profundas (y inicial y largo) y altura en la que empiezan las del conducto. */
   bubbles: { from: number; rise: number; conduit: number };
   /**
-   * GLSL con dos funciones. Disponibles: hgt, vn, fbm, dn, joint, layers, pathX y, si hay `dome`, before(vec2) = altura anterior.
+   * GLSL con dos funciones. Disponibles: hgt, vn, fbm, dn, joint, layers, pathX y, si hay `dome`, before(vec2) = altura anterior. Con `epochs`, además
+   *   relief(vec2) = altura de hoy, de antes y del pozo, y el uniforme uEpoch.
    *   vec3 strata(vec3 p, float n1, float n2, float px, out float bump)   color de la roca en el punto p
    *   float melt(vec3 p, float n1, float n2)                              zona con cristales y algo de líquido, 0 a 1
    */
