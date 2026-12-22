@@ -11,6 +11,7 @@ import { RUIZ_MODEL } from './ruiz';
 import { PINATUBO_MODEL } from './pinatubo';
 import { ST_HELENS_MODEL } from './st-helens';
 import { HUNGA_MODEL } from './hunga';
+import { PALMA_MODEL } from './palma';
 import { TAAL_MODEL } from './taal';
 import { NYIRAGONGO_MODEL } from './nyiragongo';
 import { MERAPI_MODEL } from './merapi';
@@ -20,4 +21,4 @@ import { VESUVIUS_MODEL } from './vesuvius';
 import { VILLARRICA_MODEL } from './villarrica';
 
 /** Interiores disponibles; cada estudio elige el suyo con `model`. null = reservado, todavía sin hacer. */
-export const MODELS: Record<string, InsideModel | null> = { villarrica: VILLARRICA_MODEL, etna: ETNA_MODEL, chaiten: CHAITEN_MODEL, calbuco: CALBUCO_MODEL, fuego: FUEGO_MODEL, stromboli: STROMBOLI_MODEL, cotopaxi: COTOPAXI_MODEL, merapi: MERAPI_MODEL, nyiragongo: NYIRAGONGO_MODEL, taal: TAAL_MODEL, hunga: HUNGA_MODEL, ruiz: RUIZ_MODEL, kilauea: KILAUEA_MODEL, krakatau: KRAKATAU_MODEL, 'st-helens': ST_HELENS_MODEL, popocatepetl: POPOCATEPETL_MODEL, vesuvius: VESUVIUS_MODEL, 'cordon-caulle': CORDON_CAULLE_MODEL, pinatubo: PINATUBO_MODEL };
+export const MODELS: Record<string, InsideModel | null> = { villarrica: VILLARRICA_MODEL, etna: ETNA_MODEL, chaiten: CHAITEN_MODEL, calbuco: CALBUCO_MODEL, fuego: FUEGO_MODEL, stromboli: STROMBOLI_MODEL, cotopaxi: COTOPAXI_MODEL, merapi: MERAPI_MODEL, nyiragongo: NYIRAGONGO_MODEL, taal: TAAL_MODEL, hunga: HUNGA_MODEL, palma: PALMA_MODEL, ruiz: RUIZ_MODEL, kilauea: KILAUEA_MODEL, krakatau: KRAKATAU_MODEL, 'st-helens': ST_HELENS_MODEL, popocatepetl: POPOCATEPETL_MODEL, vesuvius: VESUVIUS_MODEL, 'cordon-caulle': CORDON_CAULLE_MODEL, pinatubo: PINATUBO_MODEL };

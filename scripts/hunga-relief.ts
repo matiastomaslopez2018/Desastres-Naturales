@@ -53,7 +53,7 @@ async function main() {
   mkdirSync(dir, { recursive: true });
   const pre = await dem('HTHH2022_pre_eruption_DEM.tif'), post = await dem('HTHH2022_post_eruption_DEM.tif'), its = await Promise.all(PHOTOS.map(([id]) => item(id!)));
   const now = await land(its[0]!, true), old = await land(its[1]!, false), dn = dist(now), od = dist(old);
-  let A = new Float64Array(N * N), B = new Float64Array(N * N); const hole: number[] = [];
+  const B = new Float64Array(N * N); let A = new Float64Array(N * N); const hole: number[] = [];
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = j * N + i; A[o] = pre(X(i), X(j)); B[o] = post(X(i), X(j)); if (!good(B[o]!) && !now[o]) hole.push(o); }
   const h0 = A.slice();
   // Antes: el contorno de la isla sale de la foto; la altura, del mapa.

@@ -283,6 +283,12 @@ export const VOLCANOES: Volcano[] = [
     note: { es: 'Un volcán casi todo bajo el mar. El 15 de enero de 2022 lanzó una nube de 57 km de alto y causó un tsunami que cruzó el Pacífico.', en: 'A volcano that lies almost entirely under the sea. On 15 January 2022 it sent up a cloud 57 km high and caused a tsunami that crossed the Pacific.' },
   },
   {
+    id: 'palma', gvp: 383010, name: 'La Palma (Tajogaite)', country: { es: 'España (Canarias)', en: 'Spain (Canary Islands)' }, type: 'cone',
+    lon: -17.8665, lat: 28.6125, elev: 1071, boxKm: 16,
+    places: [['Los Llanos de Aridane', -17.918, 28.656], ['El Paso', -17.853, 28.65], ['Santa Cruz de La Palma', -17.765, 28.683]],
+    note: { es: 'En 2021 se abrió una grieta en la ladera, cerca de los pueblos. En 85 días la lava destruyó casi 3.000 edificios y llegó al mar.', en: 'In 2021 a crack opened on the slope, close to the villages. In 85 days the lava destroyed almost 3,000 buildings and reached the sea.' },
+  },
+  {
     id: 'krakatau', gvp: 262000, name: 'Krakatau (Anak Krakatau)', country: { es: 'Indonesia', en: 'Indonesia' }, type: 'caldera',
     lon: 105.4233, lat: -6.1009, elev: 285, boxKm: 10,
     places: [['Bandar Lampung', 105.3, -5.45], ['Bogor', 106.748, -6.568], ['Jakarta', 106.827, -6.172], ['Bekasi', 106.972, -6.217], ['Sukabumi', 106.9, -6.91], ['Bandung', 107.568, -6.948], ['Tasikmalaya', 108.215, -7.325], ['Cirebon', 108.567, -6.733], ['Palembang', 104.748, -2.978]],
