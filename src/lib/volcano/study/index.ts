@@ -10,6 +10,7 @@ const STUDIES: Record<number, () => Promise<VolcanoStudyData | null>> = {
   341090: () => import('./popocatepetl').then((m) => m.POPOCATEPETL),
   211020: () => import('./vesuvius').then((m) => m.VESUVIUS),
   273083: () => import('./pinatubo').then((m) => m.PINATUBO),
+  262000: () => import('./krakatau').then((m) => m.KRAKATAU),
   357150: () => import('./cordon-caulle').then((m) => m.CORDON_CAULLE),
   211060: () => import('./etna').then((m) => m.ETNA),
 };

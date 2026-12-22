@@ -66,7 +66,7 @@ const OUT = `
 export const rockVert = 'varying vec3 vP; varying vec3 vN; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*w; }';
 
 /** Mar, con `frames`: superficie y caras del corte. */
-export const seaVert = sv, seaFrag = (m: InsideModel) => sf(NOISE, height(m)), seaWallFrag = (m: InsideModel) => swf(NOISE, height(m));
+export const seaVert = (m: InsideModel) => sv(height(m)), seaFrag = (m: InsideModel) => sf(NOISE, height(m)), seaWallFrag = (m: InsideModel) => swf(NOISE, height(m));
 
 /** Radio de la pared del cráter a la altura y, y superficie del domo chato: abombada y con borde empinado; al hundirse, el centro baja como un pistón. */
 const wallR = (c: Crater) => `float wallR(float y){ float t=(y-${f(c.floor)})/${f(+(c.rim - c.floor).toFixed(4))}; return ${f(c.r0 + 0.001)}+${f(+(c.r1 - c.r0).toFixed(4))}*(.5+(t-.5)*.68); }`;

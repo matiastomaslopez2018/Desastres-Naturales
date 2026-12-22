@@ -18,7 +18,7 @@ const TX = {
 /** Estudio de un volcán: modelo 3D por etapas, texto con citas, erupciones y fuentes. */
 export function VolcanoStudy({ lang, name, d }: { lang: Lang; name: string; d: VolcanoStudyData }) {
   const t = TX[lang], paras = d.sections.flatMap((s) => [...s.p, ...(s.charts ?? []).flatMap((g) => g.rows.map((r) => r.name))]);
-  const nums = numberRefs([...d.stages.map((s) => s.text.es), ...paras.map((p) => p.es), ...d.eruptions.map((e) => e.what.es)], d.refs);
+  const nums = numberRefs([...d.stages.map((s) => s.text.es), ...paras.map((p) => p.es), ...d.eruptions.map((e) => e.what.es), ...d.basis.map((b) => b.text.es)], d.refs);
   const c = (x: string) => cite(x, nums);
   const date = new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(d.imageDate));
   return (

@@ -60,7 +60,7 @@ export const KRAKATAU_MODEL: InsideModel = {
     }
     // Embudo de la caldera: bloques y pómez que cayeron adentro en 1883.
     vec2 cf=p.xz-vec2(1.55,.25); float rc=length(cf), dp=q.g-p.y, fun=1.95*(1.-smoothstep(.15,2.75,rc))+.12, fill=smoothstep(-.03,.03,fun-dp+.14*(n2-.5))*step(p.y,q.g+.003)*(1.-smoothstep(2.5,2.9,rc))*smoothstep(.35,1.,e);
-    if(fill>.01){ float v1=vn(p*vec3(7.,9.,7.)), v2=vn(p*24.+4.), lay=vn(vec3((dp+.10*n1)*16.,p.x*.6,2.)); vec3 bc=mix(vec3(.170,.145,.125),vec3(.440,.395,.335),smoothstep(.36,.64,v1*.55+lay*.45))*mix(.45,1.15,smoothstep(.25,.48,v2))*(.5+.8*g); col=mix(col,bc,fill); bump=mix(bump,v2-.5,fill); }
+    if(fill>.01){ float v1=vn(p*vec3(7.,9.,7.)), v2=vn(p*24.+4.), lay=vn(vec3((dp+.10*n1)*16.,p.x*.6,2.)); vec3 bc=mix(vec3(.170,.145,.125),vec3(.440,.395,.335),smoothstep(.30,.70,v1*.35+lay*.40+.25*n2))*mix(.72,1.10,smoothstep(.22,.62,fbm(p*vec3(13.,19.,13.)+5.)))*mix(.80,1.05,smoothstep(.30,.42,v2))*(.5+.8*g); col=mix(col,bc,fill); bump=mix(bump,v2-.5,fill); }
     // Superficie por la que se deslizó la ladera en 2018.
     float on=smoothstep(1.85,2.,e)*(1.-smoothstep(3.6,4.,e)), mis=smoothstep(.004,.02,q.b-q.a); col=mix(col,vec3(.62,.20,.05),(1.-smoothstep(.0022,.0055+px,abs(p.y-q.a)))*on*mis*step(e,2.02)*.9);
     return col; }`,

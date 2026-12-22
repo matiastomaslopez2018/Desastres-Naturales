@@ -239,7 +239,7 @@ export default function InsideScene(props: InsideProps) {
       if (fr) {
         // El mar: superficie con olas y las caras de agua del corte y de las paredes.
         const sg = keep(new THREE.PlaneGeometry(16, 16, small ? 160 : 280, small ? 160 : 280)); sg.rotateX(-Math.PI / 2);
-        const sea = new THREE.Mesh(sg, keep(new THREE.ShaderMaterial({ uniforms: u, defines: defs(4), vertexShader: S.seaVert, fragmentShader: S.seaFrag(G3), transparent: true, side: THREE.DoubleSide }))); sea.frustumCulled = false; sea.renderOrder = 2; scene.add(sea);
+        const sea = new THREE.Mesh(sg, keep(new THREE.ShaderMaterial({ uniforms: u, defines: defs(4), vertexShader: S.seaVert(G3), fragmentShader: S.seaFrag(G3), transparent: true, side: THREE.DoubleSide }))); sea.frustumCulled = false; sea.renderOrder = 2; scene.add(sea);
         const wg = keep(new THREE.PlaneGeometry(16, 0.6)), face = (k: number) => keep(new THREE.ShaderMaterial({ uniforms: { ...u, uFace: { value: k } }, defines: defs(4), vertexShader: S.rockVert, fragmentShader: S.seaWallFrag(G3), transparent: true, side: THREE.DoubleSide })), fs = face(1);
         const cutSea = new THREE.Mesh(wg, face(0)); cutSea.position.y = -0.12; cutSea.renderOrder = 3; scene.add(cutSea); seaCut = cutSea;
         for (const [x, z, a] of [[HALF, 0, Math.PI / 2], [-HALF, 0, -Math.PI / 2], [0, -HALF, Math.PI], [0, HALF, 0]]) { const m = new THREE.Mesh(wg, fs); m.position.set(x, -0.12, z); m.rotation.y = a; m.renderOrder = 3; scene.add(m); }

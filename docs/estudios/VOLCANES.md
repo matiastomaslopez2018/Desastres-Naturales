@@ -36,6 +36,7 @@ En el modelo (`InsideModel`):
 - `epochs.slide`: en vez de hundirse, la ladera del lado −x se derrumba en tres bloques (Santa Helena, `slide.ts`). La etapa suma `bulge` y `bulgeFrom` (hinchazón previa) y `blast` (explosión de costado).
 - `epochs.cone`: de la época 1 a la 2 crece un cono dentro del pozo, y las ciudades de la foto se pintan de campo en las épocas anteriores (Vesubio). Si los relieves anteriores son una reconstrucción y no una medición, se dice en la etapa y en `basis` (`scripts/vesuvius-relief.ts`).
 - `epochs.lava`: de 0 a 1 el terreno se levanta y de 1 a 2 una colada avanza desde la boca (Cordón Caulle, `scripts/cordon-caulle-relief.ts`). `pit.png` es el terreno ya levantado, sin lava.
+- `frames`: volcán en el mar con cinco relieves de tierra y fondo (Krakatau, `frames.ts` y `scripts/krakatau-relief.ts`). `block.png` es el cuadro 2 y `f0`, `f1`, `f3`, `f4` guardan la diferencia con él; en `block.json`, `offset` son los metros sumados para poder guardar alturas negativas. `epoch` va de 0 a 4, y `epochRun` y `epochRest` marcan los tiempos. La etapa suma `wave` para el tsunami, con la altura exagerada: hay que decirlo en el texto.
 - `ember: true`: `strata` trae también `ember(p, n1, n2)`, el brillo de un magma dibujado en las capas.
 - `shift` en el modelo y `ventX` en la etapa: corren la parte alta del conducto. `wind`: hacia dónde va la pluma.
 - Si el corte tiene que mirar para otro lado, se gira el relieve al generarlo y se aclara en `intro` y en el modelo. En Santa Helena x va hacia el sur y z hacia el oeste.

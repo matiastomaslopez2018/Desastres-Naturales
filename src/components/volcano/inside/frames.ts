@@ -14,7 +14,7 @@ export const framesGLSL = (m: Frames) => `
   float last(vec2 p){ return texture2D(uH2,huv(p)).r; }
   float runS(){ float t=clamp(uEpoch-2.,0.,1.); return ${NUM(m.run)}*t*t*(1.6-.6*t); }
   // Masa que se desliza: espesor en p, y desde dónde viene.
-  float massT(vec2 p,vec4 a,out vec2 c,out vec4 b,out float fz){ float t=clamp(uEpoch-2.,0.,1.), A=1.+.55*t; c=vec2(.35+(p.x-.35-runS())/A,p.y/(1.+.25*t)); b=rel4(c); fz=(1.-smoothstep(.55,1.,t))/A; return max(0.,b.b-b.a)*fz; }
+  float massT(vec2 p,vec4 a,out vec2 c,out vec4 b,out float fz){ float t=clamp(uEpoch-2.,0.,1.), A=1.+.85*t; c=vec2(.35+(p.x-.35-runS())/A,p.y/(1.+.25*t)); b=rel4(c); fz=(1.-smoothstep(.30,1.,t))/A; return max(0.,b.b-b.a)*fz; }
   float ground(vec4 a){ return a.a>a.b?mix(a.b,a.a,smoothstep(.5,1.,uEpoch-2.)):a.a; }
   float framesH(vec2 p){
     vec4 a=rel4(p); float e=uEpoch;
@@ -35,14 +35,17 @@ export const waveGLSL = `
     float x=(r-R)/(.24+.035*R); float w=exp(-x*x)-.85*exp(-(x+2.3)*(x+2.3)*.7)+.42*exp(-(x+4.8)*(x+4.8)*.8)-.25*exp(-(x+7.2)*(x+7.2)*.8);
     return rip+a*w*(1.-smoothstep(9.,14.,R)); }`;
 
+/** La ola sobre el fondo: donde hay poca agua el valle de la ola no llega a secar el mar, porque la altura está exagerada. */
+const waveOn = `float waveOn(vec2 p){ float w=waveAt(p), b=hgt(p); return b<0.?max(w,b*.5):max(w,-.004); }`;
+
 const TONE = `
     #include <tonemapping_fragment>
     #include <colorspace_fragment>`;
 /** Superficie del mar. */
-export const seaVert = `uniform float uTime; varying vec3 vP; ${waveGLSL} void main(){ vec3 q=vec3(position.x,waveAt(position.xz),position.z); vP=q; gl_Position=projectionMatrix*viewMatrix*vec4(q,1.); }`;
+export const seaVert = (height: string) => `uniform float uTime; varying vec3 vP; ${height}${waveGLSL}${waveOn} void main(){ vec3 q=vec3(position.x,waveOn(position.xz),position.z); vP=q; gl_Position=projectionMatrix*viewMatrix*vec4(q,1.); }`;
 export const seaFrag = (noise: string, height: string) => `
   varying vec3 vP; uniform float uTime,uCut,uNight,uLahar,uFront; uniform vec3 uSun; uniform sampler2D uFlow;
-  ${noise}${height}${waveGLSL}
+  ${noise}${height}${waveGLSL}${waveOn}
   void main(){
     if(vP.z>uCut) discard;
     float d=vP.y-hgt(vP.xz); if(d<0.) discard;
@@ -60,10 +63,10 @@ export const seaFrag = (noise: string, height: string) => `
 /** Cara del agua en el corte y en las paredes del bloque. */
 export const seaWallFrag = (noise: string, height: string) => `
   varying vec3 vP; varying vec3 vN; uniform float uTime,uCut,uNight; uniform int uFace;
-  ${noise}${height}${waveGLSL}
+  ${noise}${height}${waveGLSL}${waveOn}
   void main(){
     if(uFace==0){ if(uCut>7.99) discard; } else if(vP.z>uCut+.0005) discard;
-    float w=waveAt(vP.xz); if(vP.y>w||vP.y<hgt(vP.xz)) discard;
+    float w=waveOn(vP.xz); if(vP.y>w||vP.y<hgt(vP.xz)) discard;
     float d=w-vP.y, ray=fbm(vec3(vP.x*5.+vP.y*3.,vP.z*5.,uTime*.12)); vec3 c=mix(vec3(.055,.205,.225),vec3(.010,.055,.095),smoothstep(0.,.24,d))*(.75+.5*ray*exp(-d*9.)); c+=vec3(.35,.45,.47)*(1.-smoothstep(0.,.005,d));
     gl_FragColor=vec4(c*mix(1.,.16,uNight),.88);${TONE} }`;
 
@@ -71,13 +74,13 @@ export const seaWallFrag = (noise: string, height: string) => `
 export const framesPaint = `
   { vec4 fa=rel4(vW.xz); float nw=last(vW.xz), ep=uEpoch, stp=1.-abs(normalize(cross(dFdx(vW),dFdy(vW))).y), far=clamp(tpx*45.,0.,1.), rr=length(vW.xz), wt; vec3 so=srcOf(vW,wt);
   float on=fbm(so*vec3(3.,0.,3.)+3.), blk=mix(vn(so*vec3(75.,60.,75.)),.5,far), ctr=1.-smoothstep(1.75,1.95,rr), seen=smoothstep(.0008,.004,nw)*smoothstep(-.02,.02,sat.r-sat.b*.92);
-  vec3 wood=mix(vec3(.022,.046,.016),vec3(.055,.085,.028),smoothstep(.3,.7,on))*(.45+1.2*tn)*(.7+.6*tm), rock=mix(vec3(.105,.092,.084),vec3(.225,.180,.145),smoothstep(.35,.68,fbm(so*5.+2.)))*(.45+.9*tn);
+  vec3 wood=mix(vec3(.030,.056,.020),vec3(.046,.074,.026),smoothstep(.2,.8,fbm(so*vec3(7.,3.,7.)+3.)))*(.45+1.2*tn)*(.7+.6*tm), rock=mix(vec3(.105,.092,.084),vec3(.225,.180,.145),smoothstep(.35,.68,fbm(so*5.+2.)))*(.45+.9*tn);
   float bd=mix(vn(vec3(so.x*3.,(so.y+.5*rr)*70.,so.z*3.)),.5,far*.5);
   vec3 sco=mix(vec3(.062,.056,.056),vec3(.135,.100,.082),smoothstep(.40,.72,fbm(so*vec3(5.,7.,5.)+6.)))*(.45+.6*tn+.4*blk); sco=mix(sco,vec3(.165,.090,.060)*(.5+.9*tn),(1.-smoothstep(.10,.34,rr))*step(1.,ep)*step(ep,2.99)*.7);
   vec3 cut=mix(vec3(.120,.098,.085),vec3(.330,.200,.105),smoothstep(.34,.68,bd))*(.5+.9*tn);
   vec3 bed=mix(vec3(.205,.185,.150),vec3(.085,.090,.088),smoothstep(.35,.65,fbm(vW*vec3(2.,4.,2.)+4.)))*(.55+.7*tn+.2*blk); bed=mix(bed,vec3(.075,.070,.070)*(.5+tn),smoothstep(.12,.40,stp)*.8);
   // Isla vieja: bosque y roca en lo empinado. Cono: escoria. Pared del derrumbe: capas y roca alterada por el agua caliente.
-  vec3 isl=mix(wood,rock,clamp(smoothstep(.36,.62,stp+.3*(tn-.5))+smoothstep(.62,.80,vW.y+.2*(on-.5))*.6,0.,1.)); float inphoto=seen*(1.-ctr);
+  vec3 isl=mix(wood*1.25+.006,rock,clamp(smoothstep(.36,.62,stp+.3*(tn-.5))+smoothstep(.62,.80,vW.y+.2*(on-.5))*.6,0.,1.)); float inphoto=seen*(1.-ctr);
   vec3 a0=mix(isl,mix(tc,isl,smoothstep(.0,.02,fa.r-fa.b)),inphoto), dead=mix(vec3(.30,.275,.250),vec3(.19,.17,.155),smoothstep(.35,.7,on))*(.5+.9*tn);
   vec3 cone=mix(sco,cut,smoothstep(.0,.35,ep-2.)*smoothstep(.012,.05,fa.b-vW.y)*(1.-wt)*step(ep,3.6));
   cone=mix(cone,mix(vec3(.24,.215,.19),sco,.35),smoothstep(3.,3.7,ep)*(1.-smoothstep(3.90,4.,ep))); vec3 mid=mix(mix(rock,tc,seen),cone,ctr);
