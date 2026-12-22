@@ -99,6 +99,13 @@ export const METHOD_GROUPS: MethodGroup[] = [
         license: USPD('USGS'),
         limits: { es: 'Solo EE. UU. Para otros países se enlaza al observatorio nacional y al VAAC (centro de avisos de ceniza para la aviación) que corresponde.', en: 'US only. For other countries the national observatory and the matching VAAC (aviation volcanic ash advisory center) are linked.' },
       },
+      {
+        name: 'Copernicus DEM GLO-30 y Sentinel-2 (volcán por dentro)', url: 'https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM',
+        covers: { es: 'Relieve de 30 m e imagen satelital de 10 m del bloque 3D en las fichas con estudio propio (por ahora, el Villarrica).', en: '30 m relief and 10 m satellite image of the 3D block on pages with their own study (for now, Villarrica).' },
+        freq: { es: 'Archivo fijo, generado una vez por volcán.', en: 'Fixed file, generated once per volcano.' },
+        license: { es: 'Copernicus DEM: © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto por la UE y la ESA. Imagen: contiene datos modificados de Copernicus Sentinel.', en: 'Copernicus DEM: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided by the EU and ESA. Image: contains modified Copernicus Sentinel data.' },
+        limits: { es: 'Con 30 m no se resuelve el fondo del cráter, que está dibujado. Lo que se ve bajo tierra combina profundidades publicadas con un dibujo esquemático; cada ficha dice qué es medido, deducido o dibujado.', en: 'At 30 m the crater floor is not resolved, so it is drawn. What appears underground combines published depths with a schematic drawing; each page says what is measured, inferred or drawn.' },
+      },
     ],
   },
   {

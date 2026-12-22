@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { VolcanoGeology } from '@/components/geology/VolcanoGeology';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { Glyph } from '@/components/Glyph';
+import { VolcanoStudy } from '@/components/volcano/inside/VolcanoStudy';
 import { MediaFigure } from '@/components/MediaFigure';
 import { NATIONAL } from '@/components/CountryHistory';
 import { SiteFooter, SiteHeader } from '@/components/SiteHeader';
@@ -21,6 +22,7 @@ import { recentEvents, volcanoEvents, volcanoIndex, volcanoesNow } from '@/lib/s
 import { getActiveStorms } from '@/lib/server/nhc';
 import { getTsunamiMessages } from '@/lib/server/tsunami';
 import { getVolcanoActivity } from '@/lib/server/volcanoes';
+import { getStudy } from '@/lib/volcano/study';
 import type { DisasterEvent, Lang } from '@/lib/types';
 
 /*
@@ -390,7 +392,7 @@ export async function VolcanoPage({ lang, slug }: { lang: Lang; slug: string }) 
   if (!v) notFound();
   const s = SEO[lang].volcano, nf = (x: number) => fmtNum(lang, x);
   const country = v.country ? countryFromEnglish(v.country, lang) : '';
-  const [act, events] = await Promise.all([getVolcanoActivity().catch(() => null), volcanoEvents(v)]);
+  const [act, events, study] = await Promise.all([getVolcanoActivity().catch(() => null), volcanoEvents(v), getStudy(v.num)]);
   const now = act?.volcanoes.find((x) => Number(x.id.replace(/^\D+/, '')) === v.num);
   const last = v.lastErup == null ? s.unknown : v.lastErup < 0 ? `${nf(-v.lastErup)} ${s.bce}` : String(v.lastErup);
   const url = routePath(lang, 'volcano', slug);
@@ -418,6 +420,7 @@ export async function VolcanoPage({ lang, slug }: { lang: Lang; slug: string }) 
           <div style={{ display: 'contents' }}><dt>{T[lang].sources}</dt><dd><a href={`https://volcano.si.edu/volcano.cfm?vn=${v.num}`} target="_blank" rel="noopener noreferrer">Smithsonian GVP ↗</a></dd></div>
         </dl>
       </div>
+      {study && <VolcanoStudy lang={lang} name={v.title} d={study} />}
       <section>
         <h2 className="ed-h3">{s.recent}</h2>
         <EventRows lang={lang} events={events.slice(0, 20)} empty={s.recentNone} />
