@@ -64,7 +64,7 @@ export const ST_HELENS: VolcanoStudyData = {
       },
     },
     {
-      id: 'domes', kind: 'inferred', cam: [-3.6, 4.1, 1.5], target: [0.25, 1.95, 0], fit: 1.35, cut: 8, night: 0.12, pulse: 0.45, lake: 1.75, plumeKm: 0.7, plume: 0.3, ash: 0.1, fountKm: 0.03, fount: 0, swell: 0, from: [0.4, 2.2, 0], epoch: 2, epochFrom: 1,
+      id: 'domes', kind: 'inferred', cam: [-3.9, 4.6, 1.9], target: [0.1, 1.85, 0], fit: 1.35, cut: 8, night: 0.12, pulse: 0.45, lake: 1.75, plumeKm: 0.7, plume: 0.3, ash: 0.1, fountKm: 0.03, fount: 0, swell: 0, from: [0.4, 2.2, 0], epoch: 2, epochFrom: 1,
       name: { es: 'La montaña se rehace', en: 'The mountain rebuilds itself' },
       text: {
         es: 'Después de 1980 la lava salió casi sin explotar, tan espesa que se apiló. El primer domo creció hasta 1986. Tras 18 años de calma, en octubre de 2004 empezó otro, más al sur {pallister08,schilling08}. Al crecer partió el glaciar en dos y lo apretó contra las paredes {walder08}. El principio y el final son medidos; el crecimiento está simplificado.',

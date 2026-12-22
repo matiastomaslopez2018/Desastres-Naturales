@@ -11,7 +11,8 @@ Cómo se agrega un volcán con texto científico y modelo 3D del interior. Vale 
 | `src/components/volcano/inside/models/<id>.ts` | Geometría del interior. Tipo `InsideModel`; cada campo está explicado en `models/types.ts`. |
 | `public/data/volcano/<id>/block.{png,jpg,json}` | Relieve e imagen. Se generan con `npm run volcano-block -- <id>`. Con `--centro=lon,lat` el centro es ese punto y no el más alto (calderas, domos, escudos). |
 | `public/data/volcano/<id>/before.png` | Relieve de febrero de 2000 (SRTM), solo para volcanes con `dome`. Se genera agregando `--antes`. |
-| `public/data/volcano/<id>/flows.json` | Cauces, solo si una etapa usa `lahar` o `flow`. `npm run volcano-flows -- <id> [radio de salida]`, o `"--desde=x,z;x,z"` para bocas en el flanco. Hay un solo juego de cauces por volcán. |
+| `public/data/volcano/<id>/pit.png` | Con `epochs`: relieve medido justo después del colapso. Junto con `before.png` y `block.png` da tres épocas; `before.half` en `block.json` dice cuántas celdas cambian a cada lado del centro. Ejemplos: `scripts/kilauea-relief.ts` y `scripts/st-helens-relief.ts`. |
+| `public/data/volcano/<id>/flows.json` | Cauces, solo si una etapa usa `lahar` o `flow`. `npm run volcano-flows -- <id> [radio de salida]`, o `"--desde=x,z;x,z"` para bocas en el flanco. `"--hasta=x,z;x,z"` busca el camino con menos subida hasta esos puntos, para un cráter cerrado. Hay un solo juego de cauces por volcán. |
 
 `<id>` es el de `src/lib/volcano/presets.ts`. Un archivo que exporta `null` está reservado: la ficha sigue igual hasta que se completa.
 
@@ -31,6 +32,10 @@ En el modelo (`InsideModel`):
 - `craters`: otros cráteres, cada uno con su lugar `at: [x, z]`.
 - `bodies[].tilt`: inclinación en grados; positivo levanta el lado oeste.
 - `dome`: relieve que crece de `before.png` al actual, con espina opcional. En `strata`, `before(vec2)` da la altura anterior.
+- `epochs`: tres relieves medidos. La etapa elige con `epoch` (0 antes, 1 después del colapso, 2 hoy) y anima con `epochFrom`. Con `fill`, el piso se hunde a golpes y el pozo se llena de lava (Kīlauea).
+- `epochs.slide`: en vez de hundirse, la ladera del lado −x se derrumba en tres bloques (Santa Helena, `slide.ts`). La etapa suma `bulge` y `bulgeFrom` (hinchazón previa) y `blast` (explosión de costado).
+- `shift` en el modelo y `ventX` en la etapa: corren la parte alta del conducto. `wind`: hacia dónde va la pluma.
+- Si el corte tiene que mirar para otro lado, se gira el relieve al generarlo y se aclara en `intro` y en el modelo. En Santa Helena x va hacia el sur y z hacia el oeste.
 
 En cada etapa (`InsideStage`):
 

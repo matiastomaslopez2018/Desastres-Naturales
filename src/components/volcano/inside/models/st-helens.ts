@@ -23,7 +23,7 @@ export const ST_HELENS_MODEL: InsideModel = {
     bulge: { x: -0.85, r: 0.9, h: 0.15, graben: 0.02 }, crypto: { c: [-0.46, 2.02, 0], s: [0.34, 0.28, 0.32] },
   } },
   conduit: { bottom: -2.9, wide: [-2.9, -1.2] },
-  snow: [1.75, 2.0], snowLum: [0.5, 0.75], photo: 1.2,
+  snow: [1.75, 2.0], snowLum: [0.5, 0.75], photo: 1.0,
   bubbles: { from: -11.5, rise: 8.2, conduit: -2.6 },
   strata: `
   // Roca con cristales y algo de líquido: la envoltura del reservorio.
@@ -43,18 +43,18 @@ export const ST_HELENS_MODEL: InsideModel = {
       col=layers(p.y+.52*r+.05*n1,.052,vec3(.120,.114,.112),vec3(.165,.118,.092),vec3(.170,.150,.130),p,px,bump);
       float fan=smoothstep(1.7,2.7,r); vec3 fc=mix(vec3(.25,.225,.195),vec3(.185,.165,.145),smoothstep(.3,.7,vn(vec3(p.x*.8,(p.y+.16*r)*42.,p.z*.8))))*(.55+.9*g); col=mix(col,fc,fan*.85);
       // Domo de la cima, de los años 1620 a 1720.
-      float sd=smoothstep(.0,.04,.13+.62*max(0.,p.y-2.36)-r+.16*(n2-.5))*smoothstep(1.9,2.0,p.y); col=mix(col,mix(vec3(.30,.265,.24),vec3(.40,.36,.33),vn(vec3(r*30.,p.y*9.,1.)))*(.55+.85*g),sd);
+      float sd=smoothstep(.0,.04,.13+.62*max(0.,p.y-2.36)-r+.16*(n2-.5))*smoothstep(1.9,2.0,p.y); col=mix(col,mix(vec3(.215,.195,.18),vec3(.29,.262,.24),vn(vec3(r*30.,p.y*9.,1.)))*(.55+.85*g),sd);
     } else if(p.y>base){
       // Domos viejos de dacita, pegados unos con otros, con roca alterada por agua caliente.
       vec2 cp=p.xy*vec2(1.5,1.9)+vec2(.9*vn(p*1.3),0.); vec2 ci=floor(cp); float d1=9.,id=0.; for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 o=ci+vec2(float(i),float(j)); float d=length(cp-o-vec2(h31(vec3(o,1.)),h31(vec3(o,2.)))); if(d<d1){ d1=d; id=h31(vec3(o,5.)); } }
-      float bd=vn(vec3(d1*24.+n2*2.,id*9.,1.)); col=mix(vec3(.265,.240,.225),vec3(.345,.300,.265),id)*(.62+.45*bd)*(.6+.75*g); bump=(bd-.5)*.5;
-      float al=smoothstep(.50,.68,fbm(p*vec3(2.4,1.6,2.4)+6.)); col=mix(col,mix(vec3(.46,.36,.20),vec3(.47,.44,.38),n2)*(.55+.8*g),al*.75);
+      float bd=vn(vec3(d1*24.+n2*2.,id*9.,1.)); col=mix(vec3(.175,.162,.155),vec3(.235,.208,.188),id)*(.62+.45*bd)*(.6+.75*g); bump=(bd-.5)*.5;
+      float al=smoothstep(.50,.68,fbm(p*vec3(2.4,1.6,2.4)+6.)); col=mix(col,mix(vec3(.33,.25,.145),vec3(.31,.285,.24),n2)*(.55+.8*g),al*.75);
       float jo=joint(p,vec3(.9,.35,.2),.045,.05)*clamp(1.-px*90.,0.,1.); col*=1.-.35*jo;
     } else {
       // Rocas volcánicas de decenas de millones de años, plegadas suave, con intrusiones de granito.
       float y=p.y+.22*sin(p.x*.55+1.)+.10*n1, bd=.5*vn(vec3(p.x*.35,y*5.5,p.z*.35))+.5*vn(vec3(p.x*.9,y*21.,p.z*.9+3.));
-      col=layers(y,.17,vec3(.088,.102,.094),vec3(.128,.112,.090),vec3(.165,.158,.130),p*.45,px*.45,bump)*mix(.75,1.2,bd);
-      float pl=smoothstep(.0,.10,fbm(vec3(p.x*.42+3.,p.y*.26,p.z*.3))-.52+.22*(n2-.5))*smoothstep(.2,-1.0,p.y); vec3 gr=mix(vec3(.205,.195,.188),vec3(.300,.272,.255),smoothstep(.4,.6,vn(p*vec3(55.))))*(.55+.75*g2); col=mix(col,gr,pl*.9);
+      col=layers(y,.17,vec3(.094,.102,.096),vec3(.112,.104,.088),vec3(.142,.136,.116),p*.8,px*.8,bump)*mix(.75,1.2,bd);
+      float pl=smoothstep(.0,.10,fbm(vec3(p.x*.42+3.+.5*n2,p.y*.30+.45*n1+p.x*.10,p.z*.3))-.51+.16*(n2-.5))*smoothstep(.2,-1.0,p.y); vec3 gr=mix(vec3(.205,.195,.188),vec3(.300,.272,.255),smoothstep(.4,.6,vn(p*vec3(55.))))*(.55+.75*g2); col=mix(col,gr,pl*.9);
       // Más abajo, gneis y rocas transformadas.
       float dp=smoothstep(-6.2,-9.,p.y+1.2*(n1-.5)), gb=vn(vec3(p.x*.7+n1*3.,(p.y+.35*sin(p.x*.9)+.3*n1)*9.,p.z)); col=mix(col,mix(vec3(.095,.100,.108),vec3(.215,.205,.195),smoothstep(.35,.65,gb))*(.55+.8*g),dp*.85);
       float jo=joint(p,vec3(.93,.3,.15),.42,.018); col*=1.-.35*jo;
