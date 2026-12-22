@@ -8,6 +8,7 @@ const STUDIES: Record<number, () => Promise<VolcanoStudyData | null>> = {
   243040: () => import('./hunga').then((m) => m.HUNGA),
   357090: () => import('./copahue').then((m) => m.COPAHUE),
   282080: () => import('./sakurajima').then((m) => m.SAKURAJIMA),
+  355100: () => import('./lascar').then((m) => m.LASCAR),
   383010: () => import('./palma').then((m) => m.PALMA),
   273070: () => import('./taal').then((m) => m.TAAL),
   223030: () => import('./nyiragongo').then((m) => m.NYIRAGONGO),

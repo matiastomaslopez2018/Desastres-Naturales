@@ -364,7 +364,7 @@ ${m.ice ? `  // Hielo de otra época: nieve arriba y, hacia el borde, hielo gris
   // Ceniza caída: tapa parejo lo plano y deja ver algo del suelo en lo empinado.
   tc=mix(tc,vec3(.47,.455,.435)*(.66+.55*tn)*(.86+.28*tm),uAshfall*${m.ashWind ? `clamp(.34+.13*dot(vW.xz,vec2(${m.wind!.map(f).join(',')}))+.25*(fbm(vW*.7+2.)-.5),.04,1.)*` : ''}clamp(.72+.55*(fbm(vW*3.+4.)-.35),0.,1.)*(1.-.8*fresh));
   // Interior del cráter: aglutinado y escoria, con el resplandor del lago.
-  float cr=0.; ${cratersOf(m).map((c) => `cr=max(cr,1.-smoothstep(${f(+(c.r1 - 0.003).toFixed(4))},${f(+(c.r1 + 0.027).toFixed(4))},length(vW.xz-vec2(${c.at.map(f).join(',')}))));`).join(' ')} cr=cr${m.epochs ? '*(1.-smoothstep(0.,.35,uEpoch))' : ''}; vec3 crc=mix(${m.acid ? 'vec3(.150,.140,.130),vec3(.42,.36,.24)' : 'vec3(.055,.045,.045),vec3(.19,.075,.045)'},smoothstep(.35,.65,vn(vec3(vW.x*30.,vW.y*170.,vW.z*30.))))*(.6+.8*tm); tc=mix(tc,crc,cr);
+  float cr=0.; ${cratersOf(m).map((c) => `cr=max(cr,1.-smoothstep(${f(+(c.r1 - 0.003).toFixed(4))},${f(+(c.r1 + 0.027).toFixed(4))},length(vW.xz-vec2(${c.at.map(f).join(',')}))));`).join(' ')} cr=cr${m.epochs ? '*(1.-smoothstep(0.,.35,uEpoch))' : ''}; vec3 crc=mix(${m.acid || m.paleWall ? 'vec3(.150,.140,.130),vec3(.42,.36,.24)' : 'vec3(.055,.045,.045),vec3(.19,.075,.045)'},smoothstep(.35,.65,vn(vec3(vW.x*30.,vW.y*170.,vW.z*30.))))*(.6+.8*tm); tc=mix(tc,crc,cr);
   // Lahar. uFlow: r = recorrido desde la salida (km), g = cercanía al centro del cauce (0 a 1), b = caudal relativo.
   vec4 fw=texture2D(uFlow,vec2(tuv.x,1.-tuv.y)); float back=uLahar-fw.r; vec3 lavaE=vec3(0.);
   if(uLahar>0.){

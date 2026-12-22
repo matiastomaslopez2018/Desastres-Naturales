@@ -22,6 +22,7 @@ export type InsideModel = {
   crust?: boolean;
   /** En vez de lava, el cráter tiene un lago de agua ácida: `lake` es el nivel del agua y el magma llega hasta `magma`, los dos de la etapa. */
   acid?: boolean;
+  /** Paredes del cráter tallado claras, aclaradas por los gases, en vez de rojizas. */ paleWall?: boolean;
   /** Otros cráteres abiertos, cada uno en su lugar (x, z), tallados igual que el principal. */
   craters?: (Crater & { at: [number, number] })[];
   /**
