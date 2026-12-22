@@ -21,12 +21,13 @@ export type InsideModel = {
    * Relieve que crece: usa `before.png` (volcano-block --antes). `r` = radio que cambia. La etapa decide cuánto creció con `grow`.
    * `spine` es una espina de lava sólida en x = z = 0: radio y alto. `bare` = color del suelo anterior a la erupción (la foto es posterior).
    */
-  dome?: { r: number; spine?: { r: number; h: number }; bare?: [number, number, number] };
+  dome?: { r: number; /** Domo dibujado: la foto no lo muestra y se pinta siempre. */ drawn?: boolean; spine?: { r: number; h: number }; bare?: [number, number, number] };
   /** Hielo de otra época, pintado sobre la foto: cubre el terreno por encima de `from` (km), menos el cráter (radio `hole`). La etapa decide con `ice`. */
   ice?: { from: number; top: number; hole: number };
   /** Tramo del conducto dibujado: hasta dónde baja, y desde qué altura se ensancha hacia abajo. */
   conduit: { bottom: number; wide: [number, number] };
   /** Altura (km) entre la que empieza y termina de verse la nieve clara de la foto. */ snow: [number, number];
+  /** Para montañas de roca pálida: brillo (0 a 1) entre el que la foto se toma por nieve, y cuánto se aclara la foto. */ snowLum?: [number, number]; photo?: number;
   /** Recorrido de las burbujas profundas (y inicial y largo) y altura en la que empiezan las del conducto. */
   bubbles: { from: number; rise: number; conduit: number };
   /**

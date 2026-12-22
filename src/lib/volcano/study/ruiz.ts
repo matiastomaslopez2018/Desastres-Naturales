@@ -16,8 +16,8 @@ export const RUIZ: VolcanoStudyData = {
       id: 'today', kind: 'measured', cam: [6.2, 10.6, 13.6], target: [0, 4.1, 0.2], cut: 8, night: 0, pulse: 0.1, lake: 5.0, plumeKm: 0.8, plume: 0.4, ash: 0, fountKm: 0.03, fount: 0, swell: 0, grow: 1, ice: 0,
       name: { es: 'Hoy', en: 'Today' },
       text: {
-        es: 'Lo mirás desde el norte. No es un cono: es una montaña ancha, de cima plana, con el cráter Arenas en el borde de la meseta {thouret07}. Mide unos 5.320 m {ordonez24,vargas17}. Lo blanco es el hielo que queda y lo amarillo, roca atacada por los gases. El relieve y la foto satelital son datos medidos.',
-        en: 'You are looking from the north. It is not a cone but a broad, flat-topped mountain, with the Arenas crater at the edge of the plateau {thouret07}. It is about 5,320 m high {ordonez24,vargas17}. The white is the ice that remains and the yellow is rock attacked by gases. The relief and the satellite photo are measured data.',
+        es: 'Lo mirás desde el norte. No es un cono: es una montaña ancha, de cima plana, con el cráter Arenas en el borde de la meseta {thouret07}. Mide unos 5.320 m {ordonez24,vargas17}. Lo blanco es el hielo que queda y lo amarillo, roca atacada por los gases. Las manchas blancas de la derecha son nubes de la foto. El relieve y la foto satelital son datos medidos.',
+        en: 'You are looking from the north. It is not a cone but a broad, flat-topped mountain, with the Arenas crater at the edge of the plateau {thouret07}. It is about 5,320 m high {ordonez24,vargas17}. The white is the ice that remains and the yellow is rock attacked by gases. The white patches on the right are clouds in the photo. The relief and the satellite photo are measured data.',
       },
     },
     {
@@ -69,7 +69,7 @@ export const RUIZ: VolcanoStudyData = {
       },
     },
     {
-      id: 'dome', kind: 'inferred', cam: [0.28, 5.5, 1.3], target: [0, 4.98, 0], cut: 0, night: 0.25, pulse: 0.6, lake: 5.0, plumeKm: 0.5, plume: 0.25, ash: 0, fountKm: 0.03, fount: 0, swell: 0, grow: 1, growFrom: 0,
+      id: 'dome', kind: 'inferred', cam: [0.2, 5.36, 0.8], target: [0, 5.06, 0], cut: 0, night: 0.25, pulse: 0.6, lake: 5.03, plumeKm: 0.5, plume: 0.25, ash: 0, fountKm: 0.03, fount: 0, swell: 0, grow: 1, growFrom: 0,
       name: { es: 'El domo de 2015', en: 'The 2015 dome' },
       text: {
         es: 'Desde 2015 salió lava muy espesa en el fondo del cráter. En diciembre de 2019 el domo medía unos 130 m de ancho y 60 de alto {ordonez22}. Es muy poco: entre 2018 y 2021 se movían abajo unos 10 m³ de magma por segundo y salía solo cerca del 0,2 % {lages24}. El resto suelta su gas y se queda. El domo está dibujado con esas medidas, porque el relieve es anterior.',
@@ -90,8 +90,8 @@ export const RUIZ: VolcanoStudyData = {
     { at: [-2.1, 4.45, 0], side: 'l', kind: 'schematic', stages: [3], text: { es: 'Lavas y cenizas apiladas', en: 'Stacked lava and ash' } },
     { at: [0.5, 18, 0], side: 'r', kind: 'measured', stages: [4], text: { es: 'Columna · 31 km sobre el mar', en: 'Column · 31 km above sea level' } },
     // Los pueblos quedan fuera del bloque: el rótulo va en el borde, en la dirección de cada uno.
-    { at: [-8, 3.45, 1.5], side: 'r', kind: 'measured', stages: [6], text: { es: 'Hacia Armero', en: 'To Armero' } },
-    { at: [8, 3.75, 2.6], side: 'r', kind: 'measured', stages: [6], text: { es: 'Hacia Chinchiná', en: 'To Chinchiná' } },
+    { at: [-7.95, 3.74, 2.4], side: 'r', kind: 'measured', stages: [6], text: { es: 'Hacia Armero', en: 'To Armero' } },
+    { at: [7.95, 3.64, 2.45], side: 'r', kind: 'measured', stages: [6], text: { es: 'Hacia Chinchiná', en: 'To Chinchiná' } },
     { at: [0.05, 5.03, 0], side: 'r', kind: 'schematic', stages: [7], text: { es: 'Domo · 130 m de ancho', en: 'Dome · 130 m wide' } },
     { at: [-0.02, 4.86, 0], side: 'l', kind: 'schematic', stages: [7], text: { es: 'Conducto', en: 'Conduit' } },
   ],

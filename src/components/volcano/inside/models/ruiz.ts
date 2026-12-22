@@ -23,10 +23,10 @@ export const RUIZ_MODEL: InsideModel = {
     glsl: 'float k=1.-smoothstep(2.6,4.6,y); return k*(.09*sin(y*.8+.4)+.05*sin(y*2.1))+.012*sin(y*9.)*(1.-smoothstep(4.6,4.95,y));',
     js: (y) => (1 - smooth(2.6, 4.6, y)) * (0.09 * Math.sin(y * 0.8 + 0.4) + 0.05 * Math.sin(y * 2.1)) + 0.012 * Math.sin(y * 9) * (1 - smooth(4.6, 4.95, y)),
   },
-  dome: { r: 0.1, bare: [0.17, 0.15, 0.13] },
+  dome: { r: 0.1, drawn: true, bare: [0.17, 0.15, 0.13] },
   ice: { from: 4.7, top: 5.4, hole: 0.42 },
   conduit: { bottom: 2.5, wide: [2.8, 4.7] },
-  snow: [4.72, 4.86],
+  snow: [4.86, 4.98], snowLum: [0.62, 0.86], photo: 1.5,
   bubbles: { from: -4.6, rise: 6.8, conduit: 2.8 },
   strata: `
   float melt(vec3 p,float n1,float n2){
@@ -47,9 +47,9 @@ export const RUIZ_MODEL: InsideModel = {
       else if(p.y>s1-.05) { col=vec3(.265,.180,.120)*(.45+.7*dn(p*2.,px)); bump=n2-.5; }
       else col=layers(p.y+.09*r,.070,vec3(.150,.136,.126),vec3(.135,.104,.084),tef*.62,p,px,bump);
       // Roca cocida por gases ácidos: blanca y amarilla, más cerca del cráter.
-      float al=smoothstep(.50,.66,fbm(p*vec3(1.9,1.3,1.9)+11.)+.24*exp(-r*1.3)-.05*max(0.,4.-p.y))*(1.-smoothstep(1.4,3.4,r));
-      vec3 ac=mix(vec3(.46,.40,.27),vec3(.52,.36,.11),smoothstep(.42,.64,n2))*(.42+.75*g)*(.8+.4*dn(p*3.4+9.,px)); ac=mix(ac,vec3(.30,.12,.055)*(.5+.8*g),smoothstep(.62,.72,vn(p*14.))*.7);
-      col=mix(col,ac,al*.80); bump*=1.-.5*al;
+      float al=smoothstep(.46,.80,fbm(p*vec3(1.9,2.6,1.9)+11.)+.10*(g-.5)+.24*exp(-r*1.3)-.05*max(0.,4.-p.y))*(1.-smoothstep(1.4,3.4,r));
+      vec3 ac=mix(vec3(.46,.40,.27),vec3(.52,.36,.11),smoothstep(.42,.64,n2))*(.42+.75*g)*(.8+.4*dn(p*3.4+9.,px)); ac=mix(ac,vec3(.30,.12,.055)*(.5+.8*g),smoothstep(.50,.74,fbm(p*vec3(5.,9.,5.)+21.))*.55);
+      col=mix(col,ac,al*.72); bump*=1.-.5*al;
     } else {
       // Esquistos plegados (pelíticos y verdes) con vetas de cuarzo, atravesados por granodiorita.
       float g1=dn(p*2.6,px), g2=dn(p*3.4+9.,px), g3=vn(p*3.3+2.);
