@@ -61,7 +61,7 @@ export const VESUVIUS_MODEL: InsideModel = {
       col=mix(lim,gn,deep); bump=band-.5; float jo=joint(p,vec3(.96,.22,.1),.62,.018)+.7*joint(p+3.,vec3(-.42,.9,.1),.9,.014); col*=1.-.5*min(1.,jo); bump-=.35*jo;
     }
     // Aguas calientes alrededor del conducto: la roca se ablanda, se aclara y se tiñe.
-    float al=smoothstep(.48,.80,fbm(p*vec3(1.9,1.5,1.9)+11.)+.42*exp(-r*r*1.1))*smoothstep(-4.2,-2.6,p.y)*(1.-smoothstep(.1,.9,p.y)); col=mix(col,mix(vec3(.46,.37,.20),vec3(.38,.20,.10),smoothstep(.42,.66,n2))*(.4+.8*g),al*.5);
+    float al=smoothstep(.62,.92,fbm(p*vec3(2.6,1.7,2.6)+11.)+.46*exp(-r*r*1.0))*(1.-smoothstep(1.1,1.9,r))*smoothstep(-4.2,-2.6,p.y)*(1.-smoothstep(.1,.9,p.y)); col=mix(col,mix(vec3(.46,.37,.20),vec3(.38,.20,.10),smoothstep(.42,.66,n2))*(.4+.8*g),al*.72);
     // Falla: franja angosta de roca molida.
     float fz=(1.-smoothstep(.008,.02+px,abs(dF)))*smoothstep(-3.6,-2.6,p.y)*(1.-smoothstep(q.b-.02,q.b,p.y))*smoothstep(.02,.3,sk); col=mix(col,vec3(.060,.052,.048)*(.5+g),fz*.85);
     // Tapón: la lava que quedó en el conducto y se enfrió por encima del nivel del magma.

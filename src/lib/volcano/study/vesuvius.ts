@@ -47,7 +47,7 @@ export const VESUVIUS: VolcanoStudyData = {
       },
     },
     {
-      id: 'currents', kind: 'schematic', cam: [11.5, 7.6, -12.5], target: [0.4, 0.6, -1.2], fit: 1.3, cut: 8, night: 0.35, pulse: 1, lake: 0.5, plumeKm: 9, plume: 1, ash: 1, fountKm: 0.5, fount: 0.35, swell: 0, epoch: 1, ashfall: 0.55, from: [0, 0.6, 0], flow: 'ash', flowSet: 'ad79', flowKm: 9.5,
+      id: 'currents', kind: 'schematic', cam: [11.5, 7.6, -12.5], target: [0.4, 0.6, -1.2], fit: 1.3, cut: 8, night: 0.35, pulse: 1, lake: 0.5, plumeKm: 5, plume: 1, ash: 1, fountKm: 0.5, fount: 0.35, swell: 0, epoch: 1, ashfall: 0.2, from: [0, 0.6, 0], flow: 'ash', flowSet: 'ad79', flowKm: 9.5,
       name: { es: 'Las nubes que mataron', en: 'The clouds that killed' },
       text: {
         es: 'Ahora mirás desde el sudoeste, desde el mar. Cuando la columna ya no pudo sostenerse, se cayó. Nubes de ceniza y gas caliente corrieron pegadas al suelo y destruyeron todo hasta 10 o 15 km {giaco03}. Herculano, más cerca, quedó enterrada por las primeras {dellino21}. A Pompeya, a unos 10 km, una llegó ya débil, pero la envolvió unos 17 minutos: suficiente para que respirar esa ceniza fuera mortal {dellino21}. El camino y el ancho de las nubes son un dibujo.',
@@ -90,7 +90,7 @@ export const VESUVIUS: VolcanoStudyData = {
     { at: [1.95, -0.1, 0], side: 'r', kind: 'schematic', stages: [2], text: { es: 'El centro baja por fallas en anillo', en: 'The centre drops along ring faults' } },
     { at: [-0.9, 0.42, 0], side: 'l', kind: 'schematic', stages: [2], text: { es: 'Restos de la montaña caída', en: 'Remains of the fallen mountain' } },
     { at: [-0.75, 0.75, 0], side: 'l', kind: 'schematic', stages: [5], text: { es: 'Cono nuevo: escoria y lava', en: 'New cone: cinders and lava' } },
-    { at: [2.3, 0.72, 0], side: 'r', kind: 'schematic', stages: [5], text: { es: 'Montaña vieja', en: 'Old mountain' } },
+    { at: [2.7, 0.22, 0], side: 'r', kind: 'schematic', stages: [5], text: { es: 'Montaña vieja', en: 'Old mountain' } },
     { at: [4.75, 0.14, 2.25], side: 'r', kind: 'measured', stages: [6], text: { es: 'San Sebastiano', en: 'San Sebastiano' } },
     { at: [0.02, 0.3, 0], side: 'r', kind: 'inferred', stages: [7], text: { es: 'Tapón de lava sólida', en: 'Plug of solid lava' } },
     { at: [-0.9, -1.6, 0], side: 'l', kind: 'inferred', stages: [7], text: { es: 'Vapor y gases calientes', en: 'Hot steam and gases' } },

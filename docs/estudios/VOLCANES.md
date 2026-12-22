@@ -34,12 +34,14 @@ En el modelo (`InsideModel`):
 - `dome`: relieve que crece de `before.png` al actual, con espina opcional. En `strata`, `before(vec2)` da la altura anterior.
 - `epochs`: tres relieves medidos. La etapa elige con `epoch` (0 antes, 1 después del colapso, 2 hoy) y anima con `epochFrom`. Con `fill`, el piso se hunde a golpes y el pozo se llena de lava (Kīlauea).
 - `epochs.slide`: en vez de hundirse, la ladera del lado −x se derrumba en tres bloques (Santa Helena, `slide.ts`). La etapa suma `bulge` y `bulgeFrom` (hinchazón previa) y `blast` (explosión de costado).
+- `epochs.cone`: de la época 1 a la 2 crece un cono dentro del pozo, y las ciudades de la foto se pintan de campo en las épocas anteriores (Vesubio). Si los relieves anteriores son una reconstrucción y no una medición, se dice en la etapa y en `basis` (`scripts/vesuvius-relief.ts`).
 - `shift` en el modelo y `ventX` en la etapa: corren la parte alta del conducto. `wind`: hacia dónde va la pluma.
 - Si el corte tiene que mirar para otro lado, se gira el relieve al generarlo y se aclara en `intro` y en el modelo. En Santa Helena x va hacia el sur y z hacia el oeste.
 
 En cada etapa (`InsideStage`):
 
 - `flow: 'mud' | 'lava' | 'ash'`: qué baja por los cauces. `flowKm` corta el recorrido. `lahar: true` es lo mismo que `'mud'`.
+- `flowSet`: si `flows.json` tiene varios juegos de cauces, cuál usa la etapa. Se generan con `--juego=nombre`, y `--ancho=5` los dibuja más anchos (nubes ardientes que tapan la ladera).
 - `lakeFrom`: el magma sube desde ahí hasta `lake`, y se repite.
 - `burst`: explosiones sueltas cada tantos segundos; la pluma y la fuente salen de golpe en vez de sin pausa.
 - `crust: true` en el modelo: en vez de lago de lava, el fondo del cráter lleva un domo chato. Su nivel es `lake`; si `lakeFrom` está más arriba que `lake`, el centro se hunde como un pistón.

@@ -300,7 +300,7 @@ ${m.epochs?.slide ? `  // La foto es de hoy: antes de la erupción se pinta la m
   float t2=1.-smoothstep(1.96,1.999,uEpoch), stp=1.-abs(normalize(cross(dFdx(vW),dFdy(vW))).y), far=clamp(tpx*45.,0.,1.), wat=1.-smoothstep(.0015,.006,vW.y);
   float on=fbm(vW*vec3(2.2,0.,2.2)+3.), blk=mix(vn(vW*vec3(75.,60.,75.)),.5,far), bd=mix(vn(vec3(vW.x*2.5,vW.y*62.+2.*vn(vW*6.),vW.z*2.5)),.5,far*.4);
   vec3 wood=mix(vec3(.030,.046,.020),vec3(.075,.085,.036),smoothstep(.3,.7,on))*(.5+1.*tn), land=mix(wood,mix(vec3(.120,.105,.055),vec3(.095,.115,.048),smoothstep(.4,.6,fbm(vW*vec3(9.,0.,9.))))*(.55+.8*tn),smoothstep(.36,.58,on)*(1.-smoothstep(.35,.75,vW.y)));
-  tc=mix(tc,land,t2*(1.-wat)*(1.-.85*smoothstep(.0,.012,sat.g-sat.r)));
+  tc=mix(tc,land,t2*(1.-wat)*(1.-.85*smoothstep(.0,.012,sat.g-sat.r)*(1.-smoothstep(.05,.10,tl))));
   vec3 rock=mix(vec3(.105,.090,.082),vec3(.205,.160,.130),smoothstep(.35,.68,fbm(vW*5.+2.)))*(.45+.9*tn), was=mix(land,rock,smoothstep(.95,1.40,vW.y+.55*(on-.5)+.35*stp)), wal=mix(vec3(.090,.078,.074),vec3(.285,.215,.165),smoothstep(.30,.72,bd))*(.5+.9*tn), flr=mix(vec3(.225,.205,.185),vec3(.150,.132,.118),smoothstep(.4,.66,fbm(vW*4.+3.)))*(.45+.6*tn+.45*blk);
   vec3 pit=mix(flr,wal,smoothstep(.24,.50,stp+.2*(tn-.5))), sco=mix(vec3(.105,.094,.092),vec3(.215,.135,.105),smoothstep(.45,.72,fbm(vW*vec3(4.,7.,4.)+6.)))*(.45+.6*tn+.4*blk);
   tc=mix(tc,mix(mix(was,pit,smoothstep(.02,.30,uEpoch)),sco,smoothstep(.004,.05,vG.y)),vG.x*t2);` : m.epochs ? `  // La foto es de hoy: en las otras épocas la zona que cambió se pinta. Paredes con capas de lava, derrubios en el pozo y costra negra en la lava nueva.

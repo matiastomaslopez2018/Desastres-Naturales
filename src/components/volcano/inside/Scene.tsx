@@ -47,7 +47,7 @@ async function loadHeights(url: string, n: number) {
   return h;
 }
 
-type Flow = { set?: string; s0: number; q: number; p: [number, number][] };
+type Flow = { set?: string; /** Ancho: 1 = el de siempre. */ w?: number; s0: number; q: number; p: [number, number][] };
 const FLOW_R = 0.17;
 const KIND = { mud: 0, lava: 1, ash: 2 };
 const flowOf = (s: InsideStage) => s.flow ?? (s.lahar ? 'mud' : null);
@@ -61,7 +61,7 @@ function flowMask(paths: Flow[]) {
     for (let i = 1; i < f.p.length; i++) {
       const [x0, z0] = f.p[i - 1], [x1, z1] = f.p[i], len = Math.hypot(x1 - x0, z1 - z0), m = Math.max(1, Math.ceil(len / 0.012));
       for (let k = 0; k < m; k++) {
-        const t = k / m, px = (HALF - x0 - (x1 - x0) * t) * km, py = (HALF - z0 - (z1 - z0) * t) * km, sk = s + len * t, R = FLOW_R * (0.62 + 0.38 * smooth(0, 5, sk)) * km;
+        const t = k / m, px = (HALF - x0 - (x1 - x0) * t) * km, py = (HALF - z0 - (z1 - z0) * t) * km, sk = s + len * t, R = (f.w ?? 1) * FLOW_R * (0.62 + 0.38 * smooth(0, 5, sk)) * km;
         for (let y = Math.max(0, Math.floor(py - R)); y <= Math.min(n - 1, py + R); y++) for (let x = Math.max(0, Math.floor(px - R)); x <= Math.min(n - 1, px + R); x++) {
           const e = Math.hypot(x + 0.5 - px, y + 0.5 - py) / R, o = y * n + x; if (e >= near[o]) continue;
           near[o] = e; d[4 * o] = H(sk); d[4 * o + 1] = H(1 - e); d[4 * o + 2] = H(w); d[4 * o + 3] = H(1);
@@ -243,7 +243,7 @@ export default function InsideScene(props: InsideProps) {
               const o = a * per + b, r1 = rnd(o + 1), r2 = rnd(o * 1.7 + 5), r3 = rnd(o * 2.3 + 9), s = head - (ash ? 1.5 : 0.45) * ((b / per) ** 1.6) - (ash ? 0.35 * r3 * r3 : 0), far = b / per;
               if (off || s <= f.s0 || s >= f.acc[f.acc.length - 1]) { kind.setY(o, 0); continue; }
               while (i < f.acc.length - 1 && f.acc[i] < s) i++; while (i > 1 && f.acc[i - 1] > s) i--;
-              const t = (s - f.acc[i - 1]) / (f.acc[i] - f.acc[i - 1] || 1), [x0, z0] = f.p[i - 1], [x1, z1] = f.p[i], L = Math.hypot(x1 - x0, z1 - z0) || 1, side = (r1 - 0.5) * (ash ? 0.3 : 0.17);
+              const t = (s - f.acc[i - 1]) / (f.acc[i] - f.acc[i - 1] || 1), [x0, z0] = f.p[i - 1], [x1, z1] = f.p[i], L = Math.hypot(x1 - x0, z1 - z0) || 1, side = (r1 - 0.5) * (ash ? 0.3 : 0.17) * (f.w ?? 1);
               const hop = Math.abs(Math.sin(clock * (3 + 5 * r2) + r3 * 6.3));
               pos.setXYZ(o, x0 + (x1 - x0) * t - ((z1 - z0) / L) * side, Y[i - 1] + (Y[i] - Y[i - 1]) * t + (ash ? 0.03 + 0.5 * r2 * far * (0.7 + 0.3 * hop) : 0.012 + 0.055 * hop * (1 - far)), z0 + (z1 - z0) * t + ((x1 - x0) / L) * side);
               kind.setXY(o, r3 > 0.45 ? 1 : 0, (1 - far) ** 0.7);
