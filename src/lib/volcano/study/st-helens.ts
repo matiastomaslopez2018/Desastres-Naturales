@@ -16,7 +16,7 @@ export const ST_HELENS: VolcanoStudyData = {
   },
   stages: [
     {
-      id: 'today', kind: 'measured', cam: [-9.4, 7.2, 8.6], target: [-0.9, 1.5, 0], cut: 8, night: 0, pulse: 0.1, lake: 1.4, ...calm, plume: 0.12, from: [0.45, 2.2, 0], epoch: 2,
+      id: 'today', kind: 'measured', cam: [-8.6, 6.8, 4.6], target: [-0.7, 1.45, 0], cut: 8, night: 0, pulse: 0.1, lake: 1.4, ...calm, plume: 0.12, from: [0.45, 2.2, 0], epoch: 2,
       name: { es: 'Hoy', en: 'Today' },
       text: {
         es: 'Lo mirás desde el noroeste. A la montaña le falta la cima y todo un costado: queda una herradura abierta hacia el norte. Adentro hay domos de lava de 1980 a 1986 y de 2004 a 2008, y un glaciar que se formó después del derrumbe {dzurisin18,walder08}. La foto satelital es del 22 de agosto de 2025.',
@@ -32,7 +32,7 @@ export const ST_HELENS: VolcanoStudyData = {
       },
     },
     {
-      id: 'bulge', kind: 'measured', cam: [-2.2, 3.0, 7.6], target: [-0.45, 1.85, 0], fit: 1.35, cut: 0, night: 0, pulse: 0.45, lake: 1.98, plumeKm: 0.9, plume: 0.35, ash: 0.6, fountKm: 0.03, fount: 0, swell: 0, from: [0.02, 2.82, 0], epoch: 0, bulge: 1, bulgeFrom: 0, ventX: -0.46,
+      id: 'bulge', kind: 'measured', cam: [-1.9, 2.9, 6.0], target: [-0.35, 2.0, 0], fit: 1.35, cut: 0, night: 0, pulse: 0.45, lake: 1.98, plumeKm: 0.9, plume: 0.35, ash: 0.6, fountKm: 0.03, fount: 0, swell: 0, from: [0.02, 2.82, 0], epoch: 0, bulge: 1, bulgeFrom: 0, ventX: -0.46,
       name: { es: 'Marzo a mayo de 1980: el bulto', en: 'March to May 1980: the bulge' },
       text: {
         es: 'El magma no salió: se metió dentro del cono y empujó la ladera norte hacia afuera. El bulto llegó a medir 1,8 km de ancho y crecía entre 1,5 y 2 metros por día {siebert23}. Para el 12 de mayo sobresalía unos 150 m {siebert23}. Adentro había cerca de 0,11 km³ de magma {siebert23}. El movimiento de dos meses pasa acá en segundos.',
@@ -40,15 +40,15 @@ export const ST_HELENS: VolcanoStudyData = {
       },
     },
     {
-      id: 'slide', kind: 'inferred', cam: [-4.6, 4.4, 11.4], target: [-1.7, 1.55, 0], fit: 1.4, cut: 0, night: 0, pulse: 0.5, lake: 1.75, ...calm, epoch: 1, epochFrom: 0, bulge: 1, ventX: -0.46,
+      id: 'slide', kind: 'inferred', cam: [-4.2, 4.1, 8.4], target: [-1.5, 1.95, 0], fit: 1.4, cut: 0, night: 0, pulse: 0.5, lake: 1.75, ...calm, epoch: 1, epochFrom: 0, bulge: 1, ventX: -0.46,
       name: { es: '8:32, la ladera se cae', en: '8:32 a.m., the side falls' },
       text: {
-        es: 'Un sismo de magnitud 5,1 la soltó. No cayó de una vez: primero un bloque, atrás otro, y el resto a pedazos {siebert23}. A los 26 segundos el primero había bajado 700 m y ya iba a unos 50 m por segundo {siebert23}. Son cerca de 3 km³ en total. Las rocas al rojo que quedan a la vista son el magma que estaba escondido. El antes y el después son medidos; el camino entre uno y otro es una animación.',
-        en: 'A magnitude 5.1 earthquake set it off. It did not fall all at once: first one block, then another behind it, and the rest in pieces {siebert23}. After 26 seconds the first had dropped 700 m and was already moving at about 50 m per second {siebert23}. In total it was about 3 km³. The red-hot rock that comes into view is the magma that had been hidden. The before and after are measured; the path between them is an animation.',
+        es: 'Un sismo de magnitud 5,1 la soltó. No cayó de una vez: primero un bloque, atrás otro, y el resto a pedazos {siebert23}. A los 26 segundos de empezar a moverse, el primero había bajado 700 m y ya iba a unos 50 m por segundo {siebert23}. Son cerca de 3 km³ en total. Las rocas al rojo que quedan a la vista son el magma que estaba escondido. El antes y el después son medidos; el camino entre uno y otro es una animación.',
+        en: 'A magnitude 5.1 earthquake set it off. It did not fall all at once: first one block, then another behind it, and the rest in pieces {siebert23}. Within 26 seconds of starting to move, the first had dropped 700 m and was already moving at about 50 m per second {siebert23}. In total it was about 3 km³. The red-hot rock that comes into view is the magma that had been hidden. The before and after are measured; the path between them is an animation.',
       },
     },
     {
-      id: 'blast', kind: 'schematic', cam: [-9.6, 8.4, 15.5], target: [-2.4, 1.5, 0], fit: 1.4, cut: 8, night: 0, pulse: 0.5, lake: 1.75, ...calm, epoch: 1, epochFrom: 0, bulge: 1, blast: true, ventX: -0.46,
+      id: 'blast', kind: 'schematic', cam: [-10.5, 6.6, 11.5], target: [-2.6, 1.7, 0], fit: 1.4, cut: 8, night: 0, pulse: 0.5, lake: 1.75, ...calm, epoch: 1, epochFrom: 0, bulge: 1, blast: true, ventX: -0.46,
       name: { es: 'La explosión de costado', en: 'The sideways blast' },
       text: {
         es: 'Al perder la tapa, el magma explotó como una botella que se destapa, pero hacia el norte y no hacia arriba. La primera explosión llegó unos 30 segundos después del sismo {brand23}. Una nube de ceniza y rocas calientes corrió pegada al suelo, llegó a 30 km en unos cinco minutos {brand23} y arrasó 600 km² {siebert23}. La forma de la nube es un dibujo, y acá se corta en el borde del bloque.',
@@ -64,7 +64,7 @@ export const ST_HELENS: VolcanoStudyData = {
       },
     },
     {
-      id: 'domes', kind: 'inferred', cam: [-3.9, 3.7, 2.7], target: [0.15, 2.0, 0], fit: 1.35, cut: 8, night: 0.12, pulse: 0.45, lake: 1.75, plumeKm: 0.7, plume: 0.3, ash: 0.1, fountKm: 0.03, fount: 0, swell: 0, from: [0.4, 2.2, 0], epoch: 2, epochFrom: 1,
+      id: 'domes', kind: 'inferred', cam: [-3.6, 4.1, 1.5], target: [0.25, 1.95, 0], fit: 1.35, cut: 8, night: 0.12, pulse: 0.45, lake: 1.75, plumeKm: 0.7, plume: 0.3, ash: 0.1, fountKm: 0.03, fount: 0, swell: 0, from: [0.4, 2.2, 0], epoch: 2, epochFrom: 1,
       name: { es: 'La montaña se rehace', en: 'The mountain rebuilds itself' },
       text: {
         es: 'Después de 1980 la lava salió casi sin explotar, tan espesa que se apiló. El primer domo creció hasta 1986. Tras 18 años de calma, en octubre de 2004 empezó otro, más al sur {pallister08,schilling08}. Al crecer partió el glaciar en dos y lo apretó contra las paredes {walder08}. El principio y el final son medidos; el crecimiento está simplificado.',
@@ -135,8 +135,8 @@ export const ST_HELENS: VolcanoStudyData = {
     { id: 'collapse', h: { es: 'El derrumbe, paso a paso', en: 'The collapse, step by step' }, p: [
       { es: 'Los sismos empezaron el 20 de marzo de 1980, y el 27 el vapor abrió un cráter en la cima {siebert23}. En dos meses hubo más de 10.000 {brand23}. El movimiento del bulto era tan parejo que no avisó: en las últimas mediciones, una hora y media antes, hasta se había frenado. Las hizo el vulcanólogo David Johnston {siebert23}.',
         en: 'The earthquakes began on 20 March 1980, and on the 27th steam blasted open a crater at the summit {siebert23}. In two months there were more than 10,000 {brand23}. The bulge moved so steadily that it gave no warning: in the last measurements, an hour and a half before, it had even slowed down. They were made by the volcanologist David Johnston {siebert23}.' },
-      { es: 'Se sabe cómo cayó porque desde un cerro cercano se sacaron 21 fotos en unos 45 segundos {siebert23}. Con ellas se separaron tres partes: 0,96 km³, 0,75 y 1,29 {siebert23}, unos 3 en total. Al restar el relieve de octubre de 1980 del de 1952 nos falta 2,8 km³ alrededor del cráter, parecido. En el valle se midió un depósito de unos 2,5 km³, de 45 m de espesor medio y hasta 180, que llegó a 23 km {brand23}.',
-        en: 'We know how it fell because 21 photos were taken from a nearby hill in about 45 seconds {siebert23}. They made it possible to separate three parts: 0.96 km³, 0.75 and 1.29 {siebert23}, about 3 in all. Subtracting the October 1980 surface from the 1952 one, we find 2.8 km³ missing around the crater, which is similar. In the valley, the deposit measured about 2.5 km³, 45 m thick on average and up to 180, and it reached 23 km {brand23}.' },
+      { es: 'Se sabe cómo cayó porque desde 17 km de distancia se sacaron 21 fotos en unos 45 segundos {siebert23}. Con ellas se separaron tres partes: 0,96 km³, 0,75 y 1,29 {siebert23}, unos 3 en total. Al restar el relieve de octubre de 1980 del de 1952 nos falta 2,8 km³ alrededor del cráter, parecido. En el valle se midió un depósito de unos 2,5 km³, de 45 m de espesor medio y hasta 180, que llegó a 23 km {brand23}.',
+        en: 'We know how it fell because 21 photos were taken from 17 km away in about 45 seconds {siebert23}. They made it possible to separate three parts: 0.96 km³, 0.75 and 1.29 {siebert23}, about 3 in all. Subtracting the October 1980 surface from the 1952 one, we find 2.8 km³ missing around the crater, which is similar. In the valley, the deposit measured about 2.5 km³, 45 m thick on average and up to 180, and it reached 23 km {brand23}.' },
       { es: 'Una parte cayó en el lago Spirit y levantó una ola de 265 m contra la orilla de enfrente {brand23}. El barro bajó por los ríos hasta el Columbia {siebert23}. Murieron 57 personas {clynne05}.',
         en: 'Part of it fell into Spirit Lake and threw up a wave that reached 265 m on the opposite shore {brand23}. Mud ran down the rivers as far as the Columbia {siebert23}. Fifty-seven people died {clynne05}.' },
       { es: 'Lo que se aprendió ese día cambió la forma de mirar los volcanes. Desde entonces se encontraron más de mil derrumbes de este tipo, y hoy se calcula que en el mundo hay cinco o seis grandes por siglo {siebert23}.',
@@ -146,8 +146,8 @@ export const ST_HELENS: VolcanoStudyData = {
       note: { es: 'Segundos desde el sismo de las 8:32. Los puntos son momentos; los tiempos son aproximados.', en: 'Seconds since the 8:32 a.m. earthquake. Dots are single moments; times are approximate.' },
       domain: [0, 300], ticks: [0, 60, 120, 180, 240, 300].map((at) => ({ at, text: { es: `${at} s`, en: `${at} s` } })),
       rows: [
-        { name: { es: 'El primer bloque ya bajó 700 m {siebert23}', en: 'The first block has dropped 700 m {siebert23}' }, from: 26, value: { es: '26', en: '26' } },
         { name: { es: 'Primera explosión {brand23}', en: 'First explosion {brand23}' }, from: 30, value: { es: '30', en: '30' } },
+        { name: { es: 'El primer bloque ya bajó 700 m {siebert23}', en: 'The first block has dropped 700 m {siebert23}' }, from: 36, value: { es: '36', en: '36' } },
         { name: { es: 'Segunda explosión, más grande {brand23}', en: 'Second, larger explosion {brand23}' }, from: 90, to: 100, value: { es: '90 a 100', en: '90 to 100' }, strong: true },
         { name: { es: 'La nube llega a 30 km {brand23}', en: 'The cloud reaches 30 km {brand23}' }, from: 300, value: { es: 'unos 300', en: 'about 300' } },
       ] }] },

@@ -36,11 +36,11 @@ export const blastVert = `
   attribute vec4 seed; uniform sampler2D uH; uniform float uTime,uScale,uFront,uFade; uniform vec3 uVent; varying float vA; varying vec3 vC; varying float vR;
   vec2 huv(vec2 p){ return vec2((8.-p.x)/16.,(8.-p.y)/16.)*(640./641.)+.5/641.; }
   void main(){
-    float r=pow(seed.x,.62), d=uFront*r, th=(seed.y*2.-1.)*1.45*mix(1.,.82,r*r), age=uFront*(1.-r), ed=smoothstep(0.,.35,1.-abs(seed.y*2.-1.));
+    float r=pow(seed.x,.62), th=(seed.y*2.-1.)*1.45*mix(1.,.82,r*r), d=uFront*r*(.90+.13*sin(th*5.+1.)+.09*sin(th*11.+uFront*.5)), age=uFront*(1.-r), ed=smoothstep(0.,.35,1.-abs(seed.y*2.-1.));
     vec2 q=uVent.xz+vec2(-cos(th),sin(th))*d*mix(.72,1.,ed); vec3 g=texture2D(uH,huv(clamp(q,-7.9,7.9))).rgb;
-    float top=.22+.95*smoothstep(0.,5.,age)*(1.-.3*r)+.35*smoothstep(0.,1.5,d), w=.13+.16*smoothstep(0.,3.,d)+.10*seed.w, hh=pow(seed.z,1.3);
+    float puffs=.55+.45*sin(q.x*2.3+1.)*sin(q.y*2.9+2.), top=(.16+1.15*smoothstep(0.,5.,age)+.22*smoothstep(0.,1.5,d))*puffs, w=.10+.13*smoothstep(0.,3.,d)+.12*seed.w, hh=pow(seed.z,1.5);
     float roll=sin(uTime*1.7+seed.w*40.)*.05;
     vec3 p=vec3(q.x,max(g.b,mix(uVent.y,g.b,smoothstep(0.,1.2,d)))+w*.45+hh*top+roll,q.y);
     vec4 m=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; gl_PointSize=min(420.,w*2.9*uScale/max(.05,-m.z));
     vA=.62*smoothstep(0.,.25,uFront)*uFade*(1.-smoothstep(7.2,8.4,max(abs(q.x),abs(q.y))));
-    float l=.50+.42*hh+.22*sin(th*6.+seed.w*6.3+d*2.); vC=mix(vec3(.17,.155,.145),vec3(.50,.47,.44),clamp(l*.8,0.,1.))*(.55+.6*fract(seed.w*57.3)); vC+=vec3(.9,.16,.02)*exp(-d*3.)*.35; vR=seed.w; }`;
+    float l=.10+.62*hh*puffs+.30*sin(th*7.+d*2.6)*cos(d*3.1+hh*4.)+.12*seed.w; vC=mix(vec3(.050,.045,.042),vec3(.40,.37,.34),clamp(l,0.,1.))*(.70+.45*fract(seed.w*57.3)); vC+=vec3(.9,.16,.02)*exp(-d*3.)*.35; vR=seed.w; }`;
