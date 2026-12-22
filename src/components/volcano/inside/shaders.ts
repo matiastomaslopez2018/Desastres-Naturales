@@ -331,7 +331,7 @@ ${m.ice ? `  // Hielo de otra época: nieve arriba y, hacia el borde, hielo gris
   float crv=1.-smoothstep(.0,.10,abs(fbm(vec3(vW.x*5.,vW.y*34.,vW.z*5.))-.47)), bare=1.-smoothstep(.0,.16,vW.y-il);
   vec3 icc=mix(vec3(.80,.85,.92)*(.82+.24*tn),vec3(.50,.60,.66)*(.62+.55*tn),bare*.8)*(1.-.42*crv*clamp(1.2-tpx*14.,0.,1.)*(.35+.65*bare)); tc=mix(tc,icc,ik);` : ''}
   // Ceniza caída: tapa parejo lo plano y deja ver algo del suelo en lo empinado.
-  tc=mix(tc,vec3(.47,.455,.435)*(.66+.55*tn)*(.86+.28*tm),uAshfall*clamp(.72+.55*(fbm(vW*3.+4.)-.35),0.,1.)*(1.-.8*fresh));
+  tc=mix(tc,vec3(.47,.455,.435)*(.66+.55*tn)*(.86+.28*tm),uAshfall*${m.ashWind ? `clamp(.34+.13*dot(vW.xz,vec2(${m.wind!.map(f).join(',')}))+.25*(fbm(vW*.7+2.)-.5),.04,1.)*` : ''}clamp(.72+.55*(fbm(vW*3.+4.)-.35),0.,1.)*(1.-.8*fresh));
   // Interior del cráter: aglutinado y escoria, con el resplandor del lago.
   float cr=0.; ${cratersOf(m).map((c) => `cr=max(cr,1.-smoothstep(${f(+(c.r1 - 0.003).toFixed(4))},${f(+(c.r1 + 0.027).toFixed(4))},length(vW.xz-vec2(${c.at.map(f).join(',')}))));`).join(' ')} cr=cr${m.epochs ? '*(1.-smoothstep(0.,.35,uEpoch))' : ''}; vec3 crc=mix(vec3(.055,.045,.045),vec3(.19,.075,.045),smoothstep(.35,.65,vn(vec3(vW.x*30.,vW.y*170.,vW.z*30.))))*(.6+.8*tm); tc=mix(tc,crc,cr);
   // Lahar. uFlow: r = recorrido desde la salida (km), g = cercanía al centro del cauce (0 a 1), b = caudal relativo.

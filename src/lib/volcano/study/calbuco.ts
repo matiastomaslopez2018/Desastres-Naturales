@@ -15,7 +15,7 @@ export const CALBUCO: VolcanoStudyData = {
   },
   stages: [
     {
-      id: 'today', kind: 'measured', cam: [-4.6, 5.0, 8.6], target: [-0.2, 0.9, 0], fit: 1.25, cut: 8, night: 0, pulse: 0, lake: -3.5, ...QUIET, grow: 1, from: [0, 1.73, 0],
+      id: 'today', kind: 'measured', cam: [-2.7, 5.0, 4.5], target: [-0.3, 1.25, 0.15], fit: 1.25, cut: 8, night: 0, pulse: 0, lake: -3.5, ...QUIET, grow: 1, from: [0, 1.73, 0],
       name: { es: 'Hoy', en: 'Today' },
       text: {
         es: 'Lo mirás desde el nordeste, del lado de Ensenada. Mide unos 2.000 m {morgado19}. Las franjas grises que bajan son ríos llenos del material de 2015. En la cima se ve el cráter que dejó esa erupción. La foto satelital y el relieve son datos medidos. La profundidad del cráter la dibujamos nosotros.',
@@ -26,8 +26,8 @@ export const CALBUCO: VolcanoStudyData = {
       id: 'inside', kind: 'inferred', cam: [1.6, -1.6, 24], target: [0, -5.0, 0], fit: 1.05, cut: 0, night: 0, pulse: 0.15, lake: -3.45, ...QUIET, swell: 0.02, grow: 0, ice: 1,
       name: { es: 'Qué había abajo', en: 'What lay beneath' },
       text: {
-        es: 'El depósito principal estaba entre unos 8 y 11 km de profundidad. Lo indican los minerales {namur20} y también el suelo, que bajó 12 cm con la erupción {delgado17}. No era una pileta de lava: casi la mitad eran cristales {morgado19}. Semanas o meses antes, una parte subió a una zona menos honda {namur20}. No se sabe bien dónde estaba esa zona.',
-        en: 'The main store lay between about 8 and 11 km down. The minerals show this {namur20}, and so does the ground, which sank 12 cm with the eruption {delgado17}. It was not a pool of lava: almost half of it was crystals {morgado19}. Weeks or months earlier, part of it rose to a shallower zone {namur20}. Exactly where that zone was is not known.',
+        es: 'El depósito principal estaba entre unos 8 y 11 km de profundidad. Lo indican los minerales {namur20} y también el suelo, que bajó 12 cm con la erupción {delgado17}. No era una pileta de lava: cerca de la mitad eran cristales {morgado19}. Semanas o meses antes, una parte subió a una zona menos honda {namur20}. No se sabe bien dónde estaba esa zona.',
+        en: 'The main store lay between about 8 and 11 km down. The minerals show this {namur20}, and so does the ground, which sank 12 cm with the eruption {delgado17}. It was not a pool of lava: about half of it was crystals {morgado19}. Weeks or months earlier, part of it rose to a shallower zone {namur20}. Exactly where that zone was is not known.',
       },
     },
     {
@@ -47,11 +47,11 @@ export const CALBUCO: VolcanoStudyData = {
       },
     },
     {
-      id: 'second', kind: 'schematic', cam: [-15, 9.5, 36], target: [-1, 8.6, 0], fit: 1.1, cut: 8, night: 0.85, pulse: 1, lake: 1.76, plumeKm: 17, plume: 1, ash: 0.8, fountKm: 0.9, fount: 0.8, swell: 0, grow: 1, ice: 0.45, ashfall: 0.4, from: [0, 1.75, 0],
+      id: 'second', kind: 'schematic', cam: [-15, 9.5, 36], target: [-1, 8.6, 0], fit: 1.1, cut: 8, night: 1, pulse: 1, lake: 1.76, plumeKm: 17, plume: 1, ash: 0.8, fountKm: 0.9, fount: 0.8, swell: 0, grow: 1, ice: 0.45, ashfall: 0.4, bolts: true, from: [0, 1.75, 0],
       name: { es: '23 de abril: la segunda, de noche', en: '23 April: the second, at night' },
       text: {
-        es: 'A la 1 de la mañana empezó la segunda, más fuerte. Duró unas seis horas y su nube llegó a unos 17 km {vaneaton16}. Los granos de ceniza y de hielo se cargan de electricidad al chocar. Una red mundial contó 1.016 rayos en esas horas, diez veces más que en la primera {vaneaton16}. En el modelo no dibujamos los rayos.',
-        en: 'At 1 in the morning the second one began, stronger. It lasted about six hours and its cloud reached about 17 km {vaneaton16}. Grains of ash and ice become charged with electricity as they collide. A worldwide network counted 1,016 lightning strokes in those hours, ten times more than in the first {vaneaton16}. The lightning is not drawn in the model.',
+        es: 'A la 1 de la mañana empezó la segunda, más fuerte. Duró unas seis horas y su nube llegó a unos 17 km {vaneaton16}. Los granos de ceniza y de hielo se cargan de electricidad al chocar. Una red mundial contó 1.016 rayos en esas horas, diez veces más que en la primera {vaneaton16}. Los rayos del modelo son un dibujo; los reales salían más espaciados.',
+        en: 'At 1 in the morning the second one began, stronger. It lasted about six hours and its cloud reached about 17 km {vaneaton16}. Grains of ash and ice become charged with electricity as they collide. A worldwide network counted 1,016 lightning strokes in those hours, ten times more than in the first {vaneaton16}. The lightning in the model is a drawing; the real strokes were further apart.',
       },
     },
     {
@@ -71,11 +71,11 @@ export const CALBUCO: VolcanoStudyData = {
       },
     },
     {
-      id: 'ash', kind: 'schematic', cam: [-9.6, 5.2, 11.8], target: [-1.5, 0.7, 1.2], fit: 1.3, cut: 8, night: 0, pulse: 0.1, lake: -3.4, plumeKm: 1.4, plume: 0.45, ash: 0.12, fountKm: 0.03, fount: 0, swell: 0, grow: 1, ice: 0.2, ashfall: 0.9, from: [0, 1.75, 0],
+      id: 'ash', kind: 'schematic', cam: [-9.6, 5.2, 11.8], target: [-1.5, 0.7, 1.2], fit: 1.3, cut: 8, night: 0, pulse: 0.1, lake: -3.4, plumeKm: 1.4, plume: 0.45, ash: 0.12, fountKm: 0.03, fount: 0, swell: 0, grow: 1, ice: 0.2, ashfall: 1, from: [0, 1.75, 0],
       name: { es: 'La ceniza sobre Ensenada', en: 'The ash over Ensenada' },
       text: {
-        es: 'El viento llevó la ceniza hacia el nordeste, justo hacia Ensenada {romero16}. Cayeron entre 30 y 60 cm en el pueblo y cerca {hayes19}. Algunas casas de madera se derrumbaron con mucho menos, a partir de 10 a 15 cm {hayes19}. Mojada, la ceniza pesa todavía más. En el modelo el gris es parejo; en la realidad cayó mucho más de este lado.',
-        en: 'The wind carried the ash northeast, straight towards Ensenada {romero16}. Between 30 and 60 cm fell on the village and nearby {hayes19}. Some timber houses collapsed under much less, from 10 to 15 cm {hayes19}. When wet, ash weighs even more. In the model the grey is even; in reality far more fell on this side.',
+        es: 'El viento llevó la ceniza hacia el nordeste, justo hacia Ensenada {romero16}. Cayeron entre 30 y 60 cm en el pueblo y cerca {hayes19}. Algunas casas de madera se derrumbaron con mucho menos, a partir de 10 a 15 cm {hayes19}. Mojada, la ceniza pesa todavía más. En el modelo, dónde cae más ceniza es un dibujo guiado por ese viento.',
+        en: 'The wind carried the ash northeast, straight towards Ensenada {romero16}. Between 30 and 60 cm fell on the village and nearby {hayes19}. Some timber houses collapsed under much less, from 10 to 15 cm {hayes19}. When wet, ash weighs even more. In the model, where more ash falls is a drawing guided by that wind.',
       },
     },
   ],
@@ -96,8 +96,8 @@ export const CALBUCO: VolcanoStudyData = {
       es: 'El depósito principal de magma, deducido de los minerales {namur20} y de cuánto bajó el suelo {delgado17}. Un modelo ubica su centro unos 2 km al sur de la cima {delgado17}; acá lo pusimos justo debajo para que se vea en el corte.',
       en: 'The main magma store, deduced from the minerals {namur20} and from how much the ground sank {delgado17}. One model places its centre about 2 km south of the summit {delgado17}; here we put it right beneath so that it shows in the cut.' } },
     { kind: 'schematic', text: {
-      es: 'La profundidad del cráter, la extensión del hielo, la zona de magma menos honda, las capas, los domos enterrados, los colores del suelo de antes y el ancho de las nubes y del barro. No es un mapa de peligro.',
-      en: 'The depth of the crater, the extent of the ice, the shallower magma zone, the layers, the buried domes, the colours of the earlier ground, and the width of the clouds and the mud. This is not a hazard map.' } },
+      es: 'La profundidad del cráter, la extensión del hielo, la zona de magma menos honda, las capas, los domos enterrados, los rayos, los colores del suelo de antes y el ancho de las nubes y del barro. No es un mapa de peligro.',
+      en: 'The depth of the crater, the extent of the ice, the shallower magma zone, the layers, the buried domes, the lightning, the colours of the earlier ground, and the width of the clouds and the mud. This is not a hazard map.' } },
   ],
   sections: [
     { id: 'why', h: { es: 'Por qué estalló casi sin aviso', en: 'Why it exploded with almost no warning' }, p: [
@@ -116,7 +116,7 @@ export const CALBUCO: VolcanoStudyData = {
     ], charts: [{
       title: { es: 'Las dos explosiones, en rayos', en: 'The two explosions, in lightning' },
       note: { es: 'Rayos que contó una red mundial de antenas.', en: 'Strokes counted by a worldwide network of antennas.' },
-      domain: [0, 1100], ticks: [0, 250, 500, 750, 1000].map((at) => ({ at, text: { es: at === 1000 ? '1.000' : String(at), en: at === 1000 ? '1,000' : String(at) } })),
+      domain: [0, 1200], ticks: [0, 250, 500, 750, 1000].map((at) => ({ at, text: { es: at === 1000 ? '1.000' : String(at), en: at === 1000 ? '1,000' : String(at) } })),
       rows: [
         { name: { es: '22 de abril, 1 hora y media {vaneaton16}', en: '22 April, 1 hour and a half {vaneaton16}' }, from: 0, to: 93, value: { es: '93', en: '93' } },
         { name: { es: '23 de abril, 6 horas {vaneaton16}', en: '23 April, 6 hours {vaneaton16}' }, from: 0, to: 1016, value: { es: '1.016', en: '1,016' }, strong: true },
@@ -144,8 +144,8 @@ export const CALBUCO: VolcanoStudyData = {
         en: 'In October 2015 the Antarctic ozone hole reached a record size for that month. One model calculates that Calbuco made it about 4.5 million km² larger {ivy17}.' },
     ] },
     { id: 'past', h: { es: 'Un volcán que se cayó dos veces', en: 'A volcano that fell twice' }, p: [
-      { es: 'Tiene entre 100.000 y 300.000 años, según el estudio {sanchez24,morgado19}. En ese tiempo se le cayó un costado dos veces, hace unos 17.500 y unos 9.000 años {sanchez24}. Una de esas caídas movió 2 o 3 km³ de roca hacia el nor-noroeste {romero16}. Otro trabajo la fecha en unos 14.000 años {romero16}. El cono de hoy creció dentro del hueco.',
-        en: 'It is between 100,000 and 300,000 years old, depending on the study {sanchez24,morgado19}. In that time one side of it fell away twice, about 17,500 and about 9,000 years ago {sanchez24}. One of those falls moved 2 or 3 km³ of rock to the north-northwest {romero16}. Another paper dates it to about 14,000 years ago {romero16}. Today’s cone grew inside the hollow.' },
+      { es: 'Tiene entre 100.000 y 300.000 años, según el estudio {sanchez24,morgado19}. En ese tiempo se le cayó un costado dos veces, hace unos 17.500 y unos 9.000 años {sanchez24}. Otro trabajo habla de una caída hace unos 14.000 años, que movió 2 o 3 km³ de roca hacia el nor-noroeste {romero16}. El cono de hoy creció dentro del hueco.',
+        en: 'It is between 100,000 and 300,000 years old, depending on the study {sanchez24,morgado19}. In that time one side of it fell away twice, about 17,500 and about 9,000 years ago {sanchez24}. Another paper describes one fall about 14,000 years ago, which moved 2 or 3 km³ of rock to the north-northwest {romero16}. Today’s cone grew inside the hollow.' },
       { es: 'Los alerces, árboles que viven miles de años, guardan memoria. En la madera de sus anillos quedan marcas químicas de las erupciones. Con ellas se encontraron 11 que no figuraban en ningún registro, desde 1514 {bertin21}.',
         en: 'Alerces, trees that live for thousands of years, keep a memory. The wood of their rings holds chemical marks of the eruptions. With them scientists found 11 that were in no record, going back to 1514 {bertin21}.' },
     ] },

@@ -43,6 +43,7 @@ export type InsideModel = {
       bulge: { x: number; r: number; h: number; graben: number }; crypto: { c: [number, number, number]; s: [number, number, number] } } };
   /** Volcán en el mar con cinco relieves guardados, de tierra y fondo (ver frames.ts): block.png y f0, f1, f3 y f4. `epoch` va de 0 a 4. */ frames?: Frames;
   /** Hacia dónde lleva el viento la pluma (x, z). Sin esto, hacia −x. */ wind?: [number, number];
+  /** La ceniza que cae tapa mucho más el lado hacia donde va el viento (`wind`). */ ashWind?: boolean;
   /** El conducto se corre `ventX` (lo pide la etapa) hacia el oeste entre estas dos alturas. */ shift?: [number, number];
   /** Hielo de otra época, pintado sobre la foto: cubre el terreno por encima de `from` (km), menos el cráter (radio `hole`). La etapa decide con `ice`. */
   ice?: { from: number; top: number; hole: number; /** Solo hacia ese lado: dirección (x, z) y medio ángulo en grados. */ dir?: [number, number]; half?: number };

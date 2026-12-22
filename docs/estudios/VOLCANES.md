@@ -51,6 +51,8 @@ En cada etapa (`InsideStage`):
 - `ice.dir` y `ice.half`: el hielo cubre solo ese lado de la montaña. `fume`: radio en el que lo blanco de la foto es humo y se pinta de roca.
 - `grow` (0 antes, 1 hoy), `growFrom` y `spine`: crecimiento del domo.
 - `ashfall` (0 a 1): ceniza caída sobre el terreno.
+- `bolts`: rayos al azar en la columna (ver `bolts.ts`). Salen como mucho uno por segundo y sin iluminar todo el cuadro.
+- En el modelo, `ashWind: true` carga la ceniza hacia el lado de `wind`.
 - `fissure: [[x, y, z], …]`: hasta seis bocas en línea que largan pluma y fuente a la vez.
 - `from: [x, y, z]`: boca de la que salen la pluma y la fuente, si no es la central.
 

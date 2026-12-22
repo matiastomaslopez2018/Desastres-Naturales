@@ -12,6 +12,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import type { InsideMark, InsideStage } from '@/lib/volcano/study/types';
 import { MODELS } from './models';
+import { makeBolts } from './bolts';
 import * as S from './shaders';
 import { blastVert } from './slide';
 
@@ -168,6 +169,7 @@ export default function InsideScene(props: InsideProps) {
     const uBig = { value: 1 };
     let spray: ((head: number) => void) | null = null; let pickFlow: ((k?: string) => void) | null = null, flowSet = P.stages[P.stage].flowSet;
     const foU = { uFis: plU.uFis, uFisN: plU.uFisN, uTime: u.uTime, uBurst: u.uBurst, uFrom: { value: new THREE.Vector3() }, uScale: plU.uScale, uAmt: { value: 0 }, uTopF: { value: 0.05 } };
+    const bolts = makeBolts(scene, keep);
     points(small ? 700 : 1500, plU, S.plumeVert, S.plumeFrag, false, 5); points(small ? 2500 : 6000, foU, S.fountVert, S.fountFrag, true, 6);
 
     // Explosión lateral: sale cuando el derrumbe destapa el magma.
@@ -342,6 +344,7 @@ export default function InsideScene(props: InsideProps) {
         M.makeScale(size, size * (1 + 0.35 * near), size).setPosition(x, y, deepB ? 0.2 : 0.004 + size * 0.4); bub.setMatrixAt(i, M);
       }
       bub.instanceMatrix.needsUpdate = true;
+      bolts(!!s.bolts && fly > 0.6, clock, still, plU.uVent.value, plU.uTop.value, camera.position, G3.wind ?? [-1, 0]);
       if (ready) { if (comp) comp.render(); else renderer.render(scene, camera); }
 
       // Rótulos: se proyectan y se ocultan los que salen del cuadro.
