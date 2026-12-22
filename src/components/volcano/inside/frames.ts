@@ -80,8 +80,10 @@ const photoPaint = `
   vec3 cut=mix(vec3(.135,.108,.094),vec3(.330,.215,.140),smoothstep(.32,.68,bd))*(.5+.9*tn);
   vec3 old=mix(vec3(.150,.110,.075),vec3(.085,.100,.042),veg)*(.5+1.*tn);
   vec3 pn=ep<1.?mix(old,cut,smoothstep(.1,.7,ep)):ep<2.?mix(cut,sco,smoothstep(1.,1.8,ep)):mix(mix(cut,sco,.4),sco*1.15,wt);
-  float dp=clamp(-vW.y*.45,0.,1.); vec3 bed=mix(vec3(.225,.200,.165),vec3(.105,.120,.130),dp)*mix(.70,1.15,smoothstep(.3,.7,fbm(vW*vec3(2.,3.,2.)+4.)))*(.6+.6*tn+.2*blk);
-  bed=mix(bed,vec3(.110,.092,.084)*(.55+.9*tn),smoothstep(.30,.60,1.-abs(normalize(cross(dFdx(vW),dFdy(vW))).y))*.8); bed=mix(bed,mix(cut,sco,.5)*1.1,df*.75);
+  float dp=clamp(-vW.y*.45,0.,1.); vec3 bed=mix(vec3(.330,.270,.185),vec3(.060,.105,.150),dp)*mix(.86,1.08,smoothstep(.3,.7,fbm(vW*vec3(2.,3.,2.)+4.)))*(.8+.3*tn+.1*blk);
+  // Luz rasante solo para el fondo: a esta escala las formas son suaves y con la luz normal no se ven.
+  { vec3 sn=normalize(cross(dFdx(vW),dFdy(vW))); sn*=sign(sn.y); bed*=clamp(1.+3.2*dot(sn.xz,normalize(vec2(-.35,1.))),.35,1.7); }
+  bed=mix(bed,vec3(.110,.092,.084)*(.55+.9*tn),smoothstep(.30,.60,1.-abs(normalize(cross(dFdx(vW),dFdy(vW))).y))*.35); bed=mix(bed,mix(cut,sco,.5)*1.1,df*.75);
   tc=mix(bed,mix(pn,tc,seen*(1.-df)),smoothstep(-.004,.003,vW.y)); }`;
 export const framesPaint = (m: Frames) => m.photo ? photoPaint : `
   { vec4 fa=rel4(vW.xz); float nw=last(vW.xz), ep=uEpoch, stp=1.-abs(normalize(cross(dFdx(vW),dFdy(vW))).y), far=clamp(tpx*45.,0.,1.), rr=length(vW.xz), wt; vec3 so=srcOf(vW,wt);

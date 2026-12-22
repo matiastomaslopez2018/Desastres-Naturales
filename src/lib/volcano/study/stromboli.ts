@@ -24,7 +24,7 @@ export const STROMBOLI: VolcanoStudyData = {
       },
     },
     {
-      id: 'dry', kind: 'measured', cam: [10.5, 5.4, 12.5], target: [0.2, -0.95, 0], fit: 1.25, cut: 8, night: 0, pulse: 0.3, lake: 0.72, ...QUIET, epoch: 4, from: vent, dry: true,
+      id: 'dry', kind: 'measured', cam: [11.5, 2.6, 9.5], target: [0.4, -0.75, 0.2], fit: 1.2, cut: 8, night: 0, pulse: 0.3, lake: 0.72, ...QUIET, epoch: 4, from: vent, dry: true,
       name: { es: 'Sin el agua', en: 'Without the water' },
       text: {
         es: 'Si le sacás el mar, la isla resulta ser apenas la punta. La montaña entera sube unos 2,6 km desde el fondo {tinti05}. La Sciara tampoco termina en la playa: sigue más de 1.000 m hacia abajo {ripepe24}. Los colores del fondo son un dibujo; la forma está medida.',
@@ -56,11 +56,11 @@ export const STROMBOLI: VolcanoStudyData = {
       },
     },
     {
-      id: 'slide', kind: 'schematic', cam: [3.4, 1.5, 5.2], target: [1.35, -0.2, 0], fit: 1.45, cut: 0, night: 0, pulse: 0.7, lake: 0.66, plumeKm: 0.9, plume: 0.5, ash: 0.5, fountKm: 0.06, fount: 0.2, swell: 0, epoch: 3, epochFrom: 2, epochRun: 9, epochRest: 7, from: vent, wave: { from: [1.7, 0.2], h: 0.07, at: 1.2, every: 16 },
+      id: 'slide', kind: 'schematic', cam: [5.0, 1.5, 3.3], target: [1.5, -0.2, 0.15], fit: 1.25, cut: 8, dry: true, night: 0, pulse: 0.7, lake: 0.66, plumeKm: 0.9, plume: 0.5, ash: 0.5, fountKm: 0.06, fount: 0.2, swell: 0, epoch: 3, epochFrom: 2, epochRun: 9, epochRest: 7, from: vent,
       name: { es: '30 de diciembre de 2002', en: '30 December 2002' },
       text: {
-        es: 'Dos días antes había empezado a salir lava por una grieta nueva {tinti05}. A las 13:15 cedió la parte que está bajo el agua. Unos 8 minutos después se cayó otro pedazo, casi todo de arriba {tinti05}. Los testigos vieron abrirse un tajo en el mar y retirarse el agua {tinti05}. La línea roja marca por dónde se despegó; su forma es un dibujo.',
-        en: 'Two days earlier, lava had begun to flow from a new crack {tinti05}. At 13:15 the part under the water gave way. About 8 minutes later another piece fell, mostly from above {tinti05}. Witnesses saw a cut open in the sea and the water draw back {tinti05}. The red line marks where it came loose; its shape is drawn.',
+        es: 'Dos días antes había empezado a salir lava por una grieta nueva {tinti05}. A las 13:15 cedió la parte que está bajo el agua. Unos 8 minutos después se cayó otro pedazo, casi todo de arriba {tinti05}. Los testigos vieron abrirse un tajo en el mar y retirarse el agua {tinti05}. Acá sacamos el mar para que se vea el derrumbe; su forma es un dibujo.',
+        en: 'Two days earlier, lava had begun to flow from a new crack {tinti05}. At 13:15 the part under the water gave way. About 8 minutes later another piece fell, mostly from above {tinti05}. Witnesses saw a cut open in the sea and the water draw back {tinti05}. Here the sea is taken away so that the landslide can be seen; its shape is drawn.',
       },
     },
     {
@@ -84,7 +84,7 @@ export const STROMBOLI: VolcanoStudyData = {
     { at: [0.85, 0.28, 0.2], side: 'l', kind: 'measured', stages: [0], text: { es: 'Sciara del Fuoco', en: 'Sciara del Fuoco' } },
     { at: [0.05, 0.8, 0], side: 'r', kind: 'measured', stages: [0], text: { es: 'Cráteres', en: 'Craters' } },
     { at: [-0.9, 0.06, 2.4], side: 'l', kind: 'measured', stages: [0, 6], text: { es: 'Pueblo de Stromboli', en: 'Stromboli village' } },
-    { at: [1.2, 0.02, 0.2], side: 'r', kind: 'measured', stages: [1], text: { es: 'Acá está la orilla', en: 'The shore is here' } },
+    { at: [1.2, 0.02, 0.2], side: 'r', kind: 'measured', stages: [1, 5], text: { es: 'Acá está la orilla', en: 'The shore is here' } },
     { at: [3.6, -1.25, 0.4], side: 'r', kind: 'measured', stages: [1], text: { es: 'La Sciara sigue bajo el mar', en: 'The Sciara goes on under the sea' } },
     { at: [0.85, -1.35, 0.1], side: 'r', kind: 'inferred', stages: [2], text: { es: 'Magma con poco gas · 1 a 3 km', en: 'Magma with little gas · 1 to 3 km' } },
     { at: [2.1, -9.9, 0.1], side: 'r', kind: 'inferred', stages: [2], text: { es: 'Magma con mucho gas · 10 a 12 km', en: 'Magma with plenty of gas · 10 to 12 km' } },
@@ -110,7 +110,7 @@ export const STROMBOLI: VolcanoStudyData = {
     ], charts: [{
       title: { es: 'Cuánto tarda la ola en llegar', en: 'How long the wave takes to arrive' },
       note: { es: 'Minutos desde el derrumbe. Son resultados de una simulación por computadora.', en: 'Minutes after the collapse. These are results from a computer simulation.' },
-      domain: [0, 90], ticks: [0, 30, 60, 90].map((at) => ({ at, text: { es: `${at} min`, en: `${at} min` } })),
+      domain: [0, 118], ticks: [0, 30, 60, 90].map((at) => ({ at, text: { es: `${at} min`, en: `${at} min` } })),
       rows: [
         { name: { es: 'Primeras playas con gente {fornaciai19}', en: 'First inhabited beaches {fornaciai19}' }, from: 0, to: 1.2, value: { es: 'poco más de 1 min', en: 'just over 1 min' }, strong: true },
         { name: { es: 'Puerto de Stromboli {fornaciai19}', en: 'Stromboli harbour {fornaciai19}' }, from: 0, to: 7, value: { es: 'menos de 7 min', en: 'under 7 min' }, strong: true },
