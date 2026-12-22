@@ -3,6 +3,8 @@
  * La escena (Scene.tsx) y los sombreadores comunes (shaders.ts) no cambian de un volcán a otro.
  * Ejes en km: x hacia el oeste, y altura sobre el mar, z hacia el norte; el cráter en x = z = 0.
  */
+import type { Frames } from '../frames';
+
 export type Crater = { r: number; r0: number; r1: number; floor: number; rim: number };
 export type InsideModel = {
   /** Techo y piso del bloque. */ top: number; bottom: number;
@@ -39,6 +41,7 @@ export type InsideModel = {
      */
     slide?: { planes: [[number, number], [number, number]]; slope: number; region: [number, number, number]; toe: number; speed?: number;
       bulge: { x: number; r: number; h: number; graben: number }; crypto: { c: [number, number, number]; s: [number, number, number] } } };
+  /** Volcán en el mar con cinco relieves guardados, de tierra y fondo (ver frames.ts): block.png y f0, f1, f3 y f4. `epoch` va de 0 a 4. */ frames?: Frames;
   /** Hacia dónde lleva el viento la pluma (x, z). Sin esto, hacia −x. */ wind?: [number, number];
   /** El conducto se corre `ventX` (lo pide la etapa) hacia el oeste entre estas dos alturas. */ shift?: [number, number];
   /** Hielo de otra época, pintado sobre la foto: cubre el terreno por encima de `from` (km), menos el cráter (radio `hole`). La etapa decide con `ice`. */

@@ -38,12 +38,12 @@ function puff() {
   return new THREE.CanvasTexture(c);
 }
 
-async function loadHeights(url: string, n: number) {
+async function loadHeights(url: string, n: number, off = 0) {
   const img = new Image(); img.src = url; await img.decode();
   const c = document.createElement('canvas'); c.width = c.height = n;
   const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(img, 0, 0);
   const d = g.getImageData(0, 0, n, n).data, h = new Float32Array(n * n);
-  for (let k = 0; k < n * n; k++) h[k] = (d[4 * k] * 256 + d[4 * k + 1] + d[4 * k + 2] / 256) / 1000;
+  for (let k = 0; k < n * n; k++) h[k] = (d[4 * k] * 256 + d[4 * k + 1] + d[4 * k + 2] / 256 - off) / 1000;
   return h;
 }
 
@@ -112,8 +112,8 @@ export default function InsideScene(props: InsideProps) {
     const st0 = P.stages[P.stage];
     const u = {
       uTime: { value: 0 }, uCut: { value: P.cut }, uR: { value: 0.03 }, uNight: { value: st0.night }, uHeat: { value: 1 }, uPulse: { value: st0.pulse }, uLake: { value: st0.lake }, uSun: { value: sunDir },
-      uH: { value: null as THREE.Texture | null }, uFlow: { value: null as THREE.Texture | null }, uLahar: { value: -1 }, uGlow: { value: 1 }, uSwell: { value: 0 },
-      uKind: { value: 0 }, uGrow: { value: st0.growFrom ?? st0.grow ?? 1 }, uSpine: { value: st0.spine ?? 0 }, uAshfall: { value: st0.ashfall ?? 0 }, uIce: { value: st0.ice ?? 0 }, uEpoch: { value: st0.epoch ?? 2 }, uVentX: { value: st0.ventX ?? 0 }, uBulge: { value: st0.bulge ?? 0 }, uSag: { value: 0 }, uBurst: { value: -1 },
+      uH: { value: null as THREE.Texture | null }, uH2: { value: null as THREE.Texture | null }, uWave: { value: -1 }, uWaveH: { value: 0 }, uWaveDir: { value: 0 }, uWaveAt: { value: new THREE.Vector2() }, uFlow: { value: null as THREE.Texture | null }, uLahar: { value: -1 }, uGlow: { value: 1 }, uSwell: { value: 0 },
+      uKind: { value: 0 }, uGrow: { value: st0.growFrom ?? st0.grow ?? 1 }, uSpine: { value: st0.spine ?? 0 }, uAshfall: { value: st0.ashfall ?? 0 }, uIce: { value: st0.ice ?? 0 }, uEpoch: { value: st0.epoch ?? (G3.frames ? 4 : 2) }, uVentX: { value: st0.ventX ?? 0 }, uBulge: { value: st0.bulge ?? 0 }, uSag: { value: 0 }, uBurst: { value: -1 },
       uC: { value: BODIES.map((b) => new THREE.Vector4(...b.c, b.hot)) }, uT: { value: BODIES.map((b) => new THREE.Vector2(Math.cos(((b.tilt ?? 0) * Math.PI) / 180), Math.sin(((b.tilt ?? 0) * Math.PI) / 180))) }, uS: { value: BODIES.map((b) => new THREE.Vector3(...b.s)) },
     };
     const defs = (o: number) => ({ OCT: small ? o - 1 : o });
@@ -174,10 +174,11 @@ export default function InsideScene(props: InsideProps) {
     const blU = { uTime: u.uTime, uScale: plU.uScale, uH: u.uH, uVent: { value: new THREE.Vector3(...(G3.epochs?.slide?.crypto.c ?? [0, 0, 0])) }, uFront: { value: 0 }, uFade: { value: 0 }, map: plU.map };
     if (G3.epochs?.slide) points(small ? 1300 : 3200, blU, blastVert, S.plumeFrag, false, 5);
 
+    let seaCut: THREE.Mesh | null = null;
     // Terreno: grilla más densa hacia el cráter.
     (async () => {
-      const meta = (await (await fetch(`${P.dataUrl}/block.json`)).json()) as { n: number; before?: { half: number } }, n = meta.n, three = !!G3.epochs;
-      const [h, map, flows] = await Promise.all([loadHeights(`${P.dataUrl}/block.png`, n), new THREE.TextureLoader().loadAsync(`${P.dataUrl}/block.jpg`),
+      const meta = (await (await fetch(`${P.dataUrl}/block.json`)).json()) as { n: number; offset?: number; before?: { half: number } }, n = meta.n, three = !!G3.epochs;
+      const [h, map, flows] = await Promise.all([loadHeights(`${P.dataUrl}/block.png`, n, meta.offset), new THREE.TextureLoader().loadAsync(`${P.dataUrl}/block.jpg`),
         P.stages.some(flowOf) ? fetch(`${P.dataUrl}/flows.json`).then((r) => r.json() as Promise<{ paths: Flow[] }>) : { paths: [] as Flow[] }]);
       if (!alive) { map.dispose(); return; }
       keep(map); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -187,8 +188,15 @@ export default function InsideScene(props: InsideProps) {
         const H = meta.before!.half, w = 2 * H + 1, o = (n - 1) / 2 - H, b = await loadHeights(`${P.dataUrl}/${file}.png`, w); if (!alive) return;
         for (let j = 0; j < w; j++) to.set(b.subarray(j * w, (j + 1) * w), (j + o) * n + o);
       }
+      // Con `frames`: el relieve de base es el cuadro 2 y los demás vienen como diferencia.
+      const fr = G3.frames ? await Promise.all([0, 1, 3, 4].map((k) => loadHeights(`${P.dataUrl}/f${k}.png`, n, meta.offset))) : null; if (!alive) return;
+      if (fr) {
+        const a = new Uint16Array(n * n * 4), b = new Uint16Array(n * n), H = THREE.DataUtils.toHalfFloat;
+        for (let k = 0; k < h.length; k++) { a[4 * k] = H(h[k] + fr[0][k]); a[4 * k + 1] = H(h[k] + fr[1][k]); a[4 * k + 2] = H(h[k]); a[4 * k + 3] = H(h[k] + fr[2][k]); b[k] = H(h[k] + fr[3][k]); }
+        for (const [d, fmt, to] of [[a, THREE.RGBAFormat, u.uH], [b, THREE.RedFormat, u.uH2]] as const) { const t = keep(new THREE.DataTexture(d, n, n, fmt, THREE.HalfFloatType)); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; to.value = t; }
+      }
       const ch = hp ? 4 : hb ? 2 : 1, half = new Uint16Array(n * n * ch); for (let k = 0; k < h.length; k++) { half[ch * k] = THREE.DataUtils.toHalfFloat(h[k]); if (hb) half[ch * k + 1] = THREE.DataUtils.toHalfFloat(hb[k]); if (hp) half[ch * k + 2] = THREE.DataUtils.toHalfFloat(hp[k]); }
-      const ht = keep(new THREE.DataTexture(half, n, n, hp ? THREE.RGBAFormat : hb ? THREE.RGFormat : THREE.RedFormat, THREE.HalfFloatType)); ht.magFilter = ht.minFilter = THREE.LinearFilter; ht.needsUpdate = true; u.uH.value = ht;
+      const ht = keep(new THREE.DataTexture(half, n, n, hp ? THREE.RGBAFormat : hb ? THREE.RGFormat : THREE.RedFormat, THREE.HalfFloatType)); ht.magFilter = ht.minFilter = THREE.LinearFilter; ht.needsUpdate = true; if (!fr) u.uH.value = ht;
       const masks = new Map([...new Set(flows.paths.map((f) => f.set))].map((k) => [k, keep(flowMask(flows.paths.filter((f) => f.set === k)))])); pickFlow = (k) => { u.uFlow.value = masks.get(k) ?? blank; };
       const blank = masks.size ? [...masks.values()][0] : keep(flowMask([])); pickFlow(st0.flowSet);
       const G = small ? 300 : 460, geo = keep(new THREE.PlaneGeometry(1, 1, G, G)), p = geo.attributes.position as THREE.BufferAttribute;
@@ -223,14 +231,22 @@ export default function InsideScene(props: InsideProps) {
       }
       const mat = keep(new THREE.MeshStandardMaterial({ map, roughness: 0.94, metalness: 0, side: THREE.DoubleSide })); mat.defines = { ...mat.defines, ...defs(5) };
       mat.onBeforeCompile = (sh) => {
-        Object.assign(sh.uniforms, { uCut: u.uCut, uTime: u.uTime, uLahar: u.uLahar, uFlow: u.uFlow, uNight: u.uNight, uGlow: u.uGlow, uKind: u.uKind, uAshfall: u.uAshfall, uIce: u.uIce, uGrow: u.uGrow, uSpine: u.uSpine, uPulse: u.uPulse, uEpoch: u.uEpoch, uBulge: u.uBulge, uH: u.uH });
+        Object.assign(sh.uniforms, { uCut: u.uCut, uTime: u.uTime, uLahar: u.uLahar, uFlow: u.uFlow, uNight: u.uNight, uGlow: u.uGlow, uKind: u.uKind, uAshfall: u.uAshfall, uIce: u.uIce, uGrow: u.uGrow, uSpine: u.uSpine, uPulse: u.uPulse, uEpoch: u.uEpoch, uBulge: u.uBulge, uH: u.uH, uH2: u.uH2 });
         sh.vertexShader = S.terrainVertPars(G3) + '\n' + sh.vertexShader.replace('#include <beginnormal_vertex>', S.terrainNormal(G3)).replace('#include <begin_vertex>', S.terrainVert(G3));
         sh.fragmentShader = S.terrainPars(G3) + '\n' + sh.fragmentShader.replace('#include <map_fragment>', S.terrainMap(G3)).replace('#include <emissivemap_fragment>', S.terrainEmis(G3));
       };
-      scene.add(new THREE.Mesh(geo, mat));
+      const ground = new THREE.Mesh(geo, mat); ground.frustumCulled = !fr; scene.add(ground);
+      if (fr) {
+        // El mar: superficie con olas y las caras de agua del corte y de las paredes.
+        const sg = keep(new THREE.PlaneGeometry(16, 16, small ? 160 : 280, small ? 160 : 280)); sg.rotateX(-Math.PI / 2);
+        const sea = new THREE.Mesh(sg, keep(new THREE.ShaderMaterial({ uniforms: u, defines: defs(4), vertexShader: S.seaVert, fragmentShader: S.seaFrag(G3), transparent: true, side: THREE.DoubleSide }))); sea.frustumCulled = false; sea.renderOrder = 2; scene.add(sea);
+        const wg = keep(new THREE.PlaneGeometry(16, 0.6)), face = (k: number) => keep(new THREE.ShaderMaterial({ uniforms: { ...u, uFace: { value: k } }, defines: defs(4), vertexShader: S.rockVert, fragmentShader: S.seaWallFrag(G3), transparent: true, side: THREE.DoubleSide })), fs = face(1);
+        const cutSea = new THREE.Mesh(wg, face(0)); cutSea.position.y = -0.12; cutSea.renderOrder = 3; scene.add(cutSea); seaCut = cutSea;
+        for (const [x, z, a] of [[HALF, 0, Math.PI / 2], [-HALF, 0, -Math.PI / 2], [0, -HALF, Math.PI], [0, HALF, 0]]) { const m = new THREE.Mesh(wg, fs); m.position.set(x, -0.12, z); m.rotation.y = a; m.renderOrder = 3; scene.add(m); }
+      }
 
       // Frente de cada lahar: partículas repartidas detrás de la punta, sobre el cauce. Los tramos cortos no llevan.
-      const runs = flows.paths.map((f) => { let s = f.s0; const acc = f.p.map((c, i) => (s += i ? Math.hypot(c[0] - f.p[i - 1][0], c[1] - f.p[i - 1][1]) : 0)); return { ...f, acc, y: f.p.map((c) => hAt(c[0], c[1])), yp: hp ? f.p.map((c) => raw(hp, c[0], c[1])) : null }; }).filter((f) => f.p.length > 30);
+      const runs = flows.paths.map((f) => { let s = f.s0; const acc = f.p.map((c, i) => (s += i ? Math.hypot(c[0] - f.p[i - 1][0], c[1] - f.p[i - 1][1]) : 0)); return { ...f, acc, y: f.p.map((c) => Math.max(fr ? 0 : -9, hAt(c[0], c[1]))), yp: hp ? f.p.map((c) => raw(hp, c[0], c[1])) : null }; }).filter((f) => f.p.length > 30);
       const per = small ? 40 : 90, N = runs.length * per;
       if (N) {
         const pos = new THREE.BufferAttribute(new Float32Array(N * 3), 3), kind = new THREE.BufferAttribute(new Float32Array(N * 2), 2), g = keep(new THREE.BufferGeometry()); g.setAttribute('position', pos); g.setAttribute('kind', kind);
@@ -281,7 +297,7 @@ export default function InsideScene(props: InsideProps) {
     function frame(now: number) {
       raf = 0; if (!alive || !visible) return;
       const dt = Math.min(0.05, (now - last) / 1000); last = now; const p = ref.current, s = p.stages[p.stage];
-      if (p.stage !== cur) { cur = p.stage; since = 0; fly = still ? 0.999 : 0; fromC = camera.position.clone(); fromT = controls.target.clone(); }
+      if (p.stage !== cur) { cur = p.stage; since = 0; if (G3.frames && Math.abs(u.uEpoch.value - (s.epoch ?? 4)) > 1.01) u.uEpoch.value = s.epochFrom ?? s.epoch ?? 4; fly = still ? 0.999 : 0; fromC = camera.position.clone(); fromT = controls.target.clone(); }
       if (!p.paused) { clock += dt; since += dt; }
       const k = still ? 1 : 1 - Math.exp(-dt * 2.6), mv = (o: { value: number }, x: number) => { o.value += (x - o.value) * k; };
       if (fly < 1) {
@@ -298,23 +314,25 @@ export default function InsideScene(props: InsideProps) {
       if (++count > 50 && ready) { count = 0; if (slow > 30 && ratio > 0.8) { ratio = Math.max(0.8, ratio * 0.82); renderer.setPixelRatio(ratio); resize(); } }
       const dist = camera.position.distanceTo(controls.target);
       u.uTime.value = clock; u.uCut.value += (p.cut - u.uCut.value) * (still ? 1 : 1 - Math.exp(-dt * 3.2)); if (Math.abs(p.cut - u.uCut.value) < 0.002) u.uCut.value = p.cut;
-      section.position.z = u.uCut.value; u.uR.value = Math.max(0.03, Math.min(0.13, dist * 0.0052));
+      section.position.z = u.uCut.value; if (seaCut) seaCut.position.z = u.uCut.value + 0.001; u.uR.value = Math.max(0.03, Math.min(0.13, dist * 0.0052));
       mv(u.uNight, s.night); mv(u.uPulse, s.pulse); mv(u.uSpine, s.spine ?? 0); mv(u.uAshfall, s.ashfall ?? 0); mv(u.uIce, s.ice ?? 0); mv(u.uVentX, s.ventX ?? 0); ventX = u.uVentX.value;
       if (s.lakeFrom === undefined || still) mv(u.uLake, s.lake); else u.uLake.value = s.lakeFrom + (s.lake - s.lakeFrom) * cycle(since, 9, 3);
       mv(u.uSag, s.lakeFrom !== undefined && s.lakeFrom > s.lake ? 1 : 0); u.uBurst.value = s.burst ? since % s.burst : -1;
       if (s.growFrom === undefined || still) mv(u.uGrow, s.grow ?? 1); else u.uGrow.value = s.growFrom + ((s.grow ?? 1) - s.growFrom) * cycle(since, 11, 4);
       if (s.bulgeFrom === undefined || still) mv(u.uBulge, s.bulge ?? 0); else u.uBulge.value = s.bulgeFrom + ((s.bulge ?? 0) - s.bulgeFrom) * cycle(since, 9, 3);
       // El hundimiento avanza a sacudidas; el llenado y el derrumbe de una ladera, parejos.
-      if (s.epochFrom === undefined || still) { mv(u.uEpoch, s.epoch ?? 2); if (Math.abs(u.uEpoch.value - (s.epoch ?? 2)) < 0.004) u.uEpoch.value = s.epoch ?? 2; }
+      if (s.epochFrom === undefined || still) { const to = s.epoch ?? (G3.frames ? 4 : 2); mv(u.uEpoch, to); if (Math.abs(u.uEpoch.value - to) < 0.004) u.uEpoch.value = to; }
+      else if (G3.frames) { const to = s.epoch ?? 4, run = s.epochRun ?? 12, x = Math.min(1, (since % (run + (s.epochRest ?? 6))) / run); u.uEpoch.value = s.epochFrom + (to - s.epochFrom) * x; }
       else { const sl = (s.epoch ?? 2) <= 1 && G3.epochs?.slide, e = sl ? Math.min(1, (since % 21) / 17) : cycle(since, 13, 4), g = e * 14, q = (s.epoch ?? 2) > 1 || G3.epochs?.slide || G3.epochs?.lava ? e : Math.min(1, (Math.floor(g) + smooth(0.7, 1, g % 1)) / 14); u.uEpoch.value = s.epochFrom + ((s.epoch ?? 2) - s.epochFrom) * q; }
       { const x = u.uEpoch.value; blU.uFront.value = s.blast ? (still ? 6.5 : 8.5 * Math.max(0, (x - 0.2) / 0.8) ** 0.85) : blU.uFront.value; mv(blU.uFade, s.blast ? 1 : 0); }
+      { const w = s.wave; u.uWaveH.value = w && !still ? w.h : 0; if (w) { const T = since % w.every; u.uWave.value = T - w.at; u.uWaveDir.value = w.dir ?? 0; u.uWaveAt.value.set(...w.from); } else u.uWave.value = -1; }
       plU.uFisN.value = s.fissure?.length ?? 0; s.fissure?.slice(0, 6).forEach((q, i) => plU.uFis.value[i].set(...q));
       const top = G3.crater && !G3.crust ? G3.crater.rim - 0.075 : u.uLake.value; if (s.from) { plU.uVent.value.set(...s.from); foU.uFrom.value.set(...s.from); } else { plU.uVent.value.set(0, top, 0); foU.uFrom.value.set(0, u.uLake.value, 0); } mv(plU.uTop, s.plumeKm); mv(plU.uAmt, s.plume); mv(plU.uAsh, s.ash); mv(foU.uTopF, s.fountKm); mv(foU.uAmt, s.fount); mv(u.uGlow, s.fissure ? 0 : 0.6 + 1.6 * s.pulse + 1.4 * s.night);
       u.uSwell.value = s.swell * (0.5 - 0.5 * Math.cos(since * 0.9)); if (lake) { if (!G3.crust) lake.position.y = u.uLake.value + 0.0015; lake.visible = !G3.epochs || u.uEpoch.value < 0.5; }
       const fl = flowOf(s), end = s.flowKm ?? 19, sp = fl === 'lava' ? 0.45 : 0.95; if (fl) { u.uKind.value = KIND[fl]; if (flowSet !== s.flowSet) { flowSet = s.flowSet; pickFlow?.(flowSet); } }
       u.uLahar.value = fl ? Math.min(end, (since * sp) % (end + (s.flowKm ? 4 * sp : 0))) : -1; spray?.(u.uLahar.value);
       mv(bgU.uDeep, p.cut < 4 && s.night < 0.5 && dist > 0.9 ? 1 : 0);
-      hemi.intensity = 1.25 * (1 - 0.86 * u.uNight.value); sun.intensity = 3.0 * (1 - 0.93 * u.uNight.value); const fm = s.fissure?.[s.fissure.length >> 1]; if (fm) fire.position.set(fm[0], fm[1] + 0.8 * s.fountKm, fm[2] + 0.12); else if (G3.epochs && s.from) fire.position.set(s.from[0], s.from[1] + 0.8 * s.fountKm, s.from[2] + 0.12); else if (G3.crust) fire.position.set(0, u.uLake.value + 0.5 * s.fountKm + 0.1, 0.12); fire.intensity = (G3.epochs || G3.crust ? 5 : 34) * (s.burst ? Math.exp(-(since % s.burst) / 1.6) : 1) * foU.uAmt.value * Math.min(1, foU.uTopF.value) * u.uNight.value * (0.85 + 0.15 * Math.sin(clock * 13));
+      hemi.intensity = 1.25 * (1 - 0.86 * u.uNight.value); sun.intensity = 3.0 * (1 - 0.93 * u.uNight.value); const fm = s.fissure?.[s.fissure.length >> 1]; if (fm) fire.position.set(fm[0], fm[1] + 0.8 * s.fountKm, fm[2] + 0.12); else if ((G3.epochs || G3.frames) && s.from) fire.position.set(s.from[0], s.from[1] + 0.8 * s.fountKm, s.from[2] + 0.12); else if (G3.crust) fire.position.set(0, u.uLake.value + 0.5 * s.fountKm + 0.1, 0.12); fire.intensity = (G3.epochs || G3.frames || G3.crust ? 5 : 34) * (s.burst ? Math.exp(-(since % s.burst) / 1.6) : 1) * foU.uAmt.value * Math.min(1, foU.uTopF.value) * u.uNight.value * (0.85 + 0.15 * Math.sin(clock * 13));
       const open = u.uCut.value < 0.4, bs = Math.max(0.0036, Math.min(0.05, dist * 0.0021));
       for (let i = 0; i < NB; i++) {
         const q = seeds[i], deepB = i % 5 < 2, sp = deepB ? 0.035 : 0.055 * (1 + 2.4 * u.uPulse.value), a = (q[0] + clock * sp) % 1;

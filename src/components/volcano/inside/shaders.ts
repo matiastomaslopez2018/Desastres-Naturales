@@ -5,6 +5,7 @@
  */
 import type { Crater, InsideModel } from './models/types';
 import { slideGLSL, slideRun } from './slide';
+import { framesGLSL, framesPaint, seaFrag as sf, seaVert as sv, seaWallFrag as swf } from './frames';
 
 const f = (x: number) => (Number.isInteger(x) ? `${x}.` : String(x));
 
@@ -48,7 +49,9 @@ const height = (m: InsideModel) => `
   ${m.dome ? 'float before(vec2 p){ return texture2D(uH,huv(p)).g; }' : ''}
   ${m.epochs ? `vec3 relief(vec2 p){ vec3 q=texture2D(uH,huv(p)).rgb; float r; ${cratersOf(m).map((c) => `r=length(p-vec2(${c.at.map(f).join(',')})); if(r<${f(c.r)}) q.g=min(q.g, mix(${f(c.floor)},${f(c.rim)},smoothstep(${f(c.r0)},${f(c.r1)},r)));`).join(' ')} return q; }` : ''}
   ${m.epochs?.slide ? `uniform float uBulge; ${slideGLSL(m.epochs.slide)}` : ''}
+  ${m.frames ? `uniform float uEpoch; ${framesGLSL(m.frames)}` : ''}
   float hgt(vec2 p){
+    ${m.frames ? 'return framesH(p);' : ''}
     ${m.epochs?.slide ? 'if(uEpoch<1.){ vec3 o; float mv; return slideH(p,-99.,o,mv); } vec3 qs=relief(p); return uEpoch>1.999?qs.r:mix(qs.b,qs.r,domeG(p));' : m.epochs ? `return ${m.epochs.lava ? 'flood(relief(p),p)' : 'epochs(relief(p))'};` : ''}
     ${m.dome ? 'vec2 q=texture2D(uH,huv(p)).rg; float h=mix(q.g,q.r,grown(p))+spineAt(p), r;' : 'float h=texture2D(uH, huv(p)).r, r;'}
     ${cratersOf(m).map((c) => `r=length(p-vec2(${c.at.map(f).join(',')})); if(r<${f(c.r)}) h=min(h, mix(${f(c.floor)},${f(c.rim)},smoothstep(${f(c.r0)},${f(c.r1)},r)));`).join('\n    ')}
@@ -61,6 +64,9 @@ const OUT = `
   }`;
 
 export const rockVert = 'varying vec3 vP; varying vec3 vN; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*w; }';
+
+/** Mar, con `frames`: superficie y caras del corte. */
+export const seaVert = sv, seaFrag = (m: InsideModel) => sf(NOISE, height(m)), seaWallFrag = (m: InsideModel) => swf(NOISE, height(m));
 
 /** Radio de la pared del cráter a la altura y, y superficie del domo chato: abombada y con borde empinado; al hundirse, el centro baja como un pistón. */
 const wallR = (c: Crater) => `float wallR(float y){ float t=(y-${f(c.floor)})/${f(+(c.rim - c.floor).toFixed(4))}; return ${f(c.r0 + 0.001)}+${f(+(c.r1 - c.r0).toFixed(4))}*(.5+(t-.5)*.68); }`;
@@ -123,7 +129,7 @@ ${m.crust ? `    if(pool){
       #include <colorspace_fragment>
       return; }
     float d=h-p.y;
-    vec3 sp=p; ${m.epochs?.slide ? 'float mvd=0.; if(uEpoch<1.) slideH(p.xz,p.y,sp,mvd);' : ''}
+    vec3 sp=p; ${m.frames ? 'float mvf; sp=srcOf(p,mvf);' : ''}${m.epochs?.slide ? 'float mvd=0.; if(uEpoch<1.) slideH(p.xz,p.y,sp,mvd);' : ''}
     float n1=fbm(sp*.9), n2=fbm(sp*5.+3.), bump=0.;
     vec3 col=strata(sp,n1,n2,px,bump), hotLava=vec3(0.);${m.ember ? '\n    hotLava=ember(sp,n1,n2);' : ''}
 ${m.epochs?.slide ? `    // Magma metido en el cono antes del derrumbe: viaja con los bloques.
@@ -260,15 +266,15 @@ export const bgFrag = `varying vec2 v; uniform float uNight,uDeep; void main(){ 
     gl_FragColor=vec4(mix(mix(d,n,uNight),k,uDeep),1.);${OUT}`;
 
 /** Terreno: se suma al material estándar de three.js. */
-export const terrainPars = (m: InsideModel) => `uniform float uCut,uTime,uLahar,uNight,uGlow,uKind,uAshfall,uIce,uGrow,uPulse; uniform sampler2D uFlow; varying vec3 vW; varying vec2 vG; ${m.epochs?.lava ? epoch(m.epochs) : 'uniform float uEpoch;'} ${NOISE}${m.epochs?.slide ? `uniform float uBulge; varying vec3 vO; float n3x(vec3 p){ return vn(p*vec3(3.,0.,3.)); } ${slideRun(m.epochs.slide)}` : ''}`;
+export const terrainPars = (m: InsideModel) => `uniform float uCut,uTime,uLahar,uNight,uGlow,uKind,uAshfall,uIce,uGrow,uPulse; uniform sampler2D uFlow; varying vec3 vW; varying vec2 vG; ${m.epochs?.lava ? epoch(m.epochs) : m.frames ? height(m) : 'uniform float uEpoch;'} ${NOISE}${m.epochs?.slide ? `uniform float uBulge; varying vec3 vO; float n3x(vec3 p){ return vn(p*vec3(3.,0.,3.)); } ${slideRun(m.epochs.slide)}` : ''}`;
 /** Vértices del terreno que crece: mezcla la altura y la normal de antes y de ahora, y suma la espina. vG = avance y lava nueva (km). */
-export const terrainVertPars = (m: InsideModel) => `varying vec3 vW; varying vec2 vG; ${m.dome ? `attribute float yb; attribute vec3 nb; ${grow(m.dome)}` : ''}${m.epochs ? `attribute float yb,yp; attribute vec3 nb,np; ${epoch(m.epochs)}` : ''}${m.epochs?.slide ? `uniform sampler2D uH; uniform float uBulge; varying vec3 vO; vec2 huv(vec2 p){ return vec2((8.-p.x)/16., (8.-p.y)/16.)*(640./641.)+.5/641.; } vec3 relief(vec2 p){ return texture2D(uH,huv(p)).rgb; } ${slideGLSL(m.epochs.slide)}` : ''}`;
-export const terrainNormal = (m: InsideModel) => (m.epochs?.slide ? `vec3 objectNormal=normal; vec3 so=position; float smv=0., sh=position.y;
+export const terrainVertPars = (m: InsideModel) => `varying vec3 vW; varying vec2 vG; ${m.frames ? height(m) : ''}${m.dome ? `attribute float yb; attribute vec3 nb; ${grow(m.dome)}` : ''}${m.epochs ? `attribute float yb,yp; attribute vec3 nb,np; ${epoch(m.epochs)}` : ''}${m.epochs?.slide ? `uniform sampler2D uH; uniform float uBulge; varying vec3 vO; vec2 huv(vec2 p){ return vec2((8.-p.x)/16., (8.-p.y)/16.)*(640./641.)+.5/641.; } vec3 relief(vec2 p){ return texture2D(uH,huv(p)).rgb; } ${slideGLSL(m.epochs.slide)}` : ''}`;
+export const terrainNormal = (m: InsideModel) => (m.frames ? `float fh=hgt(position.xz); const float ee=.022; vec3 objectNormal=normalize(vec3(hgt(position.xz-vec2(ee,0.))-hgt(position.xz+vec2(ee,0.)),2.*ee,hgt(position.xz-vec2(0.,ee))-hgt(position.xz+vec2(0.,ee))));` : m.epochs?.slide ? `vec3 objectNormal=normal; vec3 so=position; float smv=0., sh=position.y;
   if(uEpoch<1.){ vec3 o2; float m2; sh=slideH(position.xz,-99.,so,smv); slideH(position.xz,sh-.0004,so,m2);
     if(uEpoch<.001&&uBulge<.001) objectNormal=nb; else { const float ee=.022; objectNormal=normalize(vec3(slideH(position.xz-vec2(ee,0.),-99.,o2,m2)-slideH(position.xz+vec2(ee,0.),-99.,o2,m2),2.*ee,slideH(position.xz-vec2(0.,ee),-99.,o2,m2)-slideH(position.xz+vec2(0.,ee),-99.,o2,m2))); } }
   else if(uEpoch<1.999){ float dg=domeG(position.xz); objectNormal=normalize(mix(np,normal,dg)); sh=mix(yp,position.y,dg); }` : m.epochs?.lava ? 'vec3 objectNormal=normalize(uEpoch<1.?mix(nb,np,uEpoch):mix(np,normal,front(position.xz)));' : m.epochs?.cone && !m.epochs.lake ? 'vec3 objectNormal=normalize(uEpoch<1.?mix(nb,np,uEpoch):mix(np,normal,min(1.,uEpoch-1.)));' : m.epochs ? `vec3 objectNormal=uEpoch<1.?normalize(mix(nb,np,uEpoch)):(uEpoch>1.999||position.y<=max(yp,level())?normal:(level()>yp?vec3(0.,1.,0.):np));` : m.dome ? `float gk=grown(position.xz), sk=spineAt(position.xz); vec3 objectNormal=normalize(mix(nb,normal,gk));
   objectNormal=normalize(objectNormal/max(.05,objectNormal.y)-vec3((spineAt(position.xz+vec2(.006,0.))-sk)/.006,0.,(spineAt(position.xz+vec2(0.,.006))-sk)/.006));` : '#include <beginnormal_vertex>');
-export const terrainVert = (m: InsideModel) => (m.epochs?.slide ? `#include <begin_vertex>
+export const terrainVert = (m: InsideModel) => (m.frames ? '#include <begin_vertex>\ntransformed.y=fh; vG=vec2(1.,0.); vW=transformed;' : m.epochs?.slide ? `#include <begin_vertex>
 transformed.y=sh; vW=transformed; vO=uEpoch<1.?so:transformed; vG=vec2(smoothstep(.015,.05,max(yb-yp,abs(position.y-yp)*step(length(position.xz),1.6))),uEpoch<1.?smv:sh-yp);` : m.epochs?.lava ? `#include <begin_vertex>
 transformed.y=flood(vec3(position.y,yb,yp),position.xz); vG=vec2(smoothstep(.004,.016,position.y-yp),uEpoch>1.?transformed.y-yp:0.); vW=transformed;` : m.epochs ? `#include <begin_vertex>
 transformed.y=epochs(vec3(position.y,yb,yp)); vG=vec2(smoothstep(.006,.025,max(abs(position.y-yp),abs(yb-yp))),uEpoch>1.?transformed.y-yp:0.); vW=transformed;` : m.dome ? '#include <begin_vertex>\ntransformed.y=mix(yb,position.y,gk)+sk; vG=vec2(gk,transformed.y-yb); vW=transformed;' : '#include <begin_vertex>\nvG=vec2(1.,0.); vW=position;');
@@ -287,6 +293,7 @@ ${m.dome ? `  // La foto es posterior a la erupción: mientras el domo no termin
   float blk=vn(vW*vec3(75.,60.,75.)), rid=abs(fract((tr+.10*fbm(vW*4.))*13.)-.5)*2., far=clamp(tpx*45.,0.,1.); blk=mix(blk,.5,far); rid=mix(rid,.5,far); vec3 gN=normalize(cross(dFdx(vW),dFdy(vW))); float stp=1.-abs(gN.y);
   vec3 old=vec3(${(m.dome.bare ?? [0.055, 0.075, 0.035]).map(f).join(',')})*(.45+1.1*tn)*(.6+.8*tm)*mix(1.,.62,smoothstep(.45,.62,fbm(vW*6.+9.))); old=mix(old,vec3(.255,.232,.205)*(.45+1.1*tn),smoothstep(.16,.42,stp+.35*(fbm(vW*9.)-.5))*.85); vec3 lav=mix(vec3(.37,.335,.31),vec3(.40,.215,.13),smoothstep(.5,.72,fbm(vW*5.+2.)))*(.40+.55*blk+.35*tn)*(.80+.28*rid);
   tc=mix(tc,mix(old,lav,fresh),zn);` : '  float fresh=0.;'}
+${m.frames ? framesPaint : ''}
 ${m.epochs?.slide ? `  // La foto es de hoy: antes de la erupción se pinta la montaña de mayo de 1980 (bosque, roca y nieve) y, después, el cráter y la ladera arrasada.
   float stp=1.-abs(normalize(cross(dFdx(vW),dFdy(vW))).y), far=clamp(tpx*45.,0.,1.), t1=1.-smoothstep(.985,1.,uEpoch), t2=1.-smoothstep(1.90,1.999,uEpoch);
   float veg=smoothstep(.0,.012,sat.g-sat.r)*(1.-smoothstep(.06,.12,tl)), wat=1.-smoothstep(.006,.016,tl-.35*max(0.,sat.b-sat.r)), on=fbm(vO*vec3(5.,0.,5.)+3.), onf=fbm(vO*42.), blk=mix(vn(vO*vec3(75.,60.,75.)),.5,far);
