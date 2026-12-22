@@ -55,9 +55,10 @@ function Timeline({ lang, list }: { lang: Lang; list: Eruption[] }) {
   );
 }
 
+// El GVP da pares ("Andesite / Basaltic Andesite"): manda la primera roca, sin contar el adjetivo "basaltic".
 const rockKey = (r: string | null) => {
-  const s = (r ?? '').toLowerCase();
-  return /basalt/.test(s) ? 'basalt' : /andesite/.test(s) ? 'andesite' : /dacite/.test(s) ? 'dacite' : /rhyolite/.test(s) ? 'rhyolite' : /trachyte|phonolite/.test(s) ? 'trachyte' : null;
+  const s = (r ?? '').toLowerCase().split('/')[0];
+  return /basalt(?!ic)/.test(s) ? 'basalt' : /andesite/.test(s) ? 'andesite' : /dacite/.test(s) ? 'dacite' : /rhyolite/.test(s) ? 'rhyolite' : /trachyte|phonolite/.test(s) ? 'trachyte' : null;
 };
 
 export async function VolcanoGeology({ lang, v }: { lang: Lang; v: GvpVolcano }) {

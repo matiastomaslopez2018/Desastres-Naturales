@@ -22,6 +22,7 @@ function check(d: VolcanoStudyData) {
     for (const k of a) { used.add(k); if (!d.refs[k]) bad.push(`${where}: la cita ${k} no está en refs`); }
   };
   text('intro', d.intro);
+  if (cites(d.intro.es).length) bad.push('intro: no muestra citas; van en las etapas y secciones');
   d.stages.forEach((s) => { text(`etapa ${s.id}`, s.text, true); if (s.cut < 0 || s.cut > 8) bad.push(`etapa ${s.id}: cut fuera de 0 a 8`); if (Math.hypot(...s.cam.map((x, i) => x - s.target[i])) > 60) bad.push(`etapa ${s.id}: cámara a más de 60 km`); });
   if (new Set(d.stages.map((s) => s.id)).size !== d.stages.length) bad.push('etapas con id repetido');
   d.marks.forEach((k) => { if (!k.text.es || !k.text.en) bad.push('rótulo sin traducir'); for (const i of k.stages) if (!d.stages[i]) bad.push(`rótulo "${k.text.es}": la etapa ${i} no existe`); });

@@ -8,8 +8,8 @@ import { RUIZ_REFS } from './ruizRefs';
 export const RUIZ: VolcanoStudyData = {
   num: 351020, dataUrl: '/data/volcano/nevado-ruiz', model: 'ruiz', imageDate: '2026-12-15', refs: RUIZ_REFS,
   intro: {
-    es: 'El 13 de noviembre de 1985 una erupción chica derritió parte del hielo de este volcán y el barro mató a más de 23.000 personas {pierson90}. Este bloque de 16 × 16 km usa su relieve real, sin exagerar la altura. Recorré las etapas para ver qué hay abajo, cómo se formaron esos ríos de barro y qué hace el volcán hoy.',
-    en: 'On 13 November 1985 a small eruption melted part of this volcano’s ice, and the mud killed more than 23,000 people {pierson90}. This 16 × 16 km block uses its real relief, with no vertical exaggeration. Step through the stages to see what lies below, how those rivers of mud formed and what the volcano is doing today.',
+    es: 'El 13 de noviembre de 1985 una erupción chica derritió parte del hielo de este volcán y el barro mató a más de 23.000 personas. Este bloque de 16 × 16 km usa su relieve real, sin exagerar la altura. Recorré las etapas para ver qué hay abajo, cómo se formaron esos ríos de barro y qué hace el volcán hoy.',
+    en: 'On 13 November 1985 a small eruption melted part of this volcano’s ice, and the mud killed more than 23,000 people. This 16 × 16 km block uses its real relief, with no vertical exaggeration. Step through the stages to see what lies below, how those rivers of mud formed and what the volcano is doing today.',
   },
   stages: [
     {
@@ -24,8 +24,8 @@ export const RUIZ: VolcanoStudyData = {
       id: 'ice', kind: 'schematic', cam: [6.2, 10.6, 13.6], target: [0, 4.1, 0.2], cut: 8, night: 0, pulse: 0.1, lake: 5.0, plumeKm: 0.7, plume: 0.3, ash: 0, fountKm: 0.03, fount: 0, swell: 0, grow: 0, ice: 1,
       name: { es: 'El hielo de 1985', en: 'The ice of 1985' },
       text: {
-        es: 'Antes de la erupción el hielo cubría unos 25 km² {thouret07}. Hoy quedan alrededor de 9 {ordonez24}. En la meseta llegaba a 190 m de espesor, pero en los bordes empinados del norte y del este tenía menos de 30 {thouret07}. La superficie pintada es la publicada; el contorno exacto es un dibujo que sigue la altura.',
-        en: 'Before the eruption the ice covered about 25 km² {thouret07}. Around 9 remain today {ordonez24}. On the plateau it was up to 190 m thick, but on the steep northern and eastern edges it was under 30 {thouret07}. The painted area matches the published one; the exact outline is drawn by following the altitude.',
+        es: 'Antes de la erupción el hielo cubría unos 25 km² {thouret07}. Hoy quedan alrededor de 9 {ordonez24}. En la meseta es grueso: en 2000 todavía medía hasta 190 m. En los bordes empinados tenía menos de 30 {thouret07}. La superficie pintada es la publicada; el contorno exacto es un dibujo que sigue la altura.',
+        en: 'Before the eruption the ice covered about 25 km² {thouret07}. Around 9 remain today {ordonez24}. On the plateau it is thick: in 2000 it still measured up to 190 m. On the steep edges it was under 30 {thouret07}. The painted area matches the published one; the exact outline is drawn by following the altitude.',
       },
     },
     {
@@ -151,7 +151,7 @@ export const RUIZ: VolcanoStudyData = {
       note: { es: 'De noviembre de 1984 a noviembre de 1985.', en: 'From November 1984 to November 1985.' },
       domain: [0, 385], ticks: [[0, 'nov.', 'Nov'], [92, 'feb.', 'Feb'], [181, 'mayo', 'May'], [273, 'ago.', 'Aug'], [365, 'nov.', 'Nov']].map(([at, es, en]) => ({ at: at as number, text: { es: es as string, en: en as string } })),
       rows: [
-        { name: { es: 'Más vapor en la cima {lages24}', en: 'More steam at the summit {lages24}' }, from: 25, to: 377, value: { es: 'desde fines de nov.', en: 'from late Nov' } },
+        { name: { es: 'Más vapor en la cima {lages24}', en: 'More steam at the summit {lages24}' }, from: 25, value: { es: 'fines de nov. de 1984', en: 'late Nov 1984' } },
         { name: { es: 'Primer seminario público sobre el riesgo {garcia17}', en: 'First public seminar on the risk {garcia17}' }, from: 145, value: { es: '26 de marzo', en: '26 March' } },
         { name: { es: 'Explosión de vapor y ceniza, y un lahar chico {garcia17}', en: 'Steam and ash explosion, and a small lahar {garcia17}' }, from: 314, value: { es: '11 de sept.', en: '11 Sept' } },
         { name: { es: 'Mapa preliminar de peligro y 87 charlas {garcia17}', en: 'Preliminary hazard map and 87 talks {garcia17}' }, from: 348, to: 353, value: { es: '15 al 20 de oct.', en: '15 to 20 Oct' } },
