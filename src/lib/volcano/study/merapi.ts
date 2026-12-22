@@ -131,6 +131,6 @@ export const MERAPI: VolcanoStudyData = {
     { date: { es: 'Octubre y noviembre de 2010', en: 'October and November 2010' }, what: { es: 'La más grande en más de un siglo {preece16}.', en: 'The largest in more than a century {preece16}.' } },
     { date: { es: '2012 a 2014', en: '2012 to 2014' }, what: { es: 'Seis explosiones de vapor {darmawan18}.', en: 'Six steam explosions {darmawan18}.' } },
     { date: { es: 'Agosto de 2018 a fines de 2019', en: 'August 2018 to late 2019' }, what: { es: 'Un domo nuevo, chico, que se desmorona todos los días {kelfoun21,gremion22}.', en: 'A new, small dome that crumbles every day {kelfoun21,gremion22}.' } },
-    { date: { es: 'Desde 2020', en: 'Since 2020' }, what: { es: 'Nueva alerta: evacuaron 12 pueblos a menos de 5 km. En 2021 el peligro oficial llegaba a 5 km hacia el sur y el sudoeste {chasanah22}.', en: 'A new alert: 12 villages within 5 km were evacuated. In 2021 the official danger reached 5 km to the south and southwest {chasanah22}.' } },
+    { date: { es: 'Desde 2020', en: 'Since 2020' }, what: { es: 'Nueva alerta: se dispuso evacuar 12 pueblos a menos de 5 km. En 2021 el peligro oficial llegaba a 5 km hacia el sur y el sudoeste {chasanah22}.', en: 'A new alert: 12 villages within 5 km were told to evacuate. In 2021 the official danger reached 5 km to the south and southwest {chasanah22}.' } },
   ],
 };
