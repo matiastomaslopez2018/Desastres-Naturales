@@ -166,9 +166,9 @@ export default function InsideScene(props: InsideProps) {
       const m = new THREE.Points(g, keep(new THREE.ShaderMaterial({ uniforms, vertexShader: v, fragmentShader: f, transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending }))); m.frustumCulled = false; m.renderOrder = order; scene.add(m);
     };
     // Bocas alineadas de una fisura: cada partícula sale de una.
-    const plU = { uFis: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, uFisN: { value: 0 }, uTime: u.uTime, uBurst: u.uBurst, uNight: u.uNight, uScale: { value: 800 }, uTop: { value: st0.plumeKm }, uAmt: { value: st0.plume }, uAsh: { value: st0.ash }, uLife: { value: 16 }, uVent: { value: new THREE.Vector3() }, uWind: { value: new THREE.Vector2(...(G3.wind ?? [-1, 0])) }, map: { value: keep(puff()) } };
+    const plU = { uFis: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, uFisN: { value: 0 }, uTime: u.uTime, uBurst: u.uBurst, uNight: u.uNight, uScale: { value: 800 }, uTop: { value: st0.plumeKm }, uAmt: { value: st0.plume }, uAsh: { value: st0.ash }, uWarm: { value: st0.cold ? 0 : 1 }, uLife: { value: 16 }, uVent: { value: new THREE.Vector3() }, uWind: { value: new THREE.Vector2(...(G3.wind ?? [-1, 0])) }, map: { value: keep(puff()) } };
     const uBig = { value: 1 };
-    let spray: ((head: number) => void) | null = null; let pickFlow: ((k?: string) => void) | null = null, flowSet = P.stages[P.stage].flowSet;
+    let spray: ((head: number) => void) | null = null; let pickFlow: ((k?: string) => void) | null = null, flowSet = P.stages[P.stage].flowSet, flowSize = 1;
     const foU = { uFis: plU.uFis, uFisN: plU.uFisN, uTime: u.uTime, uBurst: u.uBurst, uFrom: { value: new THREE.Vector3() }, uScale: plU.uScale, uAmt: { value: 0 }, uTopF: { value: 0.05 } };
     const bolts = makeBolts(scene, keep); let sheet: ReturnType<typeof makeSheet> | null = null;
     points(small ? 700 : 1500, plU, S.plumeVert, S.plumeFrag, false, 5); points(small ? 2500 : 6000, foU, S.fountVert, S.fountFrag, true, 6);
@@ -259,17 +259,17 @@ export default function InsideScene(props: InsideProps) {
         const pts = new THREE.Points(g, keep(new THREE.ShaderMaterial({ uniforms: { map: plU.map, uScale: plU.uScale, uBig }, vertexShader: S.sprayVert, fragmentShader: S.sprayFrag, transparent: true, depthWrite: false }))); pts.frustumCulled = false; pts.renderOrder = 4; pts.visible = false; scene.add(pts);
         const rnd = (k: number) => { const x = Math.sin(k * 12.9898) * 43758.5453; return x - Math.floor(x); };
         spray = (head) => {
-          const ash = u.uKind.value === KIND.ash; uBig.value = ash ? 4.2 : 1; pts.visible = head > 0 && (ash || u.uKind.value === KIND.mud); if (!pts.visible) return;
+          const ash = u.uKind.value === KIND.ash; uBig.value = ash ? 4.2 * flowSize : 1; pts.visible = head > 0 && (ash || u.uKind.value === KIND.mud); if (!pts.visible) return;
           runs.forEach((f, a) => {
             let i = 1; const Y = f.yp && u.uEpoch.value < 1.5 ? f.yp : f.y, off = f.set !== flowSet;
             for (let b = 0; b < per; b++) {
               const o = a * per + b, r1 = rnd(o + 1), r2 = rnd(o * 1.7 + 5), r3 = rnd(o * 2.3 + 9), s = head - (ash ? 1.5 : 0.45) * ((b / per) ** 1.6) - (ash ? 0.35 * r3 * r3 : 0), far = b / per;
               if (off || s <= f.s0 || s >= f.acc[f.acc.length - 1]) { kind.setY(o, 0); continue; }
               while (i < f.acc.length - 1 && f.acc[i] < s) i++; while (i > 1 && f.acc[i - 1] > s) i--;
-              const t = (s - f.acc[i - 1]) / (f.acc[i] - f.acc[i - 1] || 1), [x0, z0] = f.p[i - 1], [x1, z1] = f.p[i], L = Math.hypot(x1 - x0, z1 - z0) || 1, side = (r1 - 0.5) * (ash ? 0.3 : 0.17) * (f.w ?? 1);
+              const t = (s - f.acc[i - 1]) / (f.acc[i] - f.acc[i - 1] || 1), [x0, z0] = f.p[i - 1], [x1, z1] = f.p[i], L = Math.hypot(x1 - x0, z1 - z0) || 1, side = (r1 - 0.5) * (ash ? 0.3 * flowSize : 0.17) * (f.w ?? 1);
               const hop = Math.abs(Math.sin(clock * (3 + 5 * r2) + r3 * 6.3));
-              pos.setXYZ(o, x0 + (x1 - x0) * t - ((z1 - z0) / L) * side, Y[i - 1] + (Y[i] - Y[i - 1]) * t + (ash ? 0.03 + 0.5 * r2 * far * (0.7 + 0.3 * hop) : 0.012 + 0.055 * hop * (1 - far)), z0 + (z1 - z0) * t + ((x1 - x0) / L) * side);
-              kind.setXY(o, r3 > 0.45 ? 1 : 0, (1 - far) ** 0.7);
+              pos.setXYZ(o, x0 + (x1 - x0) * t - ((z1 - z0) / L) * side, Y[i - 1] + (Y[i] - Y[i - 1]) * t + (ash ? 0.03 * flowSize + 0.5 * flowSize * r2 * far * (0.7 + 0.3 * hop) : 0.012 + 0.055 * hop * (1 - far)), z0 + (z1 - z0) * t + ((x1 - x0) / L) * side);
+              kind.setXY(o, r3 > 0.45 || (ash && flowSize < 1) ? 1 : 0, (1 - far) ** 0.7);
             }
           });
           pos.needsUpdate = kind.needsUpdate = true;
@@ -337,9 +337,9 @@ export default function InsideScene(props: InsideProps) {
       seas.forEach((m) => { m.visible = !s.dry; });
       { const w = s.wave; u.uWaveH.value = w && !still ? w.h : 0; if (w) { const T = since % w.every; u.uWave.value = T - w.at; u.uWaveDir.value = w.dir ?? 0; u.uWaveAt.value.set(...w.from); } else u.uWave.value = -1; }
       plU.uFisN.value = s.fissure?.length ?? 0; s.fissure?.slice(0, 6).forEach((q, i) => plU.uFis.value[i].set(...q));
-      const top = G3.crater && !G3.crust && !G3.acid ? G3.crater.rim - 0.075 : u.uLake.value; if (s.from) { plU.uVent.value.set(...s.from); foU.uFrom.value.set(...s.from); } else { plU.uVent.value.set(0, top, 0); foU.uFrom.value.set(0, u.uLake.value, 0); } mv(plU.uTop, s.plumeKm); mv(plU.uAmt, s.plume); mv(plU.uAsh, s.ash); mv(foU.uTopF, s.fountKm); mv(foU.uAmt, s.fount); mv(u.uGlow, s.fissure || (G3.acid && u.uMag.value < G3.crater!.floor - 0.02) ? 0 : 0.6 + 1.6 * s.pulse + 1.4 * s.night);
+      const top = G3.crater && !G3.crust && !G3.acid ? G3.crater.rim - 0.075 : u.uLake.value; if (s.from) { plU.uVent.value.set(...s.from); foU.uFrom.value.set(...s.from); } else { plU.uVent.value.set(0, top, 0); foU.uFrom.value.set(0, u.uLake.value, 0); } mv(plU.uTop, s.plumeKm); mv(plU.uAmt, s.plume); mv(plU.uAsh, s.ash); plU.uWarm.value = s.cold ? 0 : 1; mv(foU.uTopF, s.fountKm); mv(foU.uAmt, s.fount); mv(u.uGlow, s.fissure || (G3.acid && u.uMag.value < G3.crater!.floor - 0.02) ? 0 : 0.6 + 1.6 * s.pulse + 1.4 * s.night);
       u.uSwell.value = s.swell * (0.5 - 0.5 * Math.cos(since * 0.9)); if (lake) { if (!G3.crust) lake.position.y = u.uLake.value + 0.0015; lake.visible = !G3.epochs || u.uEpoch.value < 0.5; }
-      const fl = flowOf(s), end = s.flowKm ?? 19, sp = fl === 'lava' ? 0.45 : 0.95; if (fl) { u.uKind.value = KIND[fl]; if (flowSet !== s.flowSet) { flowSet = s.flowSet; pickFlow?.(flowSet); } }
+      const fl = flowOf(s), end = s.flowKm ?? 19, sp = fl === 'lava' ? 0.45 : 0.95; if (fl) { u.uKind.value = KIND[fl]; flowSize = s.flowSize ?? 1; if (flowSet !== s.flowSet) { flowSet = s.flowSet; pickFlow?.(flowSet); } }
       u.uLahar.value = fl ? Math.min(end, (since * sp) % (end + (s.flowKm ? 4 * sp : 0))) : -1; spray?.(u.uLahar.value);
       mv(bgU.uDeep, p.cut < 4 && s.night < 0.5 && dist > 0.9 ? 1 : 0);
       hemi.intensity = 1.25 * (1 - 0.86 * u.uNight.value); sun.intensity = 3.0 * (1 - 0.93 * u.uNight.value); const fm = s.fissure?.[s.fissure.length >> 1]; if (fm) fire.position.set(fm[0], fm[1] + 0.8 * s.fountKm, fm[2] + 0.12); else if ((G3.epochs || G3.frames) && s.from) fire.position.set(s.from[0], s.from[1] + 0.8 * s.fountKm, s.from[2] + 0.12); else if (G3.crust) fire.position.set(0, u.uLake.value + 0.5 * s.fountKm + 0.1, 0.12); fire.intensity = (G3.epochs || G3.frames || G3.crust ? 5 : 34) * (s.burst ? Math.exp(-(since % s.burst) / 1.6) : 1) * foU.uAmt.value * Math.min(1, foU.uTopF.value) * u.uNight.value * (0.85 + 0.15 * Math.sin(clock * 13));

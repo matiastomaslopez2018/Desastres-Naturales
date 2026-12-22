@@ -262,7 +262,7 @@ export const crustFrag = `
 
 /** Pluma: cada bocanada nace en el cráter, sube, se abre y el viento la lleva. Todo en la placa de video. */
 export const plumeVert = `
-  attribute vec4 seed; uniform vec3 uVent; uniform vec3 uFis[6]; uniform float uFisN; uniform vec2 uWind; uniform float uTime,uScale,uTop,uAmt,uAsh,uLife,uNight,uBurst; varying float vA; varying vec3 vC; varying float vR;
+  attribute vec4 seed; uniform vec3 uVent; uniform vec3 uFis[6]; uniform float uFisN; uniform vec2 uWind; uniform float uTime,uScale,uTop,uAmt,uAsh,uLife,uNight,uBurst,uWarm; varying float vA; varying vec3 vC; varying float vR;
   void main(){
     // En una explosión suelta todas las bocanadas nacen casi juntas; si no, salen sin pausa.
     float a=fract(seed.x+uTime/uLife), on=1.; if(uBurst>=0.){ a=(uBurst-seed.x*seed.x*7.)/uLife; on=step(0.,a)*step(a,1.); a=clamp(a,0.,1.); } float s=1.-exp(-a*mix(2.6,5.,uAsh)), H=uTop*(.55+.45*seed.w)*s;
@@ -275,7 +275,7 @@ export const plumeVert = `
     vA=on*uAmt*smoothstep(0.,.06,a)*pow(1.-a,mix(1.3,.8,uAsh))*mix(.15,mix(.5,.66,smoothstep(5.,12.,uTop)),uAsh)*step(seed.w*.98,uAmt+.25);
     float l=.62+.38*(sin(th)*.75+.35*(seed.y-.5));
     vec3 st=mix(vec3(.86,.88,.90)*l,vec3(.20,.175,.16)*(.6+.8*l),uAsh); st*=mix(1.,.30,uNight)*mix(1.,.62+.76*fract(seed.w*57.3),smoothstep(5.,12.,uTop));
-    vC=st+vec3(1.7,.32,.04)*uAsh*uNight*(uBurst>=0.?exp(-H*1.1-uBurst*.55)*1.5:exp(-H*.95)*1.1)+vec3(.75,.15,.03)*uNight*(1.-uAsh)*exp(-H*9.); vR=seed.y;
+    vC=st+uWarm*(vec3(1.7,.32,.04)*uAsh*uNight*(uBurst>=0.?exp(-H*1.1-uBurst*.55)*1.5:exp(-H*.95)*1.1)+vec3(.75,.15,.03)*uNight*(1.-uAsh)*exp(-H*9.)); vR=seed.y;
   }`;
 export const plumeFrag = `uniform sampler2D map; varying float vA; varying vec3 vC; varying float vR;
   void main(){ vec2 c=gl_PointCoord-.5; float a=vR*6.28; c=mat2(cos(a),-sin(a),sin(a),cos(a))*c+.5; vec4 t=texture2D(map,c); float k=t.a*vA; if(k<.004) discard; gl_FragColor=vec4(vC*(.55+.6*t.r),k);${OUT}`;

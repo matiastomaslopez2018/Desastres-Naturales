@@ -21,9 +21,10 @@ export type InsideStage = {
   lahar?: boolean;
   /** Qué corre por los cauces de flows.json: barro (igual que `lahar`), lava o una nube ardiente de ceniza y bloques, o agua ácida. */ flow?: 'mud' | 'lava' | 'ash' | 'water';
   /** Si flows.json tiene varios juegos de cauces, cuál usa la etapa. */ flowSet?: string;
-  /** Recorrido en el que se detiene el flujo, en km. */ flowKm?: number;
+  /** Recorrido en el que se detiene el flujo, en km. */ flowKm?: number; /** Tamaño de la nube ardiente para volcanes chicos: 1 si falta, mínimo 0,4. */ flowSize?: number;
   /** El magma sube (o baja) desde esta altura hasta `lake` en unos segundos, y se repite. */ lakeFrom?: number;
   /** Con `acid` en el modelo: altura a la que llega el magma (`magmaFrom` la anima junto con el lago) y cuánto del lago está congelado, 0 a 1. */ magma?: number; magmaFrom?: number; frost?: number;
+  /** De noche, la pluma no brilla abajo: explosión de vapor, sin lava. */ cold?: boolean;
   /** Explosiones sueltas: la pluma y la fuente salen de golpe cada tantos segundos, en vez de sin pausa. */ burst?: number;
   /** Con `dome`: cuánto creció el relieve, de 0 (antes) a 1 (hoy). `growFrom` lo anima. */ grow?: number; growFrom?: number;
   /** Con `dome.spine`: altura de la espina, 0 a 1. */ spine?: number;
