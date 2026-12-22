@@ -39,7 +39,7 @@ export const KILAUEA: VolcanoStudyData = {
       },
     },
     {
-      id: 'lake', kind: 'measured', cam: [-0.75, 2.15, 1.75], target: [0.1, 0.95, -0.05], cut: 8, night: 0.6, pulse: 0.55, lake: 1.0, plumeKm: 0.9, plume: 0.45, ash: 0, fountKm: 0.02, fount: 0.1, swell: 0, epoch: 0,
+      id: 'lake', kind: 'measured', cam: [-0.75, 2.15, 1.75], target: [0.1, 0.95, -0.05], cut: 8, night: 0.42, pulse: 0.55, lake: 1.0, plumeKm: 0.9, plume: 0.45, ash: 0, fountKm: 0.02, fount: 0.1, swell: 0, epoch: 0,
       name: { es: 'El lago de lava, 2008 a 2018', en: 'The lava lake, 2008 to 2018' },
       text: {
         es: 'Durante diez años hubo acá un lago de lava de unos 280 × 200 m {patrick21}. Funcionaba como un medidor: subía y bajaba con la presión del depósito de abajo {patrick21}. En abril de 2018 subió tanto que desbordó sobre el piso del cráter {patrick20}. El relieve de alrededor es medido; el pozo del lago está dibujado redondo, con el tamaño publicado.',
@@ -63,7 +63,7 @@ export const KILAUEA: VolcanoStudyData = {
       },
     },
     {
-      id: 'fountains', kind: 'measured', cam: [-2.3, 1.95, 3.0], target: [0.55, 1.2, 0], cut: 8, night: 0.75, pulse: 1, lake: 1.03, plumeKm: 2.0, plume: 0.55, ash: 0.25, fountKm: 0.36, fount: 1, swell: 0, from: vent, epoch: 2, ventX: 0.86,
+      id: 'fountains', kind: 'measured', cam: [-2.3, 1.95, 3.0], target: [0.55, 1.2, 0], cut: 8, night: 0.55, pulse: 0.55, lake: 1.03, plumeKm: 2.0, plume: 0.45, ash: 0.2, fountKm: 0.36, fount: 1, flow: 'lava', flowKm: 2.6, swell: 0, from: vent, epoch: 2, ventX: 0.86,
       name: { es: 'Fuentes de lava', en: 'Lava fountains' },
       text: {
         es: 'Desde el 23 de diciembre de 2024 la lava sale en episodios de horas, separados por días o semanas {flinders26}. Los chorros van de 40 a 540 m de alto {lynn26}; acá mide unos 360. El episodio 58, del 13 al 14 de diciembre de 2026, duró casi seis horas, llegó a 150 m y cubrió la mitad del piso del cráter {hvo26}.',
@@ -98,8 +98,8 @@ export const KILAUEA: VolcanoStudyData = {
       es: 'La profundidad de los depósitos de magma, la franja del rift y el plano de la base. Se deducen de sismos, movimientos del suelo, gravedad y cristales. El volumen de relleno es una resta nuestra entre dos relieves.',
       en: 'The depth of the magma stores, the rift belt and the plane at the base. They are deduced from earthquakes, ground movement, gravity and crystals. The fill volume is our own subtraction of two surfaces.' } },
     { kind: 'schematic', text: {
-      es: 'La forma de los depósitos, los conductos, las fallas en profundidad, los tipos de roca y su espesor. El depósito del sur está corrido hasta el corte. Entre un relieve medido y el siguiente, el movimiento es una animación. La foto es de 2026, así que en las otras épocas la zona del cráter está pintada.',
-      en: 'The shape of the stores, the conduits, the faults at depth, the rock types and their thickness. The southern store has been moved to the cut. Between one measured surface and the next, the movement is an animation. The photo is from 2026, so in the other periods the crater area is painted.' } },
+      es: 'La forma de los depósitos, los conductos, las fallas en profundidad, los tipos de roca y su espesor. El depósito del sur está corrido hasta el corte. La lava que corre en la última etapa busca el camino más fácil sobre el relieve, no copia un episodio real. Entre un relieve medido y el siguiente, el movimiento es una animación. La foto es de 2026, así que en las otras épocas la zona del cráter está pintada.',
+      en: 'The shape of the stores, the conduits, the faults at depth, the rock types and their thickness. The southern store has been moved to the cut. The lava running in the last stage follows the easiest route over the surface; it does not copy a real episode. Between one measured surface and the next, the movement is an animation. The photo is from 2026, so in the other periods the crater area is painted.' } },
   ],
   sections: [
     { id: 'why', h: { es: 'Por qué hay un volcán ahí', en: 'Why there is a volcano there' }, p: [

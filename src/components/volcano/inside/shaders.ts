@@ -234,8 +234,8 @@ ${m.dome ? `  // La foto es posterior a la erupción: mientras el domo no termin
 ${m.epochs ? `  // La foto es de hoy: en las otras épocas la zona que cambió se pinta. Paredes con capas de lava, derrubios en el pozo y costra negra en la lava nueva.
   float zn=vG.x*(1.-smoothstep(1.97,1.999,uEpoch)), stp=1.-abs(normalize(cross(dFdx(vW),dFdy(vW))).y), lva=smoothstep(.002,.010,vG.y), far=clamp(tpx*45.,0.,1.);
   float bd=mix(vn(vec3(vW.x*3.,vW.y*150.,vW.z*3.)),.5,far*.6), blk=mix(vn(vW*vec3(75.,60.,75.)),.5,far), sal=smoothstep(.56,.74,fbm(vW*vec3(3.,5.,3.)+8.));
-  vec3 flr=mix(vec3(.060,.056,.058),vec3(.105,.088,.080),smoothstep(.35,.65,fbm(vW*5.+3.)))*(.55+.9*tn), wal=mix(vec3(.095,.080,.074),vec3(.235,.165,.125),smoothstep(.30,.72,bd))*(.5+.9*tn), rub=vec3(.185,.160,.142)*(.45+.6*tn+.5*blk);
-  wal=mix(wal,vec3(.40,.35,.24)*(.5+.8*tn),sal*.45); vec3 pn=mix(mix(flr,rub,smoothstep(.05,.6,uEpoch)*.75),wal,smoothstep(.22,.55,stp+.25*(tn-.5)));
+  vec3 flr=mix(vec3(.060,.056,.058),vec3(.105,.088,.080),smoothstep(.35,.65,fbm(vW*5.+3.)))*(.55+.9*tn), wal=mix(vec3(.095,.080,.074),vec3(.235,.165,.125),smoothstep(.30,.72,bd))*(.5+.9*tn), rub=vec3(.118,.100,.090)*(.45+.6*tn+.5*blk);
+  wal=mix(wal,vec3(.34,.29,.20)*(.5+.8*tn),sal*.4); vec3 pn=mix(mix(flr,rub,smoothstep(.05,.6,uEpoch)*.75),wal,smoothstep(.22,.55,stp+.25*(tn-.5)));
   float ck=1.-smoothstep(0.,.055,abs(fbm(vec3(vW.xz*7.,uTime*.03))-.47)); pn=mix(pn,vec3(.032,.029,.031)*(.6+1.1*tn),lva);
   tc=mix(tc,pn,zn);` : ''}
 ${m.ice ? `  // Hielo de otra época: nieve arriba y, hacia el borde, hielo gris con grietas. Se retira cuesta arriba cuando uIce baja.

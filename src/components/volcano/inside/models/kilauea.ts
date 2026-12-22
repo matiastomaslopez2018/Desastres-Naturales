@@ -12,17 +12,17 @@ export const KILAUEA_MODEL: InsideModel = {
     { c: [-0.3, -0.78, 0], hot: 1, s: [0.82, 0.92, 0.85], swell: true },
     { c: [-0.75, -3.0, 0], hot: 0.85, s: [1.55, 0.62, 1.2], swell: true }, { c: [0.35, -3.75, 0], hot: 0.6, s: [1.0, 0.22, 0.8] },
     // Zona de rift este: cuerpos alargados hacia el borde del bloque.
-    { c: [-4.2, -2.35, 0], hot: 0.75, s: [2.1, 0.24, 0.5], tilt: 4 }, { c: [-7.3, -2.2, 0], hot: 0.7, s: [1.5, 0.22, 0.45], tilt: -3 }, { c: [-5.6, -3.2, 0], hot: 0.5, s: [1.8, 0.16, 0.45], tilt: 3 },
+    { c: [-4.2, -2.35, 0], hot: 0.75, s: [2.1, 0.24, 0.5], tilt: 4 }, { c: [-6.75, -2.2, 0], hot: 0.7, s: [1.15, 0.2, 0.45], tilt: -3 }, { c: [-5.6, -3.2, 0], hot: 0.5, s: [1.8, 0.16, 0.45], tilt: 3 },
     { c: [3.6, -2.5, 0], hot: 0.4, s: [1.2, 0.12, 0.35], tilt: -4 },
   ],
   dikes: [
-    { y0: -3.0, y1: -1.2, dx0: -0.55, dx1: -0.3, r: 0.08 }, { y0: -10, y1: -3.3, dx0: -1.0, dx1: -0.7, r: 0.10 }, { y0: -10, y1: -3.8, dx0: 0.9, dx1: 0.4, r: 0.05 },
-    { y0: -2.4, y1: -1.35, dx0: -2.6, dx1: -0.75, r: 0.06 }, { y0: -3.0, y1: -2.4, dx0: -1.9, dx1: -3.2, r: 0.06 }, { y0: -2.3, y1: -2.25, dx0: -5.7, dx1: -6.6, r: 0.06 },
-    { y0: -3.0, y1: -2.5, dx0: 0.4, dx1: 2.9, r: 0.035 },
+    { y0: -3.0, y1: -1.2, dx0: 0, dx1: 0, r: 0.08 }, { y0: -10, y1: -3.3, dx0: 0, dx1: 0, r: 0.10 }, { y0: -10, y1: -3.8, dx0: 1.5, dx1: 0.99, r: 0.05 },
+    { y0: -2.4, y1: -1.35, dx0: -2.42, dx1: -0.75, r: 0.06 }, { y0: -3.0, y1: -2.4, dx0: -1.51, dx1: -3.02, r: 0.06 }, { y0: -2.3, y1: -2.25, dx0: -5.55, dx1: -6.2, r: 0.06 },
+    { y0: -3.0, y1: -2.5, dx0: 0.79, dx1: 3.11, r: 0.035 },
   ],
   pathX: {
-    glsl: 'float k=1.-smoothstep(-.2,.7,y); return k*(-.28+.03*sin(y*6.));',
-    js: (y) => (1 - smooth(-0.2, 0.7, y)) * (-0.28 + 0.03 * Math.sin(y * 6)),
+    glsl: 'float k=1.-smoothstep(-.2,.7,y); return k*(-.28-.6*(1.-smoothstep(-4.,-1.5,y))+.03*sin(y*6.));',
+    js: (y) => (1 - smooth(-0.2, 0.7, y)) * (-0.28 - 0.6 * (1 - smooth(-4, -1.5, y)) + 0.03 * Math.sin(y * 6)),
   },
   crater: { r: 0.17, r0: 0.07, r1: 0.128, floor: 0.78, rim: 1.032 },
   epochs: { fill: [0.52, 1.085] },
@@ -39,7 +39,7 @@ export const KILAUEA_MODEL: InsideModel = {
     bump=0.; vec3 col; float g=dn(p,px), g2=dn(p*3.1+7.,px);
     // El bloque que se hundió en 2018 baja entero: las capas se corren lo mismo que el piso, menos cerca del reservorio.
     vec3 q=relief(p.xz); float sunk=(q.g-q.b)*min(uEpoch,1.), top=mix(q.g,q.b,min(uEpoch,1.)), y=p.y+sunk*smoothstep(-.1,.45,p.y);
-    vec3 lava=vec3(.112,.106,.110), sco=vec3(.150,.090,.066), tef=vec3(.235,.190,.140);
+    vec3 lava=vec3(.104,.098,.102), sco=vec3(.120,.076,.060), tef=vec3(.150,.120,.092);
     float sea=-.35+.55*(n1-.5)+.10*(n2-.5)-.045*abs(p.x), base=-8.2+.05*p.x+.10*(n1-.5);
     if(uEpoch>1.&&p.y>q.b+.002&&q.r-q.b>.015){
       // Lava acumulada desde 2020: tandas casi horizontales.
@@ -47,12 +47,12 @@ export const KILAUEA_MODEL: InsideModel = {
     } else if(y>sea){
       // Coladas finas de basalto; las capas claras son cenizas de los períodos explosivos.
       col=layers(y+.022*abs(p.x)+.03*n1,.026,lava,sco,tef*.8,p,px,bump);
-      float ash=max(1.-smoothstep(.0,.006+px,abs(y-(q.g-.035-.012*n2))),.8*(1.-smoothstep(.0,.008+px,abs(y-(q.g-.115-.02*n1))))); col=mix(col,vec3(.42,.34,.22)*(.5+.75*g),ash*.8);
+      float ash=max(1.-smoothstep(.0,.006+px,abs(y-(q.g-.035-.012*n2))),.8*(1.-smoothstep(.0,.008+px,abs(y-(q.g-.115-.02*n1))))); col=mix(col,vec3(.34,.27,.18)*(.5+.75*g),ash*.7);
     } else if(p.y>base){
       // Bajo el nivel del mar: vidrio volcánico roto y lavas en almohadilla.
       vec2 cp=p.xy*vec2(9.,15.)+p.z*4.+1.4*vec2(vn(p*3.),vn(p*3.+9.)), ci=floor(cp); float d1=9.; for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 o=ci+vec2(float(i),float(j)); d1=min(d1,length(cp-o-vec2(h31(vec3(o,1.)),h31(vec3(o,2.))))); }
-      float pil=clamp(1.2-px*14.,0.,1.), bed=vn(vec3(p.x*.7,(p.y+.06*abs(p.x))*13.,p.z)), rim=smoothstep(.42,.62,d1);
-      vec3 hy=mix(vec3(.115,.098,.070),vec3(.225,.180,.115),smoothstep(.3,.72,bed))*(.45+.95*g), pl=mix(vec3(.090,.092,.090),vec3(.045,.040,.034),rim)*(.6+.8*g);
+      float pil=clamp(1.2-px*14.,0.,1.), bed=.5*vn(vec3(p.x*.5+n1*2.,(p.y+.06*abs(p.x)+.10*n1)*5.,p.z))+.5*vn(vec3(p.x*1.3,(p.y+.06*abs(p.x)+.05*n2)*23.,p.z+4.)), rim=smoothstep(.42,.62,d1);
+      vec3 hy=mix(vec3(.088,.078,.062),vec3(.170,.136,.092),smoothstep(.25,.75,bed))*(.45+.95*g), pl=mix(vec3(.090,.092,.090),vec3(.045,.040,.034),rim)*(.6+.8*g);
       col=mix(hy,mix(vec3(.082)*(.6+.8*g),pl,pil),smoothstep(.47,.57,fbm(p*vec3(.7,2.2,.7)+4.)+.05*(n2-.5))); bump=(g-.5)*.6+.25*pil*(1.-rim);
     } else if(p.y>base-.14){ col=mix(vec3(.30,.27,.22),vec3(.18,.16,.14),vn(vec3(p.x,p.y*70.,2.)))*(.6+.6*g); bump=g-.5; }
     else {

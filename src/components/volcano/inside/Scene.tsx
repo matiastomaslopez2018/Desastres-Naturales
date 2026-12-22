@@ -303,7 +303,7 @@ export default function InsideScene(props: InsideProps) {
       const fl = flowOf(s), end = s.flowKm ?? 19, sp = fl === 'lava' ? 0.45 : 0.95; if (fl) u.uKind.value = KIND[fl];
       u.uLahar.value = fl ? Math.min(end, (since * sp) % (end + (s.flowKm ? 4 * sp : 0))) : -1; spray?.(u.uLahar.value);
       mv(bgU.uDeep, p.cut < 4 && s.night < 0.5 && dist > 0.9 ? 1 : 0);
-      hemi.intensity = 1.25 * (1 - 0.86 * u.uNight.value); sun.intensity = 3.0 * (1 - 0.93 * u.uNight.value); fire.intensity = 34 * foU.uAmt.value * Math.min(1, foU.uTopF.value) * u.uNight.value * (0.85 + 0.15 * Math.sin(clock * 13));
+      hemi.intensity = 1.25 * (1 - 0.86 * u.uNight.value); sun.intensity = 3.0 * (1 - 0.93 * u.uNight.value); if (G3.epochs && s.from) fire.position.set(s.from[0], s.from[1] + 0.8 * s.fountKm, s.from[2] + 0.12); fire.intensity = (G3.epochs ? 5 : 34) * foU.uAmt.value * Math.min(1, foU.uTopF.value) * u.uNight.value * (0.85 + 0.15 * Math.sin(clock * 13));
       const open = u.uCut.value < 0.4, bs = Math.max(0.0036, Math.min(0.05, dist * 0.0021));
       for (let i = 0; i < NB; i++) {
         const q = seeds[i], deepB = i % 5 < 2, sp = deepB ? 0.035 : 0.055 * (1 + 2.4 * u.uPulse.value), a = (q[0] + clock * sp) % 1;

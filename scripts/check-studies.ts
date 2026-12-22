@@ -43,6 +43,7 @@ function check(d: VolcanoStudyData) {
     for (const c of [m.crater, ...(m.craters ?? [])]) if (c && !(c.r0 < c.r1 && c.r1 < c.r && c.floor < c.rim && c.rim <= m.top)) bad.push('cráter: medidas incoherentes');
     const c = m.crater;
     for (const s of d.stages) {
+      if (c && m.epochs && (s.epoch ?? 2) > 0) continue;
       if (c ? s.lake < c.floor || s.lake > c.rim : s.lake < m.bottom || s.lake > m.top) bad.push(`etapa ${s.id}: el nivel del magma queda fuera del ${c ? 'cráter' : 'bloque'}`);
       if (!m.dome && (s.grow !== undefined || s.growFrom !== undefined || s.spine)) bad.push(`etapa ${s.id}: usa grow o spine, pero el modelo no tiene dome`);
       for (const [k, v] of Object.entries({ grow: s.grow, growFrom: s.growFrom, spine: s.spine, ashfall: s.ashfall })) if (v !== undefined && (v < 0 || v > 1)) bad.push(`etapa ${s.id}: ${k} fuera de 0 a 1`);

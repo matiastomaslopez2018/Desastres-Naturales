@@ -4,6 +4,7 @@
  * de celda en celda. Donde dos caminos se juntan queda uno solo, con más caudal. No es un modelo de lahares ni de peligro.
  *   npx tsx scripts/volcano-flows.ts villarrica [radio de salida en km] ["--desde=x,z;x,z"]
  * Con --desde los caminos salen de esos puntos y no del anillo: para una boca en el flanco o un domo que se desborda por un solo lado.
+ * Con --hasta=x,z;x,z la lava queda en un pozo cerrado: va del primer punto de --desde a cada destino por donde menos sube el relieve.
  * Formato: { paths: [{ s0, q, p: [[x, z], …] }] } en km (x al oeste, z al norte), s0 = recorrido previo, q = cuántas salidas junta.
  */
 import { writeFileSync } from 'node:fs';
@@ -11,6 +12,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), from = process.argv.find((a) => a.startsWith('--desde='))?.slice(8).split(';').map((p) => p.split(',').map(Number));
+const goals = process.argv.find((a) => a.startsWith('--hasta='))?.slice(8).split(';').map((p) => p.split(',').map(Number));
 const id = args[0] ?? 'villarrica', R0 = Number(args[1] ?? 1.3), STARTS = 72, SIZE = 16;
 const dir = join(process.cwd(), 'public', 'data', 'volcano', id);
 
@@ -33,14 +35,26 @@ async function main() {
 
   const cell = SIZE / (n - 1), mid = (n - 1) / 2, raw: number[][] = [];
   const starts = from ?? Array.from({ length: STARTS }, (_, a) => { const th = (a / STARTS) * 2 * Math.PI; return [-Math.cos(th) * R0, -Math.sin(th) * R0]; });
-  for (const [x, z] of starts) {
-    let k = Math.round(mid - z / cell) * n + Math.round(mid - x / cell);
+  const at = ([x, z]: number[]) => Math.round(mid - z / cell) * n + Math.round(mid - x / cell);
+  if (from && goals) {
+    // Camino más barato (Dijkstra) desde la boca: subir cuesta mucho, bajar no cuesta nada extra.
+    const cost = new Float64Array(n * n).fill(Infinity), prev = new Int32Array(n * n).fill(-1); cost[at(from[0])] = 0; push([0, at(from[0])]);
+    while (heap.length) {
+      const [c, k] = pop(), i = k % n, j = (k / n) | 0; if (c > cost[k]) continue;
+      for (const [a, b] of D) { const x = i + a, y = j + b, q = y * n + x; if (x < 0 || y < 0 || x >= n || y >= n) continue; const e = c + (a && b ? Math.SQRT2 : 1) + 4 * Math.max(0, h[q] - h[k]); if (e < cost[q]) { cost[q] = e; prev[q] = k; push([e, q]); } }
+    }
+    for (const g of goals) { const p: number[] = []; for (let k = at(g); k >= 0; k = prev[k]) p.push(k); raw.push(p.reverse()); }
+  }
+  for (const c of goals ? [] : starts) {
+    let k = at(c);
     const p = [k]; while ((k = next(k)) >= 0) p.push(k); raw.push(p);
   }
   // Árbol: el camino más largo es el principal y los demás terminan donde lo encuentran.
   raw.sort((a, b) => b.length - a.length);
   const owner = new Map<number, [number, number]>(), out: { s0: number; q: number; cells: number[] }[] = [];
-  for (const p of raw) {
+  // Con destinos todos salen de la misma boca, así que se dejan enteros.
+  if (goals) for (const p of raw) out.push({ s0: 0, q: 1, cells: p });
+  for (const p of goals ? [] : raw) {
     const cells: number[] = []; let hit: [number, number] | undefined;
     for (const k of p) { cells.push(k); hit = owner.get(k); if (hit) break; }
     if (hit) out[hit[0]].q++;
@@ -51,7 +65,7 @@ async function main() {
     let p = o.cells.map((k) => [(mid - (k % n)) * cell, (mid - ((k / n) | 0)) * cell]);
     // Suavizado: quita los escalones de la grilla sin salir del cauce.
     for (let r = 0; r < 3; r++) p = p.map((c, i) => (i && i < p.length - 1 ? [(p[i - 1][0] + 2 * c[0] + p[i + 1][0]) / 4, (p[i - 1][1] + 2 * c[1] + p[i + 1][1]) / 4] : c));
-    return { s0: o.s0, q: o.q, p: p.filter((_, i) => i % 2 === 0 || i === p.length - 1).map((c) => c.map((x) => Math.round(x * 1000) / 1000)) };
+    return { s0: o.s0, q: o.q, p: p.filter((_, i) => goals || i % 2 === 0 || i === p.length - 1).map((c) => c.map((x) => Math.round(x * 1000) / 1000)) };
   });
   // Los cauces largos que juntan una sola salida no llevarían caudal: se descartan.
   const keep = paths.filter((p) => from || p.q > 1 || p.p.length < 60), s = JSON.stringify({ paths: keep }); writeFileSync(join(dir, 'flows.json'), s);
