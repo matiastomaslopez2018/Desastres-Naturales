@@ -74,7 +74,9 @@ export default function InsideScene(props: InsideProps) {
   ref.current = props;
 
   useEffect(() => {
-    const el = wrap.current!, marksEl = box.current!, P = ref.current, G3 = MODELS[P.model], { top: TOP, bottom: BOTTOM, bodies: BODIES } = G3, pathX = G3.pathX.js;
+    const el = wrap.current!, marksEl = box.current!, P = ref.current, found = MODELS[P.model];
+    if (!found) { P.onFail(); return; }
+    const G3 = found, { top: TOP, bottom: BOTTOM, bodies: BODIES } = G3, pathX = G3.pathX.js;
     const small = el.clientWidth < 700 || matchMedia('(pointer: coarse)').matches, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: small, powerPreference: 'high-performance' }); } catch { P.onFail(); return; }

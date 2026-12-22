@@ -21,7 +21,10 @@
     "verify-quake": "tsx scripts/verify-gmpe.ts && tsx scripts/verify-waves.ts && tsx scripts/verify-okada.ts",
     "volcano-data": "tsx scripts/volcano-data.ts",
     "tsunami-data": "tsx scripts/tsunami-data.ts",
-    "etopo": "tsx scripts/etopo.ts"
+    "etopo": "tsx scripts/etopo.ts",
+    "volcano-block": "tsx scripts/volcano-block.ts",
+    "volcano-flows": "tsx scripts/volcano-flows.ts",
+    "check-studies": "tsx scripts/check-studies.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.135.0",

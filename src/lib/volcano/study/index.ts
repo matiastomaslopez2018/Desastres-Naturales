@@ -1,7 +1,9 @@
 import type { VolcanoStudyData } from './types';
 
 /** Volcanes con estudio propio, por número del Smithsonian. Cada archivo se carga solo en su ficha. */
-const STUDIES: Record<number, () => Promise<VolcanoStudyData>> = {
+const STUDIES: Record<number, () => Promise<VolcanoStudyData | null>> = {
   357120: () => import('./villarrica').then((m) => m.VILLARRICA),
+  211060: () => import('./etna').then((m) => m.ETNA),
 };
-export const getStudy = async (num: number) => STUDIES[num]?.() ?? null;
+export const STUDY_NUMS = Object.keys(STUDIES).map(Number);
+export const getStudy = async (num: number) => (await STUDIES[num]?.()) ?? null;

@@ -1,0 +1,58 @@
+/*
+ * Controla los estudios de volcanes antes de integrarlos: citas, idiomas, archivos, encuadres y geometría.
+ *   npx tsx scripts/check-studies.ts          (o: npm run check-studies)
+ * Sale con error si algo no cumple docs/estudios/VOLCANES.md.
+ */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { MODELS } from '../src/components/volcano/inside/models';
+import { getStudy, STUDY_NUMS } from '../src/lib/volcano/study';
+import type { Bi, VolcanoStudyData } from '../src/lib/volcano/study/types';
+
+const cites = (s: string) => [...s.matchAll(/\{([a-z0-9,]+)\}/g)].flatMap((m) => m[1].split(','));
+
+function check(d: VolcanoStudyData) {
+  const bad: string[] = [], m = MODELS[d.model], used = new Set<string>();
+  const text = (where: string, b: Bi, needsCite = false) => {
+    if (!b.es || !b.en) bad.push(`${where}: falta un idioma`);
+    const a = cites(b.es), e = cites(b.en);
+    if ([...a].sort().join() !== [...e].sort().join()) bad.push(`${where}: las citas no coinciden entre idiomas (${a} / ${e})`);
+    if (/[{}]/.test(b.es.replace(/\{[a-z0-9,]+\}/g, '')) || /[{}]/.test(b.en.replace(/\{[a-z0-9,]+\}/g, ''))) bad.push(`${where}: cita mal escrita`);
+    if (needsCite && !a.length) bad.push(`${where}: sin cita`);
+    for (const k of a) { used.add(k); if (!d.refs[k]) bad.push(`${where}: la cita ${k} no está en refs`); }
+  };
+  text('intro', d.intro);
+  d.stages.forEach((s) => { text(`etapa ${s.id}`, s.text, true); if (s.cut < 0 || s.cut > 8) bad.push(`etapa ${s.id}: cut fuera de 0 a 8`); if (Math.hypot(...s.cam.map((x, i) => x - s.target[i])) > 60) bad.push(`etapa ${s.id}: cámara a más de 60 km`); });
+  if (new Set(d.stages.map((s) => s.id)).size !== d.stages.length) bad.push('etapas con id repetido');
+  d.marks.forEach((k) => { if (!k.text.es || !k.text.en) bad.push('rótulo sin traducir'); for (const i of k.stages) if (!d.stages[i]) bad.push(`rótulo "${k.text.es}": la etapa ${i} no existe`); });
+  d.sections.forEach((s) => {
+    if (!s.p.some((p) => cites(p.es).length)) bad.push(`sección ${s.id}: sin ninguna cita`);
+    s.p.forEach((p, i) => text(`sección ${s.id}, párrafo ${i + 1}`, p));
+    s.charts?.forEach((g) => g.rows.forEach((r) => { text(`gráfico "${g.title.es}", fila "${r.name.es}"`, r.name, true); if (r.from < g.domain[0] || (r.to ?? r.from) > g.domain[1] || (r.to ?? r.from) < r.from) bad.push(`gráfico "${g.title.es}": rango fuera del eje en "${r.name.es}"`); }));
+  });
+  d.eruptions.forEach((e) => text(`erupción ${e.date.es}`, e.what, true));
+  for (const k of ['measured', 'inferred', 'schematic']) if (!d.basis.some((b) => b.kind === k)) bad.push(`falta aclarar qué es "${k}" en basis`);
+  for (const [k, r] of Object.entries(d.refs)) { if (!/^https:\/\//.test(r.url)) bad.push(`ref ${k}: url sin https`); if (!used.has(k)) bad.push(`ref ${k}: no se cita`); }
+  for (const f of ['block.json', 'block.png', 'block.jpg', ...(d.stages.some((s) => s.lahar) ? ['flows.json'] : [])]) if (!existsSync(join(process.cwd(), 'public', d.dataUrl, f))) bad.push(`falta ${d.dataUrl}/${f}`);
+  if (!m) bad.push(`el modelo "${d.model}" no existe`);
+  else {
+    m.bodies.forEach((b, i) => { if (b.c[1] - b.s[1] < m.bottom || b.c[1] + b.s[1] > m.top || Math.abs(b.c[0]) + b.s[0] > 8 || Math.abs(b.c[2]) + b.s[2] > 8) bad.push(`cuerpo de magma ${i}: se sale del bloque`); if (b.s.some((x) => x <= 0)) bad.push(`cuerpo de magma ${i}: semieje no positivo`); });
+    m.dikes.forEach((k, i) => { if (k.y0 >= k.y1 || k.y0 < m.bottom) bad.push(`dique ${i}: alturas inválidas`); });
+    if (!/vec3 strata\(/.test(m.strata) || !/float melt\(/.test(m.strata)) bad.push('strata debe definir strata() y melt()');
+    const c = m.crater; if (!(c.r0 < c.r1 && c.r1 < c.r && c.floor < c.rim && c.rim <= m.top)) bad.push('cráter: medidas incoherentes');
+    for (const s of d.stages) if (s.lake < c.floor || s.lake > c.rim) bad.push(`etapa ${s.id}: el nivel del lago queda fuera del cráter`);
+  }
+  return bad;
+}
+
+async function main() {
+  let fail = 0;
+  for (const n of STUDY_NUMS) {
+    const d = await getStudy(n); if (!d) { console.log(`${n}: reservado, sin estudio todavía`); continue; }
+    const bad = check(d); fail += bad.length;
+    console.log(`${n} ${d.model}: ${d.stages.length} etapas, ${Object.keys(d.refs).length} fuentes (${Object.values(d.refs).filter((r) => r.read === 'full').length} leídas completas), ${bad.length ? `${bad.length} problemas` : 'todo en orden'}`);
+    bad.forEach((b) => console.log('  -', b));
+  }
+  if (fail) process.exit(1);
+}
+void main();
