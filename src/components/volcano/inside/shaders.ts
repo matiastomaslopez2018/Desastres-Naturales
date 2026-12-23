@@ -238,6 +238,17 @@ export const acidFrag = (c: Crater) => `
     col*=mix(1.,.14,uNight); if(uMag>${f(c.floor)}){ float cz=fbm(vec3(p*60.,t*.3)); col=mix(vec3(.10,.012,.002),vec3(2.6,.62,.06),smoothstep(.35,.62,cz)); }
     gl_FragColor=vec4(col,1.);${OUT}`;
 
+/** Lago de otro cráter: agua quieta de un color dado, con manchas y reflejo del sol. */
+export const poolFrag = `
+  varying vec3 vP; uniform float uTime,uCut,uNight; uniform vec3 uSun,uCol; ${NOISE}
+  void main(){
+    if(vP.z>uCut+.0005) discard;
+    vec2 p=vP.xz; float t=uTime, a=vn(vec3(p*120.+vec2(t*.5,t*.3),1.)), b=vn(vec3(p*230.-vec2(t*.6,-t*.4),4.));
+    vec3 N=normalize(vec3((a-.5)*.35,1.,(b-.5)*.35)); float sp=pow(max(0.,dot(reflect(-uSun,N),normalize(cameraPosition-vP))),60.);
+    vec3 col=uCol*(.72+.56*fbm(vec3(p*24.,t*.03)));
+    col=(col*(vec3(.62,.70,.82)*.55+vec3(1.,.92,.80)*1.1*max(0.,dot(N,uSun)))+vec3(1.,.95,.85)*sp*.4)*mix(1.,.14,uNight);
+    gl_FragColor=vec4(col,1.);${OUT}`;
+
 /** Domo chato en el fondo del cráter: bloques oscuros, crestas y grietas en anillo con brasa. */
 export const crustVert = (c: Crater) => `varying vec3 vP; varying float vQ; uniform float uLake; ${NOISE}${crustTop(c)}
   void main(){ float R=wallR(uLake)+.002; vec3 q=vec3(position.x*R,0.,position.z*R); q.y=crustTop(q.xz)+.0008; vQ=length(position.xz); vP=q; gl_Position=projectionMatrix*viewMatrix*vec4(q,1.); }`;

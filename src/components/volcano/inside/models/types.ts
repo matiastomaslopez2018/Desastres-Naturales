@@ -25,6 +25,8 @@ export type InsideModel = {
   /** Paredes del cráter tallado claras, aclaradas por los gases, en vez de rojizas. */ paleWall?: boolean;
   /** Otros cráteres abiertos, cada uno en su lugar (x, z), tallados igual que el principal. */
   craters?: (Crater & { at: [number, number] })[];
+  /** Lagos de otros cráteres que ya están en el relieve: lugar (x, z), radio, altura del agua y color. Se ven en las etapas con `pools`; el terreno les da la orilla. */
+  pools?: { at: [number, number]; r: number; y: number; color: [number, number, number] }[];
   /**
    * Relieve que crece: usa `before.png` (volcano-block --antes). `r` = radio que cambia. La etapa decide cuánto creció con `grow`.
    * `spine` es una espina de lava sólida en x = z = 0: radio y alto. `bare` = color del suelo anterior a la erupción (la foto es posterior).
