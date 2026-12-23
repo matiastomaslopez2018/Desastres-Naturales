@@ -1,3 +1,4 @@
+import { VOLCANOES } from '@/lib/volcano/presets';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
@@ -380,7 +381,10 @@ export async function Tsunami({ lang }: { lang: Lang }) {
 /* ───────────── Ficha de volcán (/es/volcanes/etna) ───────────── */
 
 /** El GVP archiva algunos nombres al revés ("Ruiz, Nevado del"): en la ficha van en su orden natural. */
-const volcanoName = (t: string) => t.replace(/^([^,]+), (.+)$/, '$2 $1');
+const plain = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const gvpOrder = (t: string) => t.replace(/^([^,]+), (.+)$/, '$2 $1');
+/** Y le faltan tildes a varios (Purace): se toma el nombre del simulador si es el mismo, letra por letra. */
+const volcanoName = (t: string) => { const n = gvpOrder(t), p = VOLCANOES.find((v) => plain(v.name) === plain(n)); return p?.name ?? n; };
 
 export async function volcanoMeta(lang: Lang, slug: string): Promise<Metadata> {
   const v = (await volcanoIndex()).bySlug.get(slug);

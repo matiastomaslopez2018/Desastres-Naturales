@@ -5,8 +5,6 @@ import { PURACE_REFS } from './puraceRefs';
  * Puracé por dentro: etapas del modelo 3D, texto y fuentes. Cada dato lleva su cita entre llaves.
  * El hilo: no es un volcán suelto, es la punta de una fila de quince, y hoy se mueven tres a la vez.
  */
-const QUIET = { plumeKm: 0.3, plume: 0, ash: 0, fountKm: 0.03, fount: 0, swell: 0 } as const;
-
 export const PURACE: VolcanoStudyData = {
   num: 351060, dataUrl: '/data/volcano/purace', model: 'purace', imageDate: '2026-06-11', photoZoom: 1.3, refs: PURACE_REFS,
   intro: { es: 'Está en el sur de Colombia, cerca de Popayán, y es el más activo de una fila de quince volcanes que casi se tocan. El 26 de mayo de 1949 una explosión mató a 16 estudiantes que habían subido a conocerlo. Desde fines de 2025 larga ceniza muy seguido y el suelo se hincha de a poco. Este bloque de 16 × 16 km muestra el terreno medido por satélite. La altura no está exagerada.', en: 'It is in southern Colombia, near Popayán, and it is the most active in a row of fifteen volcanoes that almost touch one another. On 26 May 1949 an explosion killed 16 students who had climbed up to see it. Since late 2025 it has been releasing ash very often, and the ground is slowly swelling. This 16 × 16 km block shows the ground as measured by satellite. The height is not exaggerated.' },

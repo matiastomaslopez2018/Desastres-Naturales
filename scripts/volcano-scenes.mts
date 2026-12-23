@@ -1,7 +1,12 @@
+/*
+ * Busca los días más despejados de Sentinel-2 sobre un volcán y arma una hoja con los 20 mejores recuadros de 16 × 16 km, para elegir la foto a ojo.
+ *   npx tsx scripts/volcano-scenes.mts <lon> <lat> <salida.jpg> <nubes máximas de la tesela, %> <desde, AAAA-MM-DD>
+ */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { fromUrl } from 'geotiff'; import sharp from 'sharp';
 const [lon,lat,out,maxc,from]=[+process.argv[2],+process.argv[3],process.argv[4],+process.argv[5],process.argv[6]];
-const r=0.075; let feats:any[]=[];let body:any={collections:['sentinel-2-c1-l2a'],bbox:[lon-r,lat-r,lon+r,lat+r],datetime:`${from}T00:00:00Z/2026-12-23T00:00:00Z`,limit:250,query:{'eo:cloud_cover':{lt:maxc}},sortby:[{field:'properties.eo:cloud_cover',direction:'asc'}]};
-const j:any=await (await fetch('https://earth-search.aws.element84.com/v1/search',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})).json(); feats=j.features;
+const r=0.075; const body:any={collections:['sentinel-2-c1-l2a'],bbox:[lon-r,lat-r,lon+r,lat+r],datetime:`${from}T00:00:00Z/${new Date().toISOString().slice(0,10)}T00:00:00Z`,limit:250,query:{'eo:cloud_cover':{lt:maxc}},sortby:[{field:'properties.eo:cloud_cover',direction:'asc'}]};
+const j:any=await (await fetch('https://earth-search.aws.element84.com/v1/search',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})).json(); const feats:any[]=j.features;
 console.log(j.numberMatched??j.context?.matched, feats.length);
 const a=6378137,e2=0.00669438;
 const utm=(lo:number,la:number,z:number)=>{const l=(lo-((z-1)*6-177))*Math.PI/180,p=la*Math.PI/180,n=a/Math.sqrt(1-e2*Math.sin(p)**2),A=l*Math.cos(p);const M=a*((1-e2/4-3*e2*e2/64)*p-(3*e2/8+3*e2*e2/32)*Math.sin(2*p));return [500000+.9996*n*(A+A**3/6),.9996*(M+n*Math.tan(p)*A*A/2)+(la<0?1e7:0)]};
