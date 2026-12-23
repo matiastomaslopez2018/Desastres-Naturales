@@ -132,8 +132,8 @@ export default function InsideScene(props: InsideProps) {
     for (const [x, z, a] of [[HALF, 0, Math.PI / 2], [-HALF, 0, -Math.PI / 2], [0, -HALF, Math.PI], [0, HALF, 0]]) { const m = new THREE.Mesh(wall, mSide); m.position.set(x, cy, z); m.rotation.y = a; scene.add(m); }
 
     // Cuerpos de magma en relieve y los diques que los conectan.
-    const magma = (hot: number, scale: number, oct: number, swell: { value: number } = { value: 0 }) => keep(new THREE.ShaderMaterial({
-      uniforms: { uTime: u.uTime, uCut: u.uCut, uHot: { value: hot }, uScale: { value: scale }, uSwell: swell }, defines: defs(oct), vertexShader: S.magmaVert, fragmentShader: S.magmaFrag }));
+    const magma = (hot: number, scale: number, oct: number, swell: { value: number } = { value: 0 }, z = 0) => keep(new THREE.ShaderMaterial({
+      uniforms: { uTime: u.uTime, uCut: u.uCut, uHot: { value: hot }, uScale: { value: scale }, uSwell: swell, uZ: { value: z } }, defines: defs(oct), vertexShader: S.magmaVert, fragmentShader: S.magmaFrag }));
     const ico = keep(new THREE.SphereGeometry(1, small ? 48 : 96, small ? 28 : 56));
     BODIES.forEach((b, k) => {
       const g = keep(ico.clone()), p = g.attributes.position as THREE.BufferAttribute;
@@ -142,7 +142,7 @@ export default function InsideScene(props: InsideProps) {
         p.setXYZ(i, x * f * b.s[0], y * f * b.s[1], z * f * b.s[2]);
       }
       g.computeVertexNormals();
-      const mesh = new THREE.Mesh(g, magma(b.swell ? 0.72 : 0.45 + 0.35 * b.hot, b.swell ? 2.2 : 1.5, 5, b.swell ? u.uSwell : undefined)); mesh.position.set(...b.c); mesh.rotation.z = ((b.tilt ?? 0) * Math.PI) / 180; scene.add(mesh);
+      const mesh = new THREE.Mesh(g, magma(b.swell ? 0.72 : 0.45 + 0.35 * b.hot, b.swell ? 2.2 : 1.5, 5, b.swell ? u.uSwell : undefined, b.c[2])); mesh.position.set(...b.c); mesh.rotation.z = ((b.tilt ?? 0) * Math.PI) / 180; scene.add(mesh);
     });
     for (const { y0, y1, dx0, dx1, r } of G3.dikes) {
       const pts = Array.from({ length: 9 }, (_, i) => { const t = i / 8, y = y0 + (y1 - y0) * t; return new THREE.Vector3(pathX(y) + dx0 + (dx1 - dx0) * t + 0.08 * Math.sin(i * 1.9 + y0), y, 0); });

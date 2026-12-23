@@ -183,9 +183,9 @@ ${m.dome ? `    // Lava nueva del domo: vidrio volcánico con bandas de flujo qu
 export const magmaVert = `varying vec3 vP; varying vec3 vN; varying vec3 vV; uniform float uSwell;
   void main(){ vec3 q=position*(1.+uSwell); vec4 w=modelMatrix*vec4(q,1.); vP=w.xyz; vN=normalize(normalMatrix*normal); vec4 m=viewMatrix*w; vV=normalize(-m.xyz); gl_Position=projectionMatrix*m; }`;
 export const magmaFrag = `
-  varying vec3 vP; varying vec3 vN; varying vec3 vV; uniform float uTime,uHot,uCut,uScale; ${NOISE}
+  varying vec3 vP; varying vec3 vN; varying vec3 vV; uniform float uTime,uHot,uCut,uScale,uZ; ${NOISE}
   void main(){
-    if(uCut>1.6) discard;
+    if(abs(uCut-uZ)>1.6) discard;
     vec3 p=vP*uScale; float t=uTime*.05;
     vec3 w=vec3(fbm(p*1.1+vec3(0.,-t,0.)),fbm(p*1.1+vec3(5.,-t*1.3,2.)),fbm(p*1.1+9.)); float f=fbm(p*1.5+1.9*w+vec3(0.,-t*1.5,0.));
     float cr=vn(p*15.); float plate=smoothstep(.40,.62,f+.12*(cr-.5)+(uHot-.6)*.22);

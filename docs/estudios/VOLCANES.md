@@ -41,6 +41,7 @@ En el modelo (`InsideModel`):
   Con `frames.photo: true` la isla usa la foto y solo se pinta lo que cambió de forma (Stromboli, `scripts/stromboli-relief.ts`, fondo de EMODnet); `frames.deep` es la profundidad del mar en los bordes. En una etapa, `dry: true` saca el agua.
 - `ember: true`: `strata` trae también `ember(p, n1, n2)`, el brillo de un magma dibujado en las capas.
 - `shift` en el modelo y `ventX` en la etapa: corren la parte alta del conducto. `wind`: hacia dónde va la pluma.
+- Un cuerpo de magma puede estar fuera del corte del cráter: con `c: [x, y, 6]` se ve en las etapas con `cut: 6`. `sheet.dive` hace que la lámina suba en diagonal desde un depósito corrido (ver Sabancaya).
 - Si el corte tiene que mirar para otro lado, se gira el relieve al generarlo y se aclara en `intro` y en el modelo. En Santa Helena x va hacia el sur y z hacia el oeste.
 
 En cada etapa (`InsideStage`):

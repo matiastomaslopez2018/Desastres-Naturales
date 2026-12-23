@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 
-export type Sheet = { /** Ramas: puntos (x, z) desde el cráter hacia afuera. */ paths: [number, number][][]; /** Profundidad del borde de arriba y alto de la lámina, en km. */ top: number; tall: number; /** Recorrido que se muestra, en km. */ reach: number };
+export type Sheet = { /** Ramas: puntos (x, z) desde el cráter hacia afuera. */ paths: [number, number][][]; /** Profundidad del borde de arriba y alto de la lámina, en km. */ top: number; tall: number; /** Recorrido que se muestra, en km. */ reach: number; /** Cuántos km más hondo va al salir y al llegar, para magma que sube en diagonal. */ dive?: [number, number] };
 
 const vert = 'attribute vec2 a; varying vec2 v; varying float vY; void main(){ v=a; vY=position.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }';
 const frag = `varying vec2 v; varying float vY; uniform float uTime,uFront,uShow,uTop,uTall;
@@ -29,8 +29,8 @@ export function makeSheet(s: Sheet, ground: (x: number, z: number) => number, uT
   for (const path of s.paths) {
     const curve = new THREE.CatmullRomCurve3(path.map(([x, z]) => new THREE.Vector3(x, 0, z))), len = curve.getLength(), pos: number[] = [], a: number[] = [], ix: number[] = [];
     // El borde de arriba se suaviza para que no copie cada cono del terreno.
-    const gy = Array.from({ length: N + 1 }, (_, i) => { const p = curve.getPointAt(i / N); return ground(p.x, p.z); }), top = gy.map((_, i) => { const q = gy.slice(Math.max(0, i - 7), i + 8); return q.reduce((t, y) => t + y, 0) / q.length; }), deep = s.top + s.tall;
-    for (let i = 0; i <= N; i++) { const p = curve.getPointAt(i / N); for (let j = 0; j <= M; j++) { pos.push(p.x, top[i] - deep * (j / M), p.z); a.push((i / N) * len, deep * (j / M)); if (i < N && j < M) { const k = i * (M + 1) + j; ix.push(k, k + 1, k + M + 1, k + 1, k + M + 2, k + M + 1); } } }
+    const gy = Array.from({ length: N + 1 }, (_, i) => { const p = curve.getPointAt(i / N); return ground(p.x, p.z); }), top = gy.map((_, i) => { const q = gy.slice(Math.max(0, i - 7), i + 8); return q.reduce((t, y) => t + y, 0) / q.length; }), deep = s.top + s.tall, [d0, d1] = s.dive ?? [0, 0];
+    for (let i = 0; i <= N; i++) { const p = curve.getPointAt(i / N); for (let j = 0; j <= M; j++) { pos.push(p.x, top[i] - deep * (j / M) - d0 - (d1 - d0) * (i / N), p.z); a.push((i / N) * len, deep * (j / M)); if (i < N && j < M) { const k = i * (M + 1) + j; ix.push(k, k + 1, k + M + 1, k + 1, k + M + 2, k + M + 1); } } }
     const g = keep(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('a', new THREE.Float32BufferAttribute(a, 2)); g.setIndex(ix);
     const m = new THREE.Mesh(g, mat); m.renderOrder = 4; m.frustumCulled = false; group.add(m);
   }
