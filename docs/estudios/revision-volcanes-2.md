@@ -65,3 +65,46 @@ Rutas: estudio `src/lib/volcano/study/popocatepetl.ts`, refs `popocatepetlRefs.t
 
 Ciencia reciente adicional, de carácter preliminar: [LACSC 2026 p.154](https://lacsc2026.enesmorelia.unam.mx/docs/libro_resumenes_LACSC2026.pdf#page=154) abstract S15-05 usa catálogo ML y tomografía 2019–24 hasta ~18 km de resolución y dos anomalías Vp/Vs altas interpretadas como mush, separadas por dominio fracturado. No es artículo revisado por pares ni fuente de una forma/centro exacto. No sustituir automáticamente el paper 2024. La revisión de magma 2020 ya acierta en temperaturas e indica que son cristales y líquido; conservar. No pude verificar íntegramente el artículo ni recuperar grilla tomográfica autorizada, por lo que no propongo coordenadas falsas ni dibujo a partir de una noticia.
 
+## 6. Villarrica — lahares de 2015 frente a GA43 (anexo al pedido)
+
+**Fuentes consultadas.** [Vera, Flores y Bono (2025), GA43, Sernageomin](https://www.sernageomin.cl/wp-content/uploads/2025/12/GA43_PeligrosSectorNorteVolcanVillarrica_mapa.pdf): descargué el PDF, leí selección de texto (pp. 10–13, 23–24, 29–31, 44 y anexo II tabla 6), examiné visualmente Figs. 3A y 13. No leí íntegramente sus 101 páginas. Confirma los cuatro cauces de 2015 en p.24, y en p.81 tabula valores de tres; Turbio consta en el relato de p.24 aunque no tenga fila propia en esa tabla. [Estudio Fundado de Riesgos, actualización PRC Pucón, p.35 Fig.11](https://municipalidadpucon.cl/oldweb/web2010/para%20descarga/Plan%20regulador/ConsultaPublica/InformeAmbientalAnteproyecto/Estudio_Fundado_Riesgos_Proteccion_Ambiental.pdf#page=35), mapa de trayectorias de Vera (2018) reproducido en documento municipal, descargado y leído en esa página, figura inspeccionada visualmente. No conseguí leer la tesis original completa ni un shapefile de trayectorias. La Fig.11 derecha distingue flujos laháricos de avalanchas mixtas; sólo digitalicé los primeros.
+
+**Método:** el centro de `public/data/volcano/villarrica/block.json:1` es WGS84 lon −71.9398°, lat −39.42032°. Radio 8 km horizontal desde ese punto (no borde del cuadrado de 16×16 km). Coordenadas locales x = oeste, z = norte; km/°lat = 111.32, km/°lon = 111.32 cos(39.42032°). En la Fig.11 derecha (página rasterizada 1530×1980 px), calibré easting de 236000 (x=873) a 252000 (x=1279.5) y northing de 5632000 (y=1016) a 5648000 (y=605), interpretando UTM WGS84 19S; el triángulo de la cima concuerda aproximadamente con la proyección del centro del repo (246929 E, 5632454 N, por GDAL). Datum UTM de la figura no explicitado, por tanto asumido, no afirmado. En GA43 Fig.13 (p.44, PDF hoja 46, raster 1347×1879) interpolé entre 72° O (x536), 71°55′ O (x864), 39°20′ S (y729), 39°25′ S (y1057); el rótulo occidental 72°50′ O parece erróneo frente al intervalo de 5′, no lo usé. En cada mapa tracé manualmente segmentos de ejes visibles y resolví intersección por ecuación cuadrática x²+z²=64. No son puntos GPS, resolución de informe ~0.3–0.5 km, no precisión de los decimales. No se copian mapas ni registros vectoriales con derechos reservados.
+
+### Valles efectivamente recorridos por lahares el 3/3/2015
+
+Los cuatro coinciden entre el estudio de 2018 (reproducido en p.35) y GA43, p.24. Coordenadas **latitud, longitud** aproximadas, grados decimales negativos. Cada par representa cruce con el radio, no término del lahar ni zona inundada completa. En `flows.json:1`, índices de `paths` desde cero; el modelo tiene 43 líneas de drenaje calculadas y 9 cruzan el círculo. La distancia indicada es entre las dos intersecciones planas (no error de un trazado completo).
+
+| Valle | 2015 (Fig.11 derecha) lat, lon | GA43 Fig.13 lat, lon | Modelo actual path; x, z km; lat, lon | Distancia aproximada modelo–2015 |
+|---|---|---|---|---|
+| Zanjón Seco–Carmelito | −39.3531, −71.9728 | −39.3532, −71.9731 | 25; +2.76, +7.51; −39.3529, −71.9719 | ~0.09 km |
+| Correntoso (NO) | −39.3701, −72.0063 | −39.3706, −72.0070 | 9; +5.76, +5.55; −39.3705, −72.0068 | ~0.06 km |
+| Pedregoso (NNE) | −39.3570, −71.8958 | −39.3575, −71.8946 | 22; −3.84, +7.02; −39.3573, −71.8951 | ~0.07 km |
+| Turbio (NE/E) | −39.3732, −71.8695 | −39.3733, −71.8694 | 0; −6.06, +5.22; −39.3734, −71.8693 | ~0.03 km |
+
+La coincidencia dentro del error cartográfico es fuerte para los cuatro cruces, **no** prueba que el recorrido completo, ancho, velocidad o alcance del flujo DEM sean históricos. Para reproducir la lectura manual de Fig.11, los segmentos utilizados (px x,y) fueron Correntoso [(1028,904),(1013,887),(1000,865),(990,843)], Seco [(1102,842),(1081,826),(1069,811),(1063,798),(1057,782)], Pedregoso [(1225,852),(1235,832),(1247,810),(1258,787)], Turbio [(1282,904),(1280,886),(1295,870),(1313,853),(1323,837)]. En GA43 Fig.13 fueron Correntoso [(543,919),(532,900),(508,875),(501,848),(486,818)], Seco [(685,878),(666,849),(649,817),(632,793),(621,766)], Pedregoso [(950,879),(939,851),(948,830),(960,806),(975,788)], Turbio [(1022,920),(1026,905),(1058,880),(1086,864),(1096,838)]. Usar interpolación local y GDAL para reproducir, no tratar píxeles como posiciones medidas.
+
+### Otros valles del mapa de peligro GA43 (no afirmar que fueron activos en 2015)
+
+GA43 pp.10–13 Fig.3A y tabla 1 reconoce ocho cuencas; Fig.13 p.44 incluye corredores potenciales en las ocho. Además el río Pucón aguas abajo recibe peligro (resumen p.5), no un noveno valle radial del cráter. La Fig.13 representa combinaciones de escenarios de peligro, aun su clase de muy alto peligro simula volúmenes del orden de 1–10 millones m³ y no delimita el evento observado. En el sector Nalcadero, el informe municipal explica que las barreras del relieve desviaron los pequeños flujos de 2015; no sustituir esto por la envolvente de peligro. 
+
+| Valle adicional GA43 | Cruce aproximado, lat, lon | Comentario |
+|---|---|---|
+| Loncotraro | NV, no identifiqué eje inequívoco en el círculo | Cuenca 5 en Fig.3A; cabecera indicada a 695 m s.n.m., posible concurrencia aguas abajo. No asociar automáticamente a un path. |
+| Molco | ~−39.382, −72.018 (corredor, no estación) | Cuenca 6 Fig.3A, aproximación desde el eje visible (Figura 3A girada: x494=72° O, x738=71°55′ O, y553=39°20′ S, y798=39°25′ S; tramo aproximado [(550,733),(510,710),(480,702),(445,698),(414,683)]). Path 29, candidato; verificar con cartografía vectorial antes de denominarlo definitivamente. |
+| Huichatío | ~−39.406, −72.031 (corredor, no estación) | Cuenca 7 Fig.3A, posible eje aproximado [(490,780),(449,776),(407,767),(384,757)] con la misma calibración; no hay path de los 9 en ese sector. Incertidumbre mayor (ramificaciones y cuenca). |
+| Voipir | ~−39.425, −72.033 | Fig.13 eje aprox. [(565,1090),(507,1092),(456,1091),(410,1089),(386,1083)], coincide con path 31 en el radio; no observado en 2015. |
+| Río Pucón | No corresponde: tramo aguas abajo | Figura 13 muestra peligro en el río y alrededores, no nace en el cráter. |
+
+### Hallazgos a aplicar por Claude
+
+| ID | Gravedad | Archivo:línea, hallazgo | Corrección sugerida |
+|---|---|---|---|
+| V1 | Alta | `public/data/volcano/villarrica/flows.json:1`, 43 rutas DEM sin atribución histórica individual; 9 llegan al radio. | En etapa 2015 seleccionar inicialmente 25, 9, 22 y 0 como candidatos por sus cruces verificados, rotular «trazados DEM aproximados, no perímetro observado»; contrastar siluetas completas con Vera Fig.11 antes de afirmar fidelidad. Separar peligro GA43 (escenarios) y flujos documentados. |
+| V2 | Media | Mismo archivo, los cinco cruces extra son 8, 11, 29, 31 y 41. | No representarlos como 2015: 8 (−39.3681, −71.8759) paralelo al Turbio, no un quinto valle confirmado; 29 (−39.3830, −72.0193) probable corredor Molco; 31 (−39.4235, −72.0327) Voipir; 11 (−39.4554, −72.0210) al SO y 41 (−39.4896, −71.9645) al S fuera del estudio norte. Conservar en capa general potencial si se indica naturaleza hipotética. No asignar nombres definitivos sin cotejo. |
+
+**Validación:** calculé todos los cortes de los segmentos de los 43 paths con el círculo, incluyendo puntos que no alcanzan los bordes del bloque. 9 cruzan, 4 se corresponden con los valles históricos dentro de la incertidumbre; ninguna selección optimiza parámetros o modifica DEM. Este anexo es diagnóstico, no mapa de evacuación ni determinación de peligro actual. No reconstruí la huella de inundación. No modifiqué ningún modelo, ficha ni archivo JSON.
+
+## Cierre y límites
+
+Cinco volcanes revisados en orden con commits separados; anexo Villarrica en sexto commit. Tablas documentales con 18 hallazgos de intensidad alta/media en los cinco (4 Ruiz, 3 Cotopaxi, 4 Copahue, 4 Chillán, 3 Popocatépetl) y dos en Villarrica. Se distinguen explícitamente artículo completo, extracto y resumen según lo efectivamente consultado, y los NV. Sin pruebas de render, ni validación de datos no accesibles; no procede ejecutar TypeScript para un cambio exclusivamente Markdown que no altera código. Mantener PR en borrador, sin fusionar/publicar.
