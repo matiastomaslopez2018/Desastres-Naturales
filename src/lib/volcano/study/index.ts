@@ -40,6 +40,7 @@ const STUDIES: Record<number, () => Promise<VolcanoStudyData | null>> = {
   342030: () => import('./santa-maria').then((m) => m.SANTA_MARIA),
   342110: () => import('./pacaya').then((m) => m.PACAYA),
   341040: () => import('./colima').then((m) => m.COLIMA),
+  282030: () => import('./suwanosejima').then((m) => m.SUWANOSEJIMA),
   211060: () => import('./etna').then((m) => m.ETNA),
 };
 export const STUDY_NUMS = Object.keys(STUDIES).map(Number);
