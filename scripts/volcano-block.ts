@@ -10,6 +10,7 @@
  *   --domo=diámetro,alto (m)   dibuja en el centro un domo posterior al relieve; before.png queda con el relieve medido, sin domo.
  *   --quebrada=ancho,hondo,"x,z;x,z"   (km) cava una quebrada posterior al relieve por ese recorrido (x al oeste, z al norte); before.png queda con el
  *                              relieve medido. --solo-relieve deja la foto como está.
+ *   --zanja=largo,ancho,fondo,rumbo  km, km, km sobre el mar y grados: "antes" dibujado con un cráter alargado que hoy está relleno (ver --solo-relieve).
  *   --compuesta=desde,hasta    para montañas casi siempre nubladas: junta todas las escenas de esas fechas de la tesela de la primera escena, tapa nubes y
  *                              sombras y se queda, en cada punto, con un valor intermedio de los días despejados. Con una
  *                              tercera fecha, anterior, usa también las escenas desde entonces donde haya menos de 3 días.
@@ -78,34 +79,41 @@ async function old(b: { w: number; e: number; s: number; n: number }, now: Float
 
 /** Imagen sin nubes: en cada punto, un valor intermedio de los días en que ese punto se vio despejado. */
 async function clear(b: { w: number; e: number; s: number; n: number }, tileId: string, from: string, to: string, rgb: Buffer, older = from) {
-  const c = [(b.w + b.e) / 2, (b.s + b.n) / 2], used: { id: string; date: string }[] = [], shots: Uint8Array[] = [], P2 = IMG * IMG;
+  const c = [(b.w + b.e) / 2, (b.s + b.n) / 2], used: { id: string; date: string }[] = [], shots: Uint8Array[] = [], raws: Uint8Array[] = [], P2 = IMG * IMG;
   const res = await (await fetch('https://earth-search.aws.element84.com/v1/search', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ collections: ['sentinel-2-c1-l2a'], intersects: { type: 'Point', coordinates: c }, datetime: `${older}T00:00:00Z/${to}T23:59:59Z`, query: { 'eo:cloud_cover': { lt: Number(opt('nubes') ?? 70) } }, limit: 250, sortby: [{ field: 'properties.eo:cloud_cover', direction: 'asc' }] }) })).json() as { features: { id: string; properties: Record<string, string>; assets: Record<string, { href: string }> }[] };
   for (const it of res.features.filter((x) => x.id.includes(tileId))) {
     const epsg = Number(String(it.properties['proj:code'] ?? it.properties['proj:epsg']).replace('EPSG:', '')), P = (lon: number, lat: number) => utm(lon, lat, epsg % 100, Math.floor(epsg / 100) === 327);
     const cs = [P(b.w, b.n), P(b.e, b.n), P(b.w, b.s), P(b.e, b.s)], X0 = Math.min(...cs.map((q) => q[0])) - 100, X1 = Math.max(...cs.map((q) => q[0])) + 100, Y0 = Math.min(...cs.map((q) => q[1])) - 100, Y1 = Math.max(...cs.map((q) => q[1])) + 100;
     const rd = async (k: string) => { const im = await (await fromUrl(it.assets[k].href)).getImage(0), r = im.getResolution()[0], [ox, oy] = im.getOrigin(), x0 = Math.floor((X0 - ox) / r), y0 = Math.floor((oy - Y1) / r), x1 = Math.min(im.getWidth(), Math.ceil((X1 - ox) / r)), y1 = Math.min(im.getHeight(), Math.ceil((oy - Y0) / r)); return { d: (await im.readRasters({ window: [x0, y0, x1, y1], interleave: true })) as unknown as Uint8Array, w: x1 - x0, h: y1 - y0, r, ox: ox + x0 * r, oy: oy - y0 * r }; };
-    let vis, scl; try { [vis, scl] = await Promise.all([rd('visual'), rd('scl')]); } catch { console.warn('sin datos', it.id); continue; }
+    let vis, scl; try { [vis, scl] = await Promise.race([Promise.all([rd('visual'), rd('scl')]), new Promise<never>((_, no) => setTimeout(no, 90000, new Error('tardó demasiado')))]); } catch { console.warn('sin datos', it.id); continue; }
     // Nube, sombra o sin dato, con 60 m de margen alrededor.
     const bad = new Uint8Array(scl.w * scl.h), M = 3;
     for (let j = 0; j < scl.h; j++) for (let i = 0; i < scl.w; i++) if ([0, 1, 3, 8, 9, 10].includes(scl.d[j * scl.w + i])) for (let q = -M; q <= M; q++) for (let p = -M; p <= M; p++) { const x = i + p, y = j + q; if (x >= 0 && y >= 0 && x < scl.w && y < scl.h) bad[y * scl.w + x] = 1; }
-    const s = new Uint8Array(P2 * 3); let ok = 0;
+    const s = new Uint8Array(P2 * 3), raw = new Uint8Array(P2 * 3); let ok = 0;
     for (let j = 0; j < IMG; j++) for (let i = 0; i < IMG; i++) {
       const [x, y] = P(b.w + ((b.e - b.w) * (i + 0.5)) / IMG, b.n - ((b.n - b.s) * (j + 0.5)) / IMG), a = Math.floor((x - vis.ox) / vis.r), q = Math.floor((vis.oy - y) / vis.r), a2 = Math.floor((x - scl.ox) / scl.r), q2 = Math.floor((scl.oy - y) / scl.r);
-      if (a >= vis.w || q >= vis.h || a2 >= scl.w || q2 >= scl.h || bad[q2 * scl.w + a2]) continue;
-      const o = (q * vis.w + a) * 3, z = (j * IMG + i) * 3; if (vis.d[o + 2] > 165) continue;
+      if (a >= vis.w || q >= vis.h || a2 >= scl.w || q2 >= scl.h) continue;
+      const o = (q * vis.w + a) * 3, z = (j * IMG + i) * 3; raw[z] = vis.d[o]; raw[z + 1] = vis.d[o + 1]; raw[z + 2] = vis.d[o + 2]; if (bad[q2 * scl.w + a2] || vis.d[o + 2] > 165) continue;
       s[z] = vis.d[o]; s[z + 1] = vis.d[o + 1]; s[z + 2] = vis.d[o + 2]; if (s[z] + s[z + 1] + s[z + 2]) ok++;
     }
-    if (ok > P2 * 0.03) { shots.push(s); used.push({ id: it.id, date: String(it.properties.datetime).slice(0, 10) }); }
+    if (ok > P2 * 0.03) { if (process.env.DUMP) { writeFileSync(`${process.env.DUMP}/${it.id}.raw`, raw); writeFileSync(`${process.env.DUMP}/${it.id}.ok`, s); } shots.push(s); raws.push(raw); used.push({ id: it.id, date: String(it.properties.datetime).slice(0, 10) }); }
   }
   let left = 0, few = 0;
   for (let z = 0; z < P2; z++) {
     let v: [number, number][] = []; for (let k = 0; k < shots.length; k++) { const s = shots[k], l = s[z * 3] * 0.3 + s[z * 3 + 1] * 0.6 + s[z * 3 + 2] * 0.1; if (l > 0) v.push([l, k]); }
-    if (!v.length) { left++; continue; } const now = v.filter((q) => used[q[1]].date >= from); if (now.length > 2) v = now; if (v.length < 3) few++;
+    if (v.length < 3) few++;
+    // Sin ningún día despejado: la máscara a veces toma por nube la roca clara o el vapor de la cumbre. Se prueba con los tres días más oscuros, si no son ni sombra ni nube.
+    if (!v.length) {
+      const w: [number, number][] = []; for (let k = 0; k < raws.length; k++) { const s = raws[k], l = s[z * 3] * 0.3 + s[z * 3 + 1] * 0.6 + s[z * 3 + 2] * 0.1; if (l > 25 && l < 95) w.push([l, k]); }
+      if (!w.length) { left++; continue; } w.sort((p, q) => p[0] - q[0]); const n = Math.min(3, w.length);
+      for (let k = 0; k < 3; k++) { let m = 0; for (let q = 0; q < n; q++) m += raws[w[q][1]][z * 3 + k]; rgb[z * 3 + k] = Math.max(1, Math.round(m / n)); } continue;
+    }
+    const now = v.filter((q) => used[q[1]].date >= from); if (now.length > 2) v = now;
     v.sort((p, q) => p[0] - q[0]); const lo = Math.floor((v.length - 1) * 0.3), hi = Math.max(lo, Math.floor((v.length - 1) * 0.55));
     for (let k = 0; k < 3; k++) { let m = 0; for (let q = lo; q <= hi; q++) m += shots[v[q][1]][z * 3 + k]; rgb[z * 3 + k] = Math.max(1, Math.round(m / (hi - lo + 1))); }
   }
   // Huecos que quedaron: se rellenan con el promedio de los vecinos, de afuera hacia adentro.
-  for (let hole = left, pass = 0; hole && left < P2 * 0.01 && pass < 200; pass++) { const src = Buffer.from(rgb); hole = 0; for (let j = 0; j < IMG; j++) for (let i = 0; i < IMG; i++) { const z = (j * IMG + i) * 3; if (src[z] + src[z + 1] + src[z + 2]) continue; const s = [0, 0, 0]; let c2 = 0; for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) { const x = i + p, y = j + q, o = (y * IMG + x) * 3; if (x < 0 || y < 0 || x >= IMG || y >= IMG || !(src[o] + src[o + 1] + src[o + 2])) continue; for (let k = 0; k < 3; k++) s[k] += src[o + k]; c2++; } if (c2) for (let k = 0; k < 3; k++) rgb[z + k] = Math.max(1, Math.round(s[k] / c2)); else hole++; } }
+  for (let hole = left, pass = 0; hole && left < P2 * 0.03 && pass < 200; pass++) { const src = Buffer.from(rgb); hole = 0; for (let j = 0; j < IMG; j++) for (let i = 0; i < IMG; i++) { const z = (j * IMG + i) * 3; if (src[z] + src[z + 1] + src[z + 2]) continue; const s = [0, 0, 0]; let c2 = 0; for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) { const x = i + p, y = j + q, o = (y * IMG + x) * 3; if (x < 0 || y < 0 || x >= IMG || y >= IMG || !(src[o] + src[o + 1] + src[o + 2])) continue; for (let k = 0; k < 3; k++) s[k] += src[o + k]; c2++; } if (c2) for (let k = 0; k < 3; k++) rgb[z + k] = Math.max(1, Math.round(s[k] / c2)); else hole++; } }
   console.log(`compuesta: ${left} puntos rellenados, ${used.length} escenas, ${((100 * few) / P2).toFixed(1)} % de los puntos con menos de 3 días despejados`);
   return { left, used: used.sort((p, q) => p.date.localeCompare(q.date)) };
 }
@@ -155,6 +163,16 @@ async function main() {
     console.log(`quebrada: ${tot.toFixed(1)} km de largo, ${area.toFixed(2)} km², ${(vol * 1000).toFixed(0)} millones de m³`);
     await sharp(buf, { raw: { width: n, height: n, channels: 3 } }).png({ compressionLevel: 9 }).toFile(join(dir, 'before.png'));
     before = { half: H, drawn: `quebrada de ${tot.toFixed(1)} km de largo, hasta ${qw} km de ancho y ${dp} m de hondo` };
+  } else if (opt('zanja')) {
+    // El relieve ya tiene el cráter relleno: se dibuja como "antes" el cráter alargado y abierto en las dos puntas, con las medidas publicadas.
+    const [zl, zw, zf, az] = opt('zanja')!.split(',').map(Number), H = Math.ceil((zl / 2 + 0.2) / km), n = 2 * H + 1, buf = Buffer.alloc(n * n * 3), t0 = (az * Math.PI) / 180; let vol = 0;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const h = now[(m - H + j) * N + m - H + i], e = (i - H) * km, no = -(j - H) * km, l = Math.abs(no * Math.cos(t0) + e * Math.sin(t0)) / (zl / 2), a = Math.abs(e * Math.cos(t0) - no * Math.sin(t0)) / (zw / 2);
+      const cut = Math.min(h, zf * 1000 + 200 * l * l + 380 * a ** 1.35 * (0.9 + 0.2 * Math.sin(no * 19)) + 600 * Math.max(0, l - 0.85)); vol += ((h - cut) / 1000) * km * km; put(buf, (j * n + i) * 3, cut);
+    }
+    console.log(`zanja: ${(vol * 1000).toFixed(1)} millones de m³`);
+    await sharp(buf, { raw: { width: n, height: n, channels: 3 } }).png({ compressionLevel: 9 }).toFile(join(dir, 'before.png'));
+    before = { half: H, drawn: `cráter de ${zl * 1000} por ${zw * 1000} m, con el fondo a ${zf * 1000} m sobre el mar` };
   } else if (opt('antes') !== undefined) before = await old(b, now);
   await sharp(out, { raw: { width: N, height: N, channels: 3 } }).png({ compressionLevel: 9 }).toFile(join(dir, 'block.png'));
 
