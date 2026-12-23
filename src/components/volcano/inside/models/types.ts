@@ -11,6 +11,7 @@ export type InsideModel = {
   /** Techo y piso del bloque. */ top: number; bottom: number;
   /** Cuerpos de magma: centro, brillo (0 a 1) y semiejes. Los que tienen `swell` se inflan en las etapas que lo piden. */
   bodies: { c: [number, number, number]; hot: number; s: [number, number, number]; swell?: boolean;
+    /** Con `swell`: magma que solo se ve en las etapas que lo inflan. */ only?: boolean;
     /** Inclinación en grados: positivo = el lado oeste sube. */ tilt?: number }[];
   /** Diques que conectan los cuerpos: de y0 a y1, corridos dx0 y dx1 del eje del conducto, y radio. */
   dikes: { y0: number; y1: number; dx0: number; dx1: number; r: number }[];

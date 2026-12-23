@@ -135,6 +135,7 @@ export default function InsideScene(props: InsideProps) {
     const magma = (hot: number, scale: number, oct: number, swell: { value: number } = { value: 0 }, z = 0) => keep(new THREE.ShaderMaterial({
       uniforms: { uTime: u.uTime, uCut: u.uCut, uHot: { value: hot }, uScale: { value: scale }, uSwell: swell, uZ: { value: z } }, defines: defs(oct), vertexShader: S.magmaVert, fragmentShader: S.magmaFrag }));
     const ico = keep(new THREE.SphereGeometry(1, small ? 48 : 96, small ? 28 : 56));
+    const passing: THREE.Mesh[] = [];
     BODIES.forEach((b, k) => {
       const g = keep(ico.clone()), p = g.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < p.count; i++) {
@@ -142,7 +143,7 @@ export default function InsideScene(props: InsideProps) {
         p.setXYZ(i, x * f * b.s[0], y * f * b.s[1], z * f * b.s[2]);
       }
       g.computeVertexNormals();
-      const mesh = new THREE.Mesh(g, magma(b.swell ? 0.72 : 0.45 + 0.35 * b.hot, b.swell ? 2.2 : 1.5, 5, b.swell ? u.uSwell : undefined, b.c[2])); mesh.position.set(...b.c); mesh.rotation.z = ((b.tilt ?? 0) * Math.PI) / 180; scene.add(mesh);
+      const mesh = new THREE.Mesh(g, magma(b.swell ? 0.72 : 0.45 + 0.35 * b.hot, b.swell ? 2.2 : 1.5, 5, b.swell ? u.uSwell : undefined, b.c[2])); mesh.position.set(...b.c); mesh.rotation.z = ((b.tilt ?? 0) * Math.PI) / 180; scene.add(mesh); if (b.only) passing.push(mesh);
     });
     for (const { y0, y1, dx0, dx1, r } of G3.dikes) {
       const pts = Array.from({ length: 9 }, (_, i) => { const t = i / 8, y = y0 + (y1 - y0) * t; return new THREE.Vector3(pathX(y) + dx0 + (dx1 - dx0) * t + 0.08 * Math.sin(i * 1.9 + y0), y, 0); });
@@ -339,7 +340,7 @@ export default function InsideScene(props: InsideProps) {
       { const w = s.wave; u.uWaveH.value = w && !still ? w.h : 0; if (w) { const T = since % w.every; u.uWave.value = T - w.at; u.uWaveDir.value = w.dir ?? 0; u.uWaveAt.value.set(...w.from); } else u.uWave.value = -1; }
       plU.uFisN.value = s.fissure?.length ?? 0; s.fissure?.slice(0, 6).forEach((q, i) => plU.uFis.value[i].set(...q));
       const top = G3.crater && !G3.crust && !G3.acid ? G3.crater.rim - 0.075 : u.uLake.value; if (s.from) { plU.uVent.value.set(...s.from); foU.uFrom.value.set(...s.from); } else { plU.uVent.value.set(0, top, 0); foU.uFrom.value.set(0, u.uLake.value, 0); } mv(plU.uTop, s.plumeKm); mv(plU.uAmt, s.plume); mv(plU.uAsh, s.ash); plU.uWarm.value = s.cold ? 0 : 1; mv(foU.uTopF, s.fountKm); mv(foU.uAmt, s.fount); mv(u.uGlow, s.fissure || (G3.acid && u.uMag.value < G3.crater!.floor - 0.02) ? 0 : 0.6 + 1.6 * s.pulse + 1.4 * s.night);
-      u.uSwell.value = s.swell * (0.5 - 0.5 * Math.cos(since * 0.9)); if (lake) { if (!G3.crust) lake.position.y = u.uLake.value + 0.0015; lake.visible = !G3.epochs || u.uEpoch.value < 0.5; }
+      u.uSwell.value = s.swell * (0.5 - 0.5 * Math.cos(since * 0.9)); for (const m of passing) m.visible = s.swell > 0; if (lake) { if (!G3.crust) lake.position.y = u.uLake.value + 0.0015; lake.visible = !G3.epochs || u.uEpoch.value < 0.5; }
       const fl = flowOf(s), end = s.flowKm ?? 19, sp = fl === 'lava' ? 0.45 : 0.95; if (fl) { u.uKind.value = KIND[fl]; flowSize = s.flowSize ?? 1; if (flowSet !== s.flowSet) { flowSet = s.flowSet; pickFlow?.(flowSet); } }
       u.uLahar.value = fl ? Math.min(end, (since * sp) % (end + (s.flowKm ? 4 * sp : 0))) : -1; spray?.(u.uLahar.value);
       mv(bgU.uDeep, p.cut < 4 && s.night < 0.5 && dist > 0.9 ? 1 : 0);
