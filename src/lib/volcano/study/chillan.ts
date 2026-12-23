@@ -235,8 +235,8 @@ export const CHILLAN: VolcanoStudyData = {
           en: 'At its foot there are villages, hot springs and mountain tourism {haz26}. The main hazards lower down are mudflows and landslides {dixon99}. Near the crater, explosions and searing clouds {geo26}. In the last 10,000 years there have been at least three eruptions with searing clouds {dixon99}.',
         },
         {
-          es: 'El observatorio chileno lo vigila sin pausa desde 2012 y usa un código de colores. Subió de verde a amarillo a fines de 2015, antes de la primera explosión, y volvió a verde en enero de 2023 {geo26}. En 2026 estaba otra vez en amarillo {news10}. Si vas, mirá primero el color y respetá cualquier zona cerrada alrededor del cráter.',
-          en: 'The Chilean observatory has watched it without a break since 2012 and uses a colour code. It went from green to yellow in late 2015, before the first explosion, and back to green in January 2023 {geo26}. In 2026 it was at yellow again {news10}. If you go, check the colour first and respect any closed area around the crater.',
+          es: 'El observatorio chileno lo vigila sin pausa desde 2012 y hasta octubre de 2026 usó un código de colores. Subió de verde a amarillo a fines de 2015, antes de la primera explosión, y volvió a verde en enero de 2023 {geo26}. En 2026 estaba otra vez en amarillo {news10}. El 28 de octubre los colores se cambiaron por una escala de 0 a 5 {eav26}, y el volcán quedó en 3, erupción menor, con lava activa en el cráter {lad26}. Si vas, mirá primero el nivel y respetá cualquier zona cerrada alrededor del cráter.',
+          en: 'The Chilean observatory has watched it without a break since 2012 and until October 2026 used a colour code. It went from green to yellow in late 2015, before the first explosion, and back to green in January 2023 {geo26}. In 2026 it was at yellow again {news10}. On 28 October the colours were replaced by a scale from 0 to 5 {eav26}, and the volcano was placed at 3, minor eruption, with active lava in the crater {lad26}. If you go, check the level first and respect any closed area around the crater.',
         },
       ],
     },

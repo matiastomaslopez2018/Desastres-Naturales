@@ -22,7 +22,7 @@ Cómo se agrega un volcán con texto científico y modelo 3D del interior. Vale 
 
 - Kilómetros. `x` hacia el **oeste**, `y` altura sobre el nivel del mar, `z` hacia el norte. Cráter en `x = z = 0`.
 - El bloque mide 16 × 16 km (de -8 a 8). La cámara mira por defecto desde el norte, por eso `x` crece hacia el oeste.
-- Las profundidades de los trabajos se cuentan casi siempre desde la superficie: `y = altura de la cima − profundidad`. Si un trabajo usa el nivel del mar como referencia, `y = −profundidad`. Hay que fijarse en cada uno.
+- Las profundidades de los trabajos se cuentan casi siempre desde la superficie: `y = altura de la cima − profundidad`. Si un trabajo usa el nivel del mar como referencia, `y = −profundidad`. Hay que fijarse en cada uno. El texto tiene que decir desde dónde se mide cuando el trabajo lo aclara, y si un gráfico mezcla referencias, la nota lo avisa. Pasó en el Villarrica: 4,2 km bajo el mar estaban dibujados como 4,2 km bajo la cima.
 
 ## Qué permite la base
 

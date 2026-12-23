@@ -20,6 +20,7 @@ const goals = process.argv.find((a) => a.startsWith('--hasta='))?.slice(8).split
 const set = process.argv.find((a) => a.startsWith('--juego='))?.slice(8);
 const wide = Number(process.argv.find((a) => a.startsWith('--ancho='))?.slice(8) ?? 1);
 const id = args[0] ?? 'villarrica', R0 = Number(args[1] ?? 1.3), STARTS = 72, SIZE = 16;
+if (!(R0 > 0 && R0 < SIZE / 2)) throw new Error(`El radio tiene que estar entre 0 y ${SIZE / 2} km: ${args[1]}`);
 const dir = join(process.cwd(), 'public', 'data', 'volcano', id);
 
 async function main() {
@@ -61,15 +62,16 @@ async function main() {
   }
   // Árbol: el camino más largo es el principal y los demás terminan donde lo encuentran.
   raw.sort((a, b) => b.length - a.length);
-  const owner = new Map<number, [number, number]>(), out: { s0: number; q: number; cells: number[] }[] = [];
+  const up: number[] = [], owner = new Map<number, [number, number]>(), out: { s0: number; q: number; cells: number[] }[] = [];
   // Con destinos todos salen de la misma boca, así que se dejan enteros.
   if (goals) for (const p of raw) out.push({ s0: 0, q: 1, cells: p });
   for (const p of goals ? [] : raw) {
     const cells: number[] = []; let hit: [number, number] | undefined;
     for (const k of p) { cells.push(k); hit = owner.get(k); if (hit) break; }
-    if (hit) out[hit[0]].q++;
+    // Lo que se junta suma en todo lo que queda aguas abajo.
+    for (let o = hit ? hit[0] : -1; o >= 0; o = up[o]) out[o].q++;
     if (cells.length < 25) continue;
-    out.push({ s0: 0, q: 1, cells }); cells.forEach((k, i) => { if (!owner.has(k)) owner.set(k, [out.length - 1, i]); });
+    out.push({ s0: 0, q: 1, cells }); up.push(hit ? hit[0] : -1); cells.forEach((k, i) => { if (!owner.has(k)) owner.set(k, [out.length - 1, i]); });
   }
   const paths = out.map((o) => {
     let p = o.cells.map((k) => [(mid - (k % n)) * cell, (mid - ((k / n) | 0)) * cell]);

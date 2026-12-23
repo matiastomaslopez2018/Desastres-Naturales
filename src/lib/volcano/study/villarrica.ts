@@ -3,13 +3,14 @@ import { VILLARRICA_REFS } from './villarricaRefs';
 
 /*
  * Villarrica por dentro: etapas del modelo 3D, texto y fuentes. Cada dato lleva su cita entre llaves.
- * Las profundidades de los trabajos se cuentan desde la superficie; en el modelo, y = 2,85 − profundidad.
+ * Las profundidades sacadas de cristales se cuentan desde la superficie: en el modelo, y = 2,85 − profundidad.
+ * La fuente del levantamiento de 2015 se publicó bajo el nivel del mar {delgado17}: y = −4,2.
  */
 export const VILLARRICA: VolcanoStudyData = {
   num: 357120, dataUrl: '/data/volcano/villarrica', model: 'villarrica', imageDate: '2023-02-27', refs: VILLARRICA_REFS,
   intro: {
-    es: 'El Villarrica tiene un lago de lava en la cima y casi siempre está desgasificando. Este bloque de 16 × 16 km usa su relieve real, sin exagerar la altura. Abrilo para ver qué hay abajo y seguí al magma desde 16 km de profundidad hasta la erupción de 2015.',
-    en: 'Villarrica has a lava lake at its summit and is almost always degassing. This 16 × 16 km block uses its real relief, with no vertical exaggeration. Open it to see what lies below, and follow the magma from 16 km deep up to the 2015 eruption.',
+    es: 'El Villarrica suele tener un lago de lava en la cima y casi siempre está largando gas. Este bloque de 16 × 16 km usa su relieve real, sin exagerar la altura. Abrilo para ver qué hay abajo y seguí al magma desde 16 km de profundidad hasta la erupción de 2015.',
+    en: 'Villarrica often has a lava lake at its summit and is almost always giving off gas. This 16 × 16 km block uses its real relief, with no vertical exaggeration. Open it to see what lies below, and follow the magma from 16 km deep up to the 2015 eruption.',
   },
   stages: [
     {
@@ -37,11 +38,11 @@ export const VILLARRICA: VolcanoStudyData = {
       },
     },
     {
-      id: 'shallow', kind: 'inferred', cam: [1.6, 1.2, 8.6], target: [0, -0.1, 0], cut: 0, night: 0, pulse: 0.3, lake: 2.72, plumeKm: 0.9, plume: 0.5, ash: 0, fountKm: 0.03, fount: 0, swell: 0.05,
+      id: 'shallow', kind: 'inferred', cam: [0.2, 0.6, 14.5], target: [-1.3, -1.2, 0], cut: 0, night: 0, pulse: 0.3, lake: 2.72, plumeKm: 0.9, plume: 0.5, ash: 0, fountKm: 0.03, fount: 0, swell: 0.05,
       name: { es: 'Reservorio somero', en: 'Shallow reservoir' },
       text: {
-        es: 'Después de la erupción de 2015 el terreno se levantó de 4 a 6 cm a unos 5 km al sudeste del volcán, y la fuente se calculó a 4,2 km de profundidad {romero18}. Acá se dibuja debajo del cráter para simplificar. En reservorios así el magma nuevo se mezclaría con el que ya estaba, y esa mezcla parece impulsar las erupciones explosivas {boschetty22}. El latido del reservorio está muy exagerado.',
-        en: 'After the 2015 eruption the ground rose 4 to 6 cm about 5 km southeast of the volcano, and the source was calculated at 4.2 km deep {romero18}. It is drawn under the crater here for simplicity. In reservoirs like this, new magma would mix with what was already stored, and that mixing seems to drive explosive eruptions {boschetty22}. The pulsing of the reservoir is greatly exaggerated.',
+        es: 'Los cristales indican que parte del magma para a unos 3 km de hondo, mezclado con cristales como un granizado {cortes24}. Hay además otro lugar que empujó: después de la erupción de 2015 el suelo subió de 4 a 6 cm a unos 5 km al sudeste {romero18}, y la fuente se calculó a 4,2 km bajo el nivel del mar {delgado17}. En el dibujo la acercamos al corte para que se vea. Que esté unida al cráter no se sabe. El latido está muy exagerado.',
+        en: 'Crystals show that some of the magma pauses about 3 km down, mixed with crystals like a slush {cortes24}. Another place also pushed: after the 2015 eruption the ground rose 4 to 6 cm about 5 km to the southeast {romero18}, and the source was calculated at 4.2 km below sea level {delgado17}. In the drawing we moved it up to the cut so you can see it. Whether it connects to the crater is not known. The pulsing is greatly exaggerated.',
       },
     },
     {
@@ -53,42 +54,43 @@ export const VILLARRICA: VolcanoStudyData = {
       },
     },
     {
-      id: 'lake', kind: 'measured', cam: [0.12, 3.03, 0.5], target: [0, 2.73, 0], cut: 0, night: 0.3, pulse: 0.45, lake: 2.72, plumeKm: 0.5, plume: 0.3, ash: 0, fountKm: 0.035, fount: 0.12, swell: 0,
+      id: 'lake', kind: 'schematic', cam: [0.12, 3.03, 0.5], target: [0, 2.73, 0], cut: 0, night: 0.3, pulse: 0.45, lake: 2.72, plumeKm: 0.5, plume: 0.3, ash: 0, fountKm: 0.035, fount: 0.12, swell: 0,
       name: { es: 'Lago de lava', en: 'Lava lake' },
       text: {
-        es: 'El lago mide de 30 a 60 m de diámetro {calder04} y suele estar a más de 80 m por debajo del borde del cráter {palma08}. En 2004 reventaban unas 9 burbujas por minuto {gurioli08}, y a veces hay fuentes pequeñas de 10 a 40 m {palma08}. En el modelo se ve algo más ancho.',
-        en: 'The lake is 30 to 60 m across {calder04} and usually sits more than 80 m below the crater rim {palma08}. In 2004 about 9 bubbles burst per minute {gurioli08}, and small fountains of 10 to 40 m sometimes appear {palma08}. The model shows it slightly wider.',
+        es: 'En las épocas estudiadas, el lago midió de 30 a 60 m de diámetro {calder04} y estuvo casi siempre a más de 80 m por debajo del borde del cráter {palma08}. En 2004 reventaban unas 9 burbujas por minuto {gurioli08}, y a veces hay fuentes pequeñas de 10 a 40 m {palma08}. Sube, baja y a veces queda tapado. En el modelo está varias veces más ancho.',
+        en: 'In the periods studied, the lake was 30 to 60 m across {calder04} and mostly sat more than 80 m below the crater rim {palma08}. In 2004 about 9 bubbles burst per minute {gurioli08}, and small fountains of 10 to 40 m sometimes appear {palma08}. It rises, sinks and is sometimes covered. The model shows it several times wider.',
       },
     },
     {
-      id: 'paroxysm', kind: 'measured', cam: [5, 4.2, 16.5], target: [-0.9, 5.2, 0], cut: 0, night: 1, pulse: 1, lake: 2.8, plumeKm: 6.5, plume: 0.9, ash: 1, fountKm: 1.5, fount: 1, swell: 0.02,
+      id: 'paroxysm', kind: 'schematic', cam: [5, 4.2, 16.5], target: [-0.9, 5.2, 0], cut: 0, night: 1, pulse: 1, lake: 2.8, plumeKm: 6.5, plume: 0.9, ash: 1, fountKm: 1.5, fount: 1, swell: 0.02,
       name: { es: '3 de marzo de 2015', en: '3 March 2015' },
       text: {
-        es: 'A las 03:08 de la madrugada empezó una fuente de lava de 1,5 km de alto. La columna de ceniza llegó a entre 6 y 8 km según las observaciones y a unos 10,8 km según el cálculo con el depósito. La fase principal duró 16 minutos {romero18}. La altura de la fuente está a escala.',
-        en: 'At 03:08, in the dark, a lava fountain 1.5 km high began. The ash column reached 6 to 8 km according to observations and about 10.8 km according to the deposit-based estimate. The main phase lasted 16 minutes {romero18}. The fountain height is to scale.',
+        es: 'A las 03:08 de la madrugada empezó una fuente de lava de 1,5 km de alto. La columna de ceniza llegó a entre 6 y 8 km según las observaciones y a unos 10,8 km según el cálculo con el depósito. Esa columna se sostuvo 16 minutos {romero18}. La fuente está a escala; la nube está recortada para que entre.',
+        en: 'At 03:08, in the dark, a lava fountain 1.5 km high began. The ash column reached 6 to 8 km according to observations and about 10.8 km according to the deposit-based estimate. That column was sustained for 16 minutes {romero18}. The fountain is to scale; the cloud is cropped to fit.',
       },
     },
     {
       id: 'lahars', kind: 'schematic', cam: [4.2, 7.6, 14.5], target: [0.3, 1.0, 1.6], fit: 0.95, cut: 8, night: 0, pulse: 0.3, lake: 2.72, plumeKm: 1.6, plume: 0.6, ash: 0.5, fountKm: 0.03, fount: 0, swell: 0, lahar: true,
       name: { es: 'Lahares', en: 'Lahars' },
       text: {
-        es: 'La lava derrite nieve y hielo, y baja un barro con rocas y troncos: el lahar. En 2015 un lahar recorrió más de 20 km y su primer pulso promedió 38 m/s, unos 137 km/h {johnson15}. Acá los cauces salen del relieve real y el tiempo va unas 25 veces más rápido. El ancho del barro está exagerado, y que un cauce apunte a un pueblo no quiere decir que el lahar llegue: no es un mapa de peligro.',
-        en: 'Lava melts snow and ice, and a slurry of mud, rocks and logs runs down: a lahar. In 2015 one travelled more than 20 km and its first pulse averaged 38 m/s, about 137 km/h {johnson15}. Here the channels come from the real relief and time runs about 25 times faster. The width of the mud is exaggerated, and a channel pointing at a town does not mean the lahar gets there: this is not a hazard map.',
+        es: 'La lava derrite nieve y hielo, y baja un barro con rocas y troncos: el lahar. En 2015 un lahar recorrió más de 20 km. Entre los 2 y los 12 km del cráter, su primer pulso promedió 38 m/s, unos 137 km/h {johnson15}. Acá los cauces salen del relieve real y el tiempo va unas 25 veces más rápido. El ancho del barro está exagerado, y que un cauce apunte a un pueblo no quiere decir que el lahar llegue: no es un mapa de peligro.',
+        en: 'Lava melts snow and ice, and a slurry of mud, rocks and logs runs down: a lahar. In 2015 one travelled more than 20 km. Between 2 and 12 km from the crater, its first pulse averaged 38 m/s, about 137 km/h {johnson15}. Here the channels come from the real relief and time runs about 25 times faster. The width of the mud is exaggerated, and a channel pointing at a town does not mean the lahar gets there: this is not a hazard map.',
       },
     },
   ],
   marks: [
     { at: [0, 2.86, 0], side: 'r', kind: 'measured', stages: [0], text: { es: 'Cráter · 2.847 m', en: 'Crater · 2,847 m' } },
     { at: [0.8, -10.4, 0.3], side: 'r', kind: 'inferred', stages: [1], text: { es: 'Reservorios · 9 a 16 km', en: 'Reservoirs · 9 to 16 km' } },
-    { at: [1.2, -1.35, 0.3], side: 'r', kind: 'inferred', stages: [1, 2, 3], text: { es: 'Reservorio somero · 4,2 km', en: 'Shallow reservoir · 4.2 km' } },
-    { at: [-4.6, -4.4, 0], side: 'l', kind: 'schematic', stages: [1], text: { es: 'Granitos y rocas antiguas', en: 'Granites and old rocks' } },
+    { at: [-1.1, -0.35, 0.3], side: 'l', kind: 'inferred', stages: [1, 2, 3], text: { es: 'Reservorio somero · unos 3 km', en: 'Shallow reservoir · about 3 km' } },
+    { at: [-2.7, -4.2, 0.3], side: 'r', kind: 'inferred', stages: [3], text: { es: 'Empujó en 2015', en: 'Pushed in 2015' } },
+    { at: [-4.6, -2.2, 0], side: 'l', kind: 'schematic', stages: [1], text: { es: 'Granitos y rocas antiguas', en: 'Granites and old rocks' } },
     { at: [0.25, -4.6, 0.2], side: 'r', kind: 'schematic', stages: [2], text: { es: 'Diques: grietas con magma', en: 'Dikes: cracks filled with magma' } },
     { at: [-1.9, 1.75, 0], side: 'l', kind: 'schematic', stages: [3], text: { es: 'Capas de lava, escoria y ceniza', en: 'Layers of lava, scoria and ash' } },
     { at: [1.35, 1.1, 0], side: 'r', kind: 'inferred', stages: [3], text: { es: 'Borde de la caldera antigua', en: 'Edge of the old caldera' } },
     { at: [0.03, 2.45, 0], side: 'r', kind: 'inferred', stages: [4], text: { es: 'Sube con gas, baja sin gas', en: 'Rises with gas, sinks without it' } },
     { at: [-0.22, 2.5, 0], side: 'l', kind: 'schematic', stages: [4], text: { es: 'Cono actual', en: 'Present cone' } },
     { at: [0.03, 2.72, 0], side: 'r', kind: 'measured', stages: [4, 5], text: { es: 'Lago de lava', en: 'Lava lake' } },
-    { at: [0.35, 4.2, 0], side: 'r', kind: 'measured', stages: [6], text: { es: 'Fuente de lava · 1,5 km', en: 'Lava fountain · 1.5 km' } },
+    { at: [0.35, 4.2, 0], side: 'r', kind: 'schematic', stages: [6], text: { es: 'Fuente de lava · 1,5 km', en: 'Lava fountain · 1.5 km' } },
     // Los pueblos quedan fuera del bloque: el rótulo va en el borde, en la dirección de cada uno.
     { at: [0.66, 0.98, 8], side: 'r', kind: 'measured', stages: [0, 7], text: { es: 'Hacia Pucón · 15 km del cráter', en: 'To Pucón · 15 km from the crater' } },
     { at: [2.65, 1.3, -8], side: 'r', kind: 'measured', stages: [7], text: { es: 'Hacia Coñaripe · 17 km', en: 'To Coñaripe · 17 km' } },
@@ -112,31 +114,32 @@ export const VILLARRICA: VolcanoStudyData = {
         en: 'Villarrica sits where two fault systems cross. One is the Liquiñe-Ofqui fault, about 1,400 km long, running north–south. The other cuts across the range and lines Villarrica up with Quetrupillán and Lanín to the southeast {pavez20}. These zones of broken rock make it easier for magma to pass.' },
     ] },
     { id: 'growth', h: { es: 'Cómo se armó', en: 'How it was built' }, p: [
-      { es: 'No es una sola montaña, sino varias superpuestas. Un volcán anterior terminó en un colapso hace unos 95.000 años y dejó una caldera de 7 × 4 km {romero22}. El cono de hoy creció dentro de una caldera más chica, de unos 2 km {gvp}. En los flancos hay más de 30 conos de escoria y fisuras {gvp}.',
-        en: 'It is not a single mountain but several stacked together. An earlier volcano ended in a collapse about 95,000 years ago and left a 7 × 4 km caldera {romero22}. Today’s cone grew inside a smaller caldera, about 2 km wide {gvp}. Its flanks hold more than 30 scoria cones and fissures {gvp}.' },
-      { es: 'Desde hace 181.000 años creció hasta 1,7 km³ cada mil años, el ritmo más alto medido en esta parte de los Andes {moreno26}.',
-        en: 'Since 181,000 years ago it has grown by up to 1.7 km³ every thousand years, the highest rate measured in this part of the Andes {moreno26}.' },
-      { es: 'Tuvo dos erupciones enormes para un volcán de este tipo de magma: la Licán, de 10 km³, y la Pucón, de unos 5 km³. Las fechas no coinciden entre trabajos: unos ponen la Licán hace 13.900 años y la Pucón hace 3.700 {romero22}; las dataciones más nuevas dan 16.800 y 4.000 {moreno26}.',
-        en: 'It had two eruptions that were enormous for this kind of magma: Licán, 10 km³, and Pucón, about 5 km³. The dates differ between studies: some place Licán 13,900 years ago and Pucón 3,700 {romero22}; the newest dating gives 16,800 and 4,000 {moreno26}.' },
+      { es: 'No es una sola montaña, sino varias superpuestas. El volcán anterior se hundió y dejó una caldera, una hoya de 7 × 4 km {romero22}. Durante años se creyó que eso pasó hace unos 95.000 años {romero22}. Las dataciones de 2026 lo cambiaron: el hundimiento habría ocurrido hace 16.800 años, durante la erupción Licán {moreno26}. Se propuso además una caldera más chica, de unos 2 km, bajo el cono de hoy {gvp}, pero ese trabajo no encontró pruebas de ella {moreno26}. En los flancos hay más de 30 conos de escoria y fisuras {gvp}.',
+        en: 'It is not a single mountain but several stacked together. The earlier volcano sank and left a caldera, a basin 7 × 4 km across {romero22}. For years this was thought to have happened about 95,000 years ago {romero22}. New dating in 2026 changed that: the collapse would have come 16,800 years ago, during the Licán eruption {moreno26}. A smaller caldera, about 2 km wide, was also proposed beneath today’s cone {gvp}, but that study found no evidence for it {moreno26}. The flanks hold more than 30 scoria cones and fissures {gvp}.' },
+      { es: 'Desde hace 181.000 años creció en promedio entre 1,4 y 1,7 km³ cada mil años, el ritmo más alto de esta parte de los Andes {moreno26}.',
+        en: 'Over the last 181,000 years it has grown on average by 1.4 to 1.7 km³ every thousand years, the highest rate in this part of the Andes {moreno26}.' },
+      { es: 'Tuvo dos erupciones enormes para un volcán de este tipo de magma: la Licán, que dejó 10 km³ de material, y la Pucón, unos 5 km³. Es material con aire: sin los huecos serían unos 6 y 3 km³ {moreno26}. Las fechas no coinciden entre trabajos: unos ponen la Licán hace 13.900 años y la Pucón hace 3.700 {romero22}; las dataciones más nuevas dan 16.800 y 4.000 {moreno26}.',
+        en: 'It had two eruptions that were enormous for this kind of magma: Licán, which left 10 km³ of material, and Pucón, about 5 km³. That includes air: without the gaps it would be about 6 and 3 km³ {moreno26}. The dates differ between studies: some place Licán 13,900 years ago and Pucón 3,700 {romero22}; the newest dating gives 16,800 and 4,000 {moreno26}.' },
     ] },
     { id: 'magma', h: { es: 'Qué magma tiene y dónde se guarda', en: 'What its magma is and where it is stored' }, p: [
       { es: 'Es un basalto a andesita basáltica, con 50 a 56 % de sílice {cortes24}. Es un magma caliente y bastante fluido: se estimaron entre 100 y 1.000 pascales-segundo para el de 2015 {romero22}, parecido a la miel espesa. Por eso las burbujas suelen escapar sin grandes explosiones.',
         en: 'It is basalt to basaltic andesite, with 50 to 56 % silica {cortes24}. It is hot, fairly fluid magma: 100 to 1,000 pascal-seconds were estimated for that of 2015 {romero22}, similar to thick honey. That is why bubbles usually escape without large explosions.' },
-      { es: 'Los minerales de las rocas cristalizaron entre 3 y 12,7 km de profundidad {cortes24}. El de la erupción de 2015 vino de 9,4 a 16,3 km y después paró a menos de 0,8 km {romero22}. Otras señales apuntan a algo intermedio: un reservorio que se inflaba a 3 km {gonzalez22} y sismos agrupados, en promedio, entre 3 y 4,3 km {lazo26}.',
-        en: 'The minerals in its rocks crystallised between 3 and 12.7 km deep {cortes24}. The magma of the 2015 eruption came from 9.4 to 16.3 km and then paused at less than 0.8 km {romero22}. Other signals point to something in between: a reservoir inflating at 3 km {gonzalez22} and earthquake swarms with mean depths of about 3 to 4.3 km {lazo26}.' },
+      { es: 'Los minerales de las rocas cristalizaron en dos zonas, a 3–3,5 y a 9–12,7 km de profundidad {cortes24}. El de la erupción de 2015 vino de 9,4 a 16,3 km y después paró a menos de 0,8 km {romero22}. Otras señales apuntan a algo intermedio: un reservorio que se inflaba a 3 km {gonzalez22} y sismos agrupados, en promedio, entre 3 y 4,3 km {lazo26}.',
+        en: 'The minerals in its rocks crystallised in two zones, 3–3.5 and 9–12.7 km deep {cortes24}. The magma of the 2015 eruption came from 9.4 to 16.3 km and then paused at less than 0.8 km {romero22}. Other signals point to something in between: a reservoir inflating at 3 km {gonzalez22} and earthquake swarms with mean depths of about 3 to 4.3 km {lazo26}.' },
       { es: 'Más abajo, los estudios eléctricos del subsuelo encuentran una zona conductora entre unos 8 y 20 km, compatible con roca que tiene algo de líquido {robidoux24}.',
         en: 'Further down, electrical studies of the subsurface find a conductive zone between about 8 and 20 km, consistent with rock holding some liquid {robidoux24}.' },
     ], charts: [{
       title: { es: 'A qué profundidad está el magma, según cada método', en: 'How deep the magma is, according to each method' },
-      note: { es: 'Kilómetros bajo la superficie. Cada método ve una parte distinta del sistema, por eso los rangos no coinciden.', en: 'Kilometres below the surface. Each method sees a different part of the system, so the ranges do not match.' },
+      note: { es: 'Kilómetros bajo la cima. El dato del satélite se publicó bajo el nivel del mar y le sumamos la altura del volcán. Otros trabajos no aclaran desde dónde miden, así que la comparación es aproximada.', en: 'Kilometres below the summit. The satellite figure was published below sea level, so we added the height of the volcano. Other studies do not say where they measure from, so the comparison is approximate.' },
       domain: [0, 20], ticks: [0, 5, 10, 15, 20].map((at) => ({ at, text: { es: `${at} km`, en: `${at} km` } })),
       rows: [
         { name: { es: 'Ruptura final del magma de 2015 {romero22}', en: 'Final break-up of the 2015 magma {romero22}' }, from: 0, to: 0.8, value: { es: 'menos de 0,8', en: 'less than 0.8' } },
         { name: { es: 'Reservorio que se inflaba en 2015 {gonzalez22}', en: 'Reservoir inflating in 2015 {gonzalez22}' }, from: 3, value: { es: '3', en: '3' } },
-        { name: { es: 'Terreno que se levantó en 2015, por satélite {romero18}', en: 'Ground uplift in 2015, by satellite {romero18}' }, from: 4.2, value: { es: '4,2', en: '4.2' } },
+        { name: { es: 'Terreno que se levantó en 2015, por satélite {delgado17}', en: 'Ground uplift in 2015, by satellite {delgado17}' }, from: 7, value: { es: '7 (4,2 bajo el mar)', en: '7 (4.2 below sea)' } },
         { name: { es: 'Terreno que se levantó en 2015, por GPS {romero18}', en: 'Ground uplift in 2015, by GPS {romero18}' }, from: 4.5, to: 5.2, value: { es: '4,5 a 5,2', en: '4.5 to 5.2' } },
         { name: { es: 'Sismos de fractura, promedio de cada enjambre {lazo26}', en: 'Rock-breaking quakes, mean of each swarm {lazo26}' }, from: 3, to: 4.3, value: { es: '3 a 4,3', en: '3 to 4.3' } },
-        { name: { es: 'Cristales de varias erupciones {cortes24}', en: 'Crystals from several eruptions {cortes24}' }, from: 3, to: 12.7, value: { es: '3 a 12,7', en: '3 to 12.7' } },
+        { name: { es: 'Cristales de varias erupciones, zona de arriba {cortes24}', en: 'Crystals from several eruptions, upper zone {cortes24}' }, from: 3, to: 3.5, value: { es: '3 a 3,5', en: '3 to 3.5' } },
+        { name: { es: 'Cristales de varias erupciones, zona de abajo {cortes24}', en: 'Crystals from several eruptions, lower zone {cortes24}' }, from: 9, to: 12.7, value: { es: '9 a 12,7', en: '9 to 12.7' } },
         { name: { es: 'Cristales de la erupción de 2015 {romero22}', en: 'Crystals from the 2015 eruption {romero22}' }, from: 9.4, to: 16.3, value: { es: '9,4 a 16,3', en: '9.4 to 16.3' } },
         { name: { es: 'Zona que conduce electricidad {robidoux24}', en: 'Electrically conductive zone {robidoux24}' }, from: 8, to: 20, value: { es: '8 a 20', en: '8 to 20' } },
       ] }] },
@@ -184,6 +187,8 @@ export const VILLARRICA: VolcanoStudyData = {
         en: 'The mud at the bottom of two nearby lakes keeps yearly layers, like tree rings. It records 112 eruptions of moderate size or larger in about 600 years, and at least 22 also left lahars {vandaele14}.' },
       { es: 'Lo vigila el observatorio chileno OVDAS, de SERNAGEOMIN. Entre 2014 y 2023 se analizaron 2.364 sismos de fractura de roca, con nueve enjambres. En cuatro de ellos las explosiones y el calor aumentaron uno o dos meses después del sismo mayor; en los otros no, así que sirve de indicio y no de pronóstico {lazo26}.',
         en: 'It is monitored by the Chilean observatory OVDAS, part of SERNAGEOMIN. Between 2014 and 2023, 2,364 rock-breaking earthquakes were analysed, in nine swarms. In four of them explosions and heat increased one or two months after the largest quake; in the others they did not, so it is a clue, not a forecast {lazo26}.' },
+      { es: 'El 4 de septiembre de 2026 subió a alerta amarilla: había más sismos, explosiones chicas y calor en el cráter, señales de un lago de lava que asciende {sago26}. El 28 de octubre Chile cambió los colores por una escala de 0 a 5, donde 0 es calma y de 3 en adelante hay erupción {eav26}. El Villarrica quedó en 1, inestabilidad menor, y seguía ahí el 21 de diciembre {guide26}. Si vas a subir, mirá el nivel del día en el sitio de Sernageomin.',
+        en: 'On 4 September 2026 it was raised to yellow alert: there were more earthquakes, small explosions and heat in the crater, signs of a rising lava lake {sago26}. On 28 October Chile replaced the colours with a scale from 0 to 5, where 0 is calm and from 3 upward there is an eruption {eav26}. Villarrica was placed at 1, minor unrest, and was still there on 21 December {guide26}. If you plan to climb, check the day’s level on the Sernageomin site.' },
     ] },
     { id: 'open', h: { es: 'Lo que todavía no se sabe', en: 'What is still unknown' }, p: [
       { es: 'No está claro qué hace que pase de estar tranquilo a una gran erupción. Un trabajo propone que la mezcla con magma nuevo impulsa las explosiones {boschetty22}. Otro encuentra la misma composición y el mismo gas en épocas tranquilas y violentas, y cree que alcanza con un cambio chico en el ritmo de la recarga o del gas {cortes24}.',
@@ -193,7 +198,7 @@ export const VILLARRICA: VolcanoStudyData = {
   eruptions: [
     { date: { es: 'Oct. 1948 – feb. 1949', en: 'Oct 1948 – Feb 1949' }, what: { es: 'Fuentes de lava de cientos de metros, columnas de hasta 8 km y unos 16 millones de m³ de lava {romero22}.', en: 'Lava fountains hundreds of metres high, columns up to 8 km and about 16 million m³ of lava {romero22}.' } },
     { date: { es: '2 mar. 1964', en: '2 Mar 1964' }, what: { es: 'Fuente de 600 m. Los lahares llegaron a Coñaripe y mataron a unas 22 personas {romero22}.', en: '600 m fountain. Lahars reached Coñaripe and killed about 22 people {romero22}.' } },
-    { date: { es: '29 dic. 1971', en: '29 Dec 1971' }, what: { es: 'Fisura de 2 km, fuentes de 600 m, unos 50 millones de m³ de lava y lahares destructivos {romero22}. La fecha cambia según el trabajo: 29 de diciembre {romero18} o 29 de octubre {romero22}.', en: '2 km fissure, 600 m fountains, about 50 million m³ of lava and destructive lahars {romero22}. The date varies between studies: 29 December {romero18} or 29 October {romero22}.' } },
-    { date: { es: '3 mar. 2015', en: '3 Mar 2015' }, what: { es: 'Fuente de 1,5 km durante 16 minutos {romero18} y un lahar de más de 20 km que destruyó dos puentes {johnson15}.', en: '1.5 km fountain for 16 minutes {romero18} and a lahar more than 20 km long that destroyed two bridges {johnson15}.' } },
+    { date: { es: '29 dic. 1971', en: '29 Dec 1971' }, what: { es: 'Fisura de 2 km, fuentes de 600 m, unos 50 millones de m³ de lava y lahares destructivos {romero22}. La actividad había empezado el 29 de octubre, y la noche del 29 de diciembre llegó lo más fuerte {mtu71}.', en: '2 km fissure, 600 m fountains, about 50 million m³ of lava and destructive lahars {romero22}. Activity had begun on 29 October, and the strongest phase came on the night of 29 December {mtu71}.' } },
+    { date: { es: '3 mar. 2015', en: '3 Mar 2015' }, what: { es: 'Fuente de 1,5 km, entre las 03:08 y las 03:26 {romero18}, y un lahar de más de 20 km que destruyó dos puentes {johnson15}.', en: '1.5 km fountain, from 03:08 to 03:26 {romero18}, and a lahar more than 20 km long that destroyed two bridges {johnson15}.' } },
   ],
 };

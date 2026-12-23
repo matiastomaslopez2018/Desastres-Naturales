@@ -182,10 +182,10 @@ export default function InsideScene(props: InsideProps) {
     // Terreno: grilla más densa hacia el cráter.
     (async () => {
       const meta = (await (await fetch(`${P.dataUrl}/block.json`)).json()) as { n: number; offset?: number; before?: { half: number } }, n = meta.n, three = !!G3.epochs;
-      const [h, map, flows] = await Promise.all([loadHeights(`${P.dataUrl}/block.png`, n, meta.offset), new THREE.TextureLoader().loadAsync(`${P.dataUrl}/block.jpg`),
+      const [h, map, flows] = await Promise.all([loadHeights(`${P.dataUrl}/block.png`, n, meta.offset), new THREE.TextureLoader().loadAsync(`${P.dataUrl}/block.jpg`).then((t) => { if (alive) return keep(t); t.dispose(); return t; }),
         P.stages.some(flowOf) ? fetch(`${P.dataUrl}/flows.json`).then((r) => r.json() as Promise<{ paths: Flow[] }>) : { paths: [] as Flow[] }]);
-      if (!alive) { map.dispose(); return; }
-      keep(map); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      if (!alive) return;
+      map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = renderer.capabilities.getMaxAnisotropy();
       // Con domo se cargan dos relieves: el de hoy (rojo) y el de antes (verde), que solo cambia en el recuadro central.
       const hb = (G3.dome || three) && meta.before ? h.slice() : null, hp = three ? h.slice() : null;
       for (const [to, file] of [[hb, 'before'], [hp, 'pit']] as const) if (to) {
@@ -361,7 +361,7 @@ export default function InsideScene(props: InsideProps) {
       p.marks.forEach((m, i) => {
         const n = marksEl.children[i] as HTMLElement | undefined; if (!n) return;
         v3.set(...m.at).project(camera); const x = (v3.x * 0.5 + 0.5) * W, y = (-v3.y * 0.5 + 0.5) * Hh, w = n.offsetWidth;
-        const on = ready && p.labels && m.stages.includes(p.stage) && fly > 0.85 && v3.z < 1 && y > 10 && y < Hh - 10 && (m.side === 'r' ? x > 0 && x + w < W : x - w > 0 && x < W) && (s.cut > 4 || open);
+        const on = ready && p.labels && m.stages.includes(p.stage) && fly > 0.85 && v3.z < 1 && y > 10 && y < Hh - 10 && (m.side === 'r' ? x > 0 && x + w < W : x - w > 0 && x < W) && (s.cut > 4 ? u.uCut.value > 4 : open);
         n.style.opacity = on ? '1' : '0'; n.style.transform = `translate(${Math.round(m.side === 'r' ? x : x - w)}px,${Math.round(y)}px) translateY(-50%)`;
       });
       raf = requestAnimationFrame(frame);
