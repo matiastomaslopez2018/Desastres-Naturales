@@ -14,6 +14,8 @@
  *   --compuesta=desde,hasta    para montañas casi siempre nubladas: junta todas las escenas de esas fechas de la tesela de la primera escena, tapa nubes y
  *                              sombras y se queda, en cada punto, con un valor intermedio de los días despejados. Con una
  *                              tercera fecha, anterior, usa también las escenas desde entonces donde haya menos de 3 días.
+ *   --giro=rumbo              gira el recuadro: rumbo (grados desde el norte) del lado izquierdo del corte, que sin giro es el este (90). Sirve para que el corte
+ *                              pase a la vez por dos cimas. Queda anotado como `turn` en block.json. No se combina con --compuesta ni con --antes.
  * Sin escenas usa las de meta.json. --centro es para calderas, domos y escudos, donde el centro no es el punto más alto.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -133,11 +135,14 @@ async function main() {
   }
   const fixed = opt('centro')?.split(',').map(Number), lon0 = fixed?.[0] ?? sx / c, lat0 = fixed?.[1] ?? sy / c, dLat = HALF_KM / 111.32, dLon = HALF_KM / (111.32 * Math.cos((lat0 * Math.PI) / 180));
   const b = { w: lon0 - dLon, e: lon0 + dLon, s: lat0 - dLat, n: lat0 + dLat };
+  const giro = Number(opt('giro') || 90); if (giro !== 90 && (opt('compuesta') || opt('antes') !== undefined)) throw new Error('--giro no se combina con --compuesta ni con --antes');
+  /** Punto del recuadro (u hacia la derecha y v hacia abajo, de 0 a 1) en longitud y latitud. */
+  const at = (u: number, v: number): [number, number] => { const t = (giro * Math.PI) / 180, e = 2 * u - 1, n = 1 - 2 * v; return [lon0 + dLon * (e * Math.sin(t) - n * Math.cos(t)), lat0 + dLat * (e * Math.cos(t) + n * Math.sin(t))]; };
   const out = Buffer.alloc(N * N * 3), now = new Float64Array(N * N);
   const put = (buf: Buffer, o: number, h: number) => { buf[o] = Math.floor(h / 256); buf[o + 1] = Math.floor(h) % 256; buf[o + 2] = Math.floor((h - Math.floor(h)) * 4) * 64; }; // 0,25 m
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     // El mar puede dar alturas apenas negativas, que no entran en el formato.
-    const h = Math.max(0, await get(b.w + ((b.e - b.w) * i) / (N - 1), b.n - ((b.n - b.s) * j) / (N - 1))); now[j * N + i] = h; put(out, (j * N + i) * 3, h);
+    const h = Math.max(0, await get(...at(i / (N - 1), j / (N - 1)))); now[j * N + i] = h; put(out, (j * N + i) * 3, h);
   }
   const [dd, dh] = opt('domo')?.split(',').map(Number) ?? [], m = (N - 1) / 2, km = (2 * HALF_KM) / (N - 1);
   let before: { half: number; date?: string; bias?: number; km3?: number; drawn?: string } | undefined;
@@ -190,13 +195,13 @@ async function main() {
     const epsg = Number(String(it.properties['proj:code'] ?? it.properties['proj:epsg']).replace('EPSG:', ''));
     const img = await (await fromUrl(it.assets.visual.href)).getImage(0), res = img.getResolution()[0], [ox, oy] = img.getOrigin();
     const P = (lon: number, lat: number) => { const [x, y] = utm(lon, lat, epsg % 100, Math.floor(epsg / 100) === 327); return [(x - ox) / res, (oy - y) / res]; };
-    const cs = [P(b.w, b.n), P(b.e, b.n), P(b.w, b.s), P(b.e, b.s)], xs = cs.map((q) => q[0]), ys = cs.map((q) => q[1]);
+    const cs = [P(...at(0, 0)), P(...at(1, 0)), P(...at(0, 1)), P(...at(1, 1))], xs = cs.map((q) => q[0]), ys = cs.map((q) => q[1]);
     const x0 = Math.max(0, Math.floor(Math.min(...xs)) - 2), x1 = Math.min(img.getWidth(), Math.ceil(Math.max(...xs)) + 3), y0 = Math.max(0, Math.floor(Math.min(...ys)) - 2), y1 = Math.min(img.getHeight(), Math.ceil(Math.max(...ys)) + 3);
     if (x1 - x0 < 3 || y1 - y0 < 3) continue;
     const ras = (await img.readRasters({ window: [x0, y0, x1, y1], interleave: true })) as unknown as Uint8Array, W = x1 - x0, H = y1 - y0, before = left;
     for (let j = 0; j < IMG; j++) for (let i = 0; i < IMG; i++) {
       const o = (j * IMG + i) * 3, full = rgb[o] || rgb[o + 1] || rgb[o + 2], t = full && used.length && j >= edge[i] ? Math.min(1, (j - edge[i]) / mix) : 1; if (full && !(t < 1)) continue;
-      const [px, py] = P(b.w + ((b.e - b.w) * (i + 0.5)) / IMG, b.n - ((b.n - b.s) * (j + 0.5)) / IMG), fx = px - x0 - 0.5, fy = py - y0 - 0.5;
+      const [px, py] = P(...at((i + 0.5) / IMG, (j + 0.5) / IMG)), fx = px - x0 - 0.5, fy = py - y0 - 0.5;
       const a = Math.floor(fx), q = Math.floor(fy), u = fx - a, w = fy - q;
       if (a < 0 || q < 0 || a + 1 >= W || q + 1 >= H) continue;
       const g = (xx: number, yy: number, k: number) => ras[(yy * W + xx) * 3 + k], none = (xx: number, yy: number) => !(g(xx, yy, 0) + g(xx, yy, 1) + g(xx, yy, 2));
@@ -209,7 +214,7 @@ async function main() {
   if (left > IMG * IMG * 0.001) console.warn(`Atención: ${((100 * left) / IMG / IMG).toFixed(1)} % de la imagen sin datos`);
   await sharp(rgb, { raw: { width: IMG, height: IMG, channels: 3 } }).jpeg({ quality: 82, mozjpeg: true }).toFile(join(dir, 'block.jpg'));
   writeFileSync(join(dir, 'block.json'), JSON.stringify({
-    center: [+lon0.toFixed(5), +lat0.toFixed(5)], halfKm: HALF_KM, n: N, top: Math.round(best[0]),
+    center: [+lon0.toFixed(5), +lat0.toFixed(5)], halfKm: HALF_KM, n: N, ...(giro !== 90 ? { turn: giro } : {}), top: Math.round(best[0]),
     scene: used[mixd ? used.length - 1 : 0], scenes: used, ...(mixd ? { composite: true } : {}), ...(before ? { before } : {}),
     credit: 'Copernicus DEM GLO-30 © DLR e.V. 2010–2014 y © Airbus Defence and Space GmbH 2014–2018, provisto por COPERNICUS (Unión Europea y ESA). Copernicus Sentinel-2.' + (before?.date ? ' Relieve anterior: NASA SRTM (febrero de 2000).' : ''),
   }));

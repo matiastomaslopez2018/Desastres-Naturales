@@ -42,6 +42,7 @@ export type InsideModel = {
   epochs?: { fill?: [number, number];
     /** De 1 a 2 crece un cono dentro del pozo (en vez de llenarse de lava a nivel) y las ciudades de la foto se pintan de campo en las épocas anteriores a la de hoy. */ cone?: boolean;
     /** Con `cone`: lo que crece es un domo de lava gris con grietas encendidas, y la foto queda igual fuera de la zona que cambió. */ block?: boolean;
+    /** Con `block`: montaña con bosque hasta esta altura (km) antes de la erupción. El domo de hoy queda como está en la foto, sin repintarlo. */ forest?: number;
     /** Con `cone`: de 1 a 2 no crece un cono, se llena un lago entre las dos alturas de `fill`. */ lake?: boolean;
     /** De 0 a 1 el terreno se levanta y de 1 a 2 una colada avanza desde la boca hasta `r` km. `pit.png` es el terreno levantado, sin la lava. `ground` = de qué punto de la foto (corrimiento x, z en km) se copia el suelo que había donde hoy hay lava. */ lava?: { r: number; ground: [number, number] };
     /**

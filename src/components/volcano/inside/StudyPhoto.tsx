@@ -13,7 +13,7 @@ export function StudyPhoto({ lang, name, d }: { lang: Lang; name: string; d: Vol
     <figure className="media">
       <div className="media-frame vst-photo">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${d.dataUrl}/block.jpg`} alt={t.alt(name)} decoding="async" style={zoom > 1 ? { transform: `scale(${zoom})` } : undefined} />
+        <img src={`${d.dataUrl}/${d.photoFile ?? 'block.jpg'}`} alt={t.alt(name)} decoding="async" style={zoom > 1 ? { transform: `scale(${zoom})` } : undefined} />
       </div>
       <figcaption className="media-credit"><span className="media-cap">{d.imageMix ? t.mix(d.imageMix.days, ...d.imageMix.years, Math.round(16 / zoom)) : t.cap(date, Math.round(16 / zoom))}</span><span>{t.credit}</span></figcaption>
     </figure>

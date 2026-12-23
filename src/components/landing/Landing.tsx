@@ -384,7 +384,7 @@ export async function Tsunami({ lang }: { lang: Lang }) {
 const plain = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const gvpOrder = (t: string) => t.replace(/^([^,]+), (.+)$/, '$2 $1');
 /** Y le faltan tildes a varios (Purace): se toma el nombre del simulador si es el mismo, letra por letra. */
-const volcanoName = (t: string) => { const n = gvpOrder(t), p = VOLCANOES.find((v) => plain(v.name) === plain(n)); return p?.name ?? n; };
+const volcanoName = (t: string) => { const n = gvpOrder(t), p = VOLCANOES.map((v) => v.name.replace(/ \(.*\)$/, '')).find((v) => plain(v) === plain(n)); return p ?? n; };
 
 export async function volcanoMeta(lang: Lang, slug: string): Promise<Metadata> {
   const v = (await volcanoIndex()).bySlug.get(slug);

@@ -76,6 +76,8 @@ En cada etapa (`InsideStage`):
 - Cada etapa declara `kind`: `measured` (observado), `inferred` (deducido) o `schematic` (dibujo). `basis` explica qué parte es cada cosa. Lo exagerado se aclara en el texto.
 - Fuentes: trabajos con revisión de pares, servicios geológicos y observatorios. Preprints y resúmenes de congreso, solo si se aclara.
 - Antes de cerrar un volcán, buscar qué hizo en los últimos doce meses y ponerlo con fecha. Las noticias solo valen para la actividad reciente, se dice que son notas de prensa y se remite al observatorio. En Nevados de Chillán los trabajos daban por terminada una erupción y en 2026 había vuelto a explotar.
+- Bloque girado: `volcano-block.ts --giro=rumbo` pone ese rumbo a la izquierda (−x) para que el corte pase por dos puntos que importan. Queda guardado como `turn` en `block.json`. La intro tiene que decir hacia dónde mira, y la foto de la ficha va aparte, con el norte arriba (`photoFile`). Ejemplo: Santa María.
+- `epochs.forest`: con `block`, pinta de bosque la montaña de antes y borra las coladas claras de la foto de hoy. Ejemplo: Santa María.
 - Datos e imágenes con licencia que permita uso con atribución. Anotar la licencia.
 
 ## Antes de entregar

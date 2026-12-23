@@ -11,7 +11,7 @@ console.log(j.numberMatched??j.context?.matched, feats.length);
 const a=6378137,e2=0.00669438;
 const utm=(lo:number,la:number,z:number)=>{const l=(lo-((z-1)*6-177))*Math.PI/180,p=la*Math.PI/180,n=a/Math.sqrt(1-e2*Math.sin(p)**2),A=l*Math.cos(p);const M=a*((1-e2/4-3*e2*e2/64)*p-(3*e2/8+3*e2*e2/32)*Math.sin(2*p));return [500000+.9996*n*(A+A**3/6),.9996*(M+n*Math.tan(p)*A*A/2)+(la<0?1e7:0)]};
 const res:any[]=[];
-const one=async(f:any)=>{try{const t=await fromUrl(f.assets.visual.href);const full=await t.getImage(0);const [ox,oy]=full.getOrigin();const z=+(f.properties['proj:code']??'EPSG:32618').slice(-2);const [E,N]=utm(lon,lat,z);
+const one=async(f:any)=>{try{const t=await fromUrl(f.assets.visual.href);const full=await t.getImage(0);const [ox,oy]=full.getOrigin();const z=+/_T(\d\d)/.exec(f.id)![1];const [E,N]=utm(lon,lat,z);
  const n=await t.getImageCount();const im=await t.getImage(Math.min(2,n-1));const s=full.getWidth()/im.getWidth()*10;const w=[(E-8000-ox)/s,(oy-N-8000)/s,(E+8000-ox)/s,(oy-N+8000)/s].map(Math.round);
  if(w[0]<0||w[1]<0||w[2]>im.getWidth()||w[3]>im.getHeight())return;const d:any=await im.readRasters({window:w as any,interleave:true});let c=0;for(let i=0;i<d.length;i+=3)if(Math.min(d[i],d[i+1],d[i+2])>150||d[i]+d[i+1]+d[i+2]===0)c++;
  res.push({id:f.id,c:c/(d.length/3),d:Buffer.from(d),w:w[2]-w[0],h:w[3]-w[1],cc:f.properties['eo:cloud_cover']})}catch(e:any){console.log(f.id,e.message)}};
