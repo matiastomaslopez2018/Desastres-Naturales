@@ -46,7 +46,8 @@ function check(d: VolcanoStudyData) {
     const c = m.crater;
     for (const s of d.stages) {
       if (c && m.epochs && (s.epoch ?? 2) > 0) continue;
-      if (c ? s.lake < c.floor || s.lake > c.rim : s.lake < m.bottom || s.lake > m.top) bad.push(`etapa ${s.id}: el nivel del magma queda fuera del ${c ? 'cráter' : 'bloque'}`);
+      // Un conducto que se vacía (lakeFrom más arriba que lake) puede quedar por debajo del cráter.
+      if (c ? (s.lake < c.floor && !((s.lakeFrom ?? 0) > s.lake && s.lake >= m.conduit.bottom)) || s.lake > c.rim : s.lake < m.bottom || s.lake > m.top) bad.push(`etapa ${s.id}: el nivel del magma queda fuera del ${c ? 'cráter' : 'bloque'}`);
       if (!m.dome && (s.grow !== undefined || s.growFrom !== undefined || s.spine)) bad.push(`etapa ${s.id}: usa grow o spine, pero el modelo no tiene dome`);
       for (const [k, v] of Object.entries({ grow: s.grow, growFrom: s.growFrom, spine: s.spine, ashfall: s.ashfall })) if (v !== undefined && (v < 0 || v > 1)) bad.push(`etapa ${s.id}: ${k} fuera de 0 a 1`);
     }

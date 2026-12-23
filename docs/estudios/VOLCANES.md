@@ -48,7 +48,7 @@ En cada etapa (`InsideStage`):
 - `flow: 'mud' | 'lava' | 'ash'`: qué baja por los cauces. `flowKm` corta el recorrido. `lahar: true` es lo mismo que `'mud'`.
 - `flowSet`: si `flows.json` tiene varios juegos de cauces, cuál usa la etapa. Se generan con `--juego=nombre`, y `--ancho=5` los dibuja más anchos (nubes ardientes que tapan la ladera).
 - `flowSize` (0,4 a 1): tamaño de la nube ardiente, para explosiones chicas. `cold: true`: de noche la pluma no brilla abajo, para explosiones de vapor sin lava.
-- `lakeFrom`: el magma sube desde ahí hasta `lake`, y se repite.
+- `lakeFrom`: el magma sube desde ahí hasta `lake`, y se repite. Si `lake` queda más abajo, el conducto se vacía (Llaima, 2010).
 - `burst`: explosiones sueltas cada tantos segundos; la pluma y la fuente salen de golpe en vez de sin pausa.
 - `crust: true` en el modelo: en vez de lago de lava, el fondo del cráter lleva un domo chato. Su nivel es `lake`; si `lakeFrom` está más arriba que `lake`, el centro se hunde como un pistón.
 - `ice.dir` y `ice.half`: el hielo cubre solo ese lado de la montaña. `fume`: radio en el que lo blanco de la foto es humo y se pinta de roca.
