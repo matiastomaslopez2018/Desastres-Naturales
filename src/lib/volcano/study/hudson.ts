@@ -198,8 +198,8 @@ export const HUDSON: VolcanoStudyData = {
       id: 'now', h: { es: 'Cómo está hoy', en: 'How it is today' },
       p: [
         {
-          es: 'Tiembla de a ratos. En octubre de 2024 hubo 160 sismos en un día {oct24}, y en agosto de 2025 más de 40 {tsur25}, con uno de magnitud 2,5 a 7,4 km de hondo {ago25}. Siempre siguió en alerta verde {oct24,ago25}. El 20 de octubre de 2026 en Chile había dos volcanes en amarilla, y el Hudson no era uno de ellos {rank26}.',
-          en: 'It shakes now and then. In October 2024 there were 160 quakes in one day {oct24}, and in August 2025 more than 40 {tsur25}, with one of magnitude 2.5 at a depth of 7.4 km {ago25}. It stayed on green alert throughout {oct24,ago25}. On 20 October 2026 two volcanoes in Chile were on yellow, and Hudson was not one of them {rank26}.',
+          es: 'Tiembla de a ratos. En octubre de 2024 hubo 160 sismos en un día {oct24}, y en agosto de 2025 más de 40 {tsur25}, con uno de magnitud 2,5 a 7,4 km de hondo {ago25}. Siempre siguió en alerta verde {oct24,ago25}. El 20 de octubre de 2026 en Chile había dos volcanes en amarilla, y el Hudson no era uno de ellos {rank26}. Desde el 28 de octubre de 2026 Chile ya no usa colores, sino una escala de 0 a 5 {eav26}.',
+          en: 'It shakes now and then. In October 2024 there were 160 quakes in one day {oct24}, and in August 2025 more than 40 {tsur25}, with one of magnitude 2.5 at a depth of 7.4 km {ago25}. It stayed on green alert throughout {oct24,ago25}. On 20 October 2026 two volcanoes in Chile were on yellow, and Hudson was not one of them {rank26}. Since 28 October 2026 Chile no longer uses colours, but a scale from 0 to 5 {eav26}.',
         },
         {
           es: 'Verde no quiere decir sin peligro. Las autoridades avisan que puede haber explosiones chicas de golpe, sin señales antes {oct24}. Es el número 12 en la lista de volcanes con más riesgo de Chile {rank26}. En 1991 el país no tenía un observatorio de volcanes; hoy lo vigilan todo el tiempo {innova26}.',

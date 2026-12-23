@@ -82,8 +82,8 @@ export const PETEROA: VolcanoStudyData = {
       id: 'now', kind: 'schematic', cam: [1.6, 1.4, 10.5], target: [0.1, 1.0, 0], fit: 1.05, cut: 0, night: 0, pulse: 0.2, lake: 3.366, magma: 1.2, magmaFrom: 2.4, ...QUIET, plume: 0.08,
       name: { es: '2025 y 2026: se despierta y se calma', en: '2025 and 2026: it stirs and settles' },
       text: {
-        es: 'En julio de 2025 pasó a alerta amarilla, y entre octubre y noviembre largó ceniza hasta 1.800 m {vln26}. Chile volvió a alerta verde en abril de 2026 {vln26} y Argentina en agosto {mal26}. El 16 de diciembre de 2026 hubo un sismo de magnitud 3,9 por rotura de roca, sin cambios en la superficie: sigue en verde {dic26}. El magma que baja es nuestra forma de mostrar la calma.',
-        en: 'In July 2025 it went to yellow alert, and between October and November it sent ash up to 1,800 m {vln26}. Chile returned to green in April 2026 {vln26} and Argentina in August {mal26}. On 16 December 2026 there was a magnitude 3.9 quake from breaking rock, with no change at the surface: it remains on green {dic26}. The sinking magma is our way of showing the calm.',
+        es: 'En julio de 2025 pasó a alerta amarilla, y entre octubre y noviembre largó ceniza hasta 1.800 m {vln26}. Chile volvió a alerta verde en abril de 2026 {vln26} y Argentina en agosto {mal26}. El 16 de diciembre de 2026 hubo un sismo de magnitud 3,9 por rotura de roca, sin cambios en la superficie: sigue en verde {dic26}. El magma que baja es nuestra forma de mostrar la calma. Desde el 28 de octubre de 2026 Chile ya no usa colores, sino una escala de 0 a 5 {eav26}.',
+        en: 'In July 2025 it went to yellow alert, and between October and November it sent ash up to 1,800 m {vln26}. Chile returned to green in April 2026 {vln26} and Argentina in August {mal26}. On 16 December 2026 there was a magnitude 3.9 quake from breaking rock, with no change at the surface: it remains on green {dic26}. The sinking magma is our way of showing the calm. Since 28 October 2026 Chile no longer uses colours, but a scale from 0 to 5 {eav26}.',
       },
     },
   ],

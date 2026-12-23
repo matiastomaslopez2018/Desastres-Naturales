@@ -218,8 +218,8 @@ export const LLAIMA: VolcanoStudyData = {
           en: 'Some 20,000 people live within 30 km, and a Chilean ranking puts it second for hazard {tomo26}. The ice adds lahars, which run down the valleys even if the explosion is small. And in 2008 it gave little warning {bishop18}: its being quiet is no reason to relax.',
         },
         {
-          es: 'En marzo de 2025 hubo un sismo por rotura de roca, y el volcán siguió en alerta verde, la más baja {news25}. No encontramos noticias de una reactivación hasta diciembre de 2026. Si vas al Parque Conguillío, mirá antes el nivel en el sitio de Sernageomin.',
-          en: 'In March 2025 there was a quake from breaking rock, and the volcano stayed on green alert, the lowest {news25}. We found no news of renewed activity up to December 2026. If you go to Conguillío Park, check the level on the Sernageomin site first.',
+          es: 'En marzo de 2025 hubo un sismo por rotura de roca, y el volcán siguió en alerta verde, la más baja {news25}. No encontramos noticias de una reactivación hasta diciembre de 2026. Si vas al Parque Conguillío, mirá antes el nivel en el sitio de Sernageomin. Desde el 28 de octubre de 2026 Chile ya no usa colores, sino una escala de 0 a 5 {eav26}.',
+          en: 'In March 2025 there was a quake from breaking rock, and the volcano stayed on green alert, the lowest {news25}. We found no news of renewed activity up to December 2026. If you go to Conguillío Park, check the level on the Sernageomin site first. Since 28 October 2026 Chile no longer uses colours, but a scale from 0 to 5 {eav26}.',
         },
       ],
     },

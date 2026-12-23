@@ -197,8 +197,8 @@ export const LANIN: VolcanoStudyData = {
       id: 'now', h: { es: 'Cómo está hoy', en: 'How it is today' },
       p: [
         {
-          es: 'Tranquilo. El último informe que encontramos es de enero de 2026: alerta verde, un solo sismo por rotura de roca en todo diciembre, dos por movimiento de fluidos y el suelo sin deformarse {anb26}. En marzo de 2025 hubo 62 sismos en cinco horas. Llamó la atención porque no es normal ahí, pero no cambió nada más y la alerta no se movió {red25}.',
-          en: 'Quiet. The latest report we found is from January 2026: green alert, a single quake from breaking rock in the whole of December, two from moving fluids, and no ground deformation {anb26}. In March 2025 there were 62 quakes in five hours. It stood out because that is not normal there, but nothing else changed and the alert level stayed put {red25}.',
+          es: 'Tranquilo. El último informe que encontramos es de enero de 2026: alerta verde, un solo sismo por rotura de roca en todo diciembre, dos por movimiento de fluidos y el suelo sin deformarse {anb26}. En marzo de 2025 hubo 62 sismos en cinco horas. Llamó la atención porque no es normal ahí, pero no cambió nada más y la alerta no se movió {red25}. Desde el 28 de octubre de 2026 Chile ya no usa colores, sino una escala de 0 a 5 {eav26}.',
+          en: 'Quiet. The latest report we found is from January 2026: green alert, a single quake from breaking rock in the whole of December, two from moving fluids, and no ground deformation {anb26}. In March 2025 there were 62 quakes in five hours. It stood out because that is not normal there, but nothing else changed and the alert level stayed put {red25}. Since 28 October 2026 Chile no longer uses colours, but a scale from 0 to 5 {eav26}.',
         },
         {
           es: 'Lo vigilan entre los dos países, y es el tercero en la lista de volcanes con más riesgo de Argentina {oavv}. Que lleve tanto dormido no lo hace inofensivo: el domo que tapa la salida podría favorecer una explosión o un derrumbe si volviera a subir magma {lara04}.',
