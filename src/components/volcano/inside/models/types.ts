@@ -32,7 +32,8 @@ export type InsideModel = {
    * `spine` es una espina de lava sólida en x = z = 0: radio y alto. `bare` = color del suelo anterior a la erupción (la foto es posterior).
    */
   dome?: { r: number; /** Domo dibujado: la foto no lo muestra y se pinta siempre. */ drawn?: boolean; spine?: { r: number; h: number }; bare?: [number, number, number];
-    /** Al revés de un domo: `before.png` tiene material suelto apoyado encima, que se va cuando `grow` pasa de 0 a 1. Solo se pinta donde queda. */ load?: boolean };
+    /** Al revés de un domo: `before.png` tiene material suelto apoyado encima, que se va cuando `grow` pasa de 0 a 1. Solo se pinta donde queda. */ load?: boolean;
+    /** Con `load`: de qué punto de la foto (corrimiento x, z en km) se copia el suelo que había antes, en vez de pintarlo de un solo color. */ ground?: [number, number] };
   /**
    * Tres relieves medidos: antes (`before.png`), pozo (`pit.png`) y hoy (`block.png`). La etapa elige con `epoch`: de 0 a 1 el piso se hunde y de 1 a 2
    * el pozo se llena de lava, con la superficie a nivel entre `fill[0]` y `fill[1]` (km). El cráter tallado y su lago solo existen en la época 0.

@@ -7,11 +7,11 @@ import { RangeChart } from './RangeChart';
 const TX = {
   es: { h: (n: string) => `${n} por dentro`, basis: 'Qué es dato y qué es dibujo en el modelo', erup: 'Erupciones históricas destacadas', refs: 'Trabajos citados',
     kind: { measured: 'Medido', inferred: 'Deducido', schematic: 'Dibujo esquemático' }, full: 'texto completo', part: 'leído en parte', abs: 'resumen',
-    note: (d: string) => `Modelo: relieve Copernicus DEM GLO-30, © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto por la UE y la ESA. Imagen: contiene datos modificados de Copernicus Sentinel-2 del ${d}.`,
+    note: (d: string) => `Modelo: relieve Copernicus DEM GLO-30, © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto por la UE y la ESA. Imagen: contiene datos modificados de Copernicus Sentinel-2 ${d}.`, on: (d: string) => `del ${d}`, mix: (n: number, a: number, b: number) => `de ${n} días distintos, de ${a} a ${b}`,
     read: 'Al lado de cada trabajo se indica si se leyó el texto completo, una parte o solo el resumen publicado.' },
   en: { h: (n: string) => `Inside ${n}`, basis: 'What is data and what is drawing in the model', erup: 'Notable historical eruptions', refs: 'Works cited',
     kind: { measured: 'Measured', inferred: 'Inferred', schematic: 'Schematic drawing' }, full: 'full text', part: 'read in part', abs: 'abstract',
-    note: (d: string) => `Model: relief from Copernicus DEM GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided by the EU and ESA. Image: contains modified Copernicus Sentinel-2 data from ${d}.`,
+    note: (d: string) => `Model: relief from Copernicus DEM GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided by the EU and ESA. Image: contains modified Copernicus Sentinel-2 data from ${d}.`, on: (d: string) => d, mix: (n: number, a: number, b: number) => `${n} different days, ${a} to ${b}`,
     read: 'Each work states whether the full text, part of it or only the published abstract was read.' },
 };
 
@@ -29,7 +29,7 @@ export function VolcanoStudy({ lang, name, d }: { lang: Lang; name: string; d: V
       <details className="vst-basis">
         <summary>{t.basis}</summary>
         <dl>{d.basis.map((b) => <div key={b.kind}><dt><span className={`vin-kind k-${b.kind}`}>{t.kind[b.kind]}</span></dt><dd>{c(b.text[lang])}</dd></div>)}</dl>
-        <p className="ed-note">{t.note(date)}</p>
+        <p className="ed-note">{t.note(d.imageMix ? t.mix(d.imageMix.days, ...d.imageMix.years) : t.on(date))}</p>
       </details>
       <div className="vst-body">
         {d.sections.map((s) => <section key={s.id}><h3>{s.h[lang]}</h3>{s.p.map((p, i) => <p key={i}>{c(p[lang])}</p>)}{s.charts?.map((g) => <RangeChart key={g.title.es} d={g} lang={lang} c={c} />)}</section>)}

@@ -8,6 +8,11 @@
  *   npx tsx scripts/volcano-block.ts villarrica [escena,escena] [--centro=lon,lat] [--antes]
  *   --fundir=km                funde el corte entre dos escenas (la primera, al sur).
  *   --domo=diámetro,alto (m)   dibuja en el centro un domo posterior al relieve; before.png queda con el relieve medido, sin domo.
+ *   --quebrada=ancho,hondo,"x,z;x,z"   (km) cava una quebrada posterior al relieve por ese recorrido (x al oeste, z al norte); before.png queda con el
+ *                              relieve medido. --solo-relieve deja la foto como está.
+ *   --compuesta=desde,hasta    para montañas casi siempre nubladas: junta todas las escenas de esas fechas de la tesela de la primera escena, tapa nubes y
+ *                              sombras y se queda, en cada punto, con un valor intermedio de los días despejados. Con una
+ *                              tercera fecha, anterior, usa también las escenas desde entonces donde haya menos de 3 días.
  * Sin escenas usa las de meta.json. --centro es para calderas, domos y escudos, donde el centro no es el punto más alto.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -71,6 +76,40 @@ async function old(b: { w: number; e: number; s: number; n: number }, now: Float
   return { half: H, date: '2000-02', bias: +bias.toFixed(1), km3: +vol.toFixed(2) };
 }
 
+/** Imagen sin nubes: en cada punto, un valor intermedio de los días en que ese punto se vio despejado. */
+async function clear(b: { w: number; e: number; s: number; n: number }, tileId: string, from: string, to: string, rgb: Buffer, older = from) {
+  const c = [(b.w + b.e) / 2, (b.s + b.n) / 2], used: { id: string; date: string }[] = [], shots: Uint8Array[] = [], P2 = IMG * IMG;
+  const res = await (await fetch('https://earth-search.aws.element84.com/v1/search', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ collections: ['sentinel-2-c1-l2a'], intersects: { type: 'Point', coordinates: c }, datetime: `${older}T00:00:00Z/${to}T23:59:59Z`, query: { 'eo:cloud_cover': { lt: Number(opt('nubes') ?? 70) } }, limit: 250, sortby: [{ field: 'properties.eo:cloud_cover', direction: 'asc' }] }) })).json() as { features: { id: string; properties: Record<string, string>; assets: Record<string, { href: string }> }[] };
+  for (const it of res.features.filter((x) => x.id.includes(tileId))) {
+    const epsg = Number(String(it.properties['proj:code'] ?? it.properties['proj:epsg']).replace('EPSG:', '')), P = (lon: number, lat: number) => utm(lon, lat, epsg % 100, Math.floor(epsg / 100) === 327);
+    const cs = [P(b.w, b.n), P(b.e, b.n), P(b.w, b.s), P(b.e, b.s)], X0 = Math.min(...cs.map((q) => q[0])) - 100, X1 = Math.max(...cs.map((q) => q[0])) + 100, Y0 = Math.min(...cs.map((q) => q[1])) - 100, Y1 = Math.max(...cs.map((q) => q[1])) + 100;
+    const rd = async (k: string) => { const im = await (await fromUrl(it.assets[k].href)).getImage(0), r = im.getResolution()[0], [ox, oy] = im.getOrigin(), x0 = Math.floor((X0 - ox) / r), y0 = Math.floor((oy - Y1) / r), x1 = Math.min(im.getWidth(), Math.ceil((X1 - ox) / r)), y1 = Math.min(im.getHeight(), Math.ceil((oy - Y0) / r)); return { d: (await im.readRasters({ window: [x0, y0, x1, y1], interleave: true })) as unknown as Uint8Array, w: x1 - x0, h: y1 - y0, r, ox: ox + x0 * r, oy: oy - y0 * r }; };
+    let vis, scl; try { [vis, scl] = await Promise.all([rd('visual'), rd('scl')]); } catch { console.warn('sin datos', it.id); continue; }
+    // Nube, sombra o sin dato, con 60 m de margen alrededor.
+    const bad = new Uint8Array(scl.w * scl.h), M = 3;
+    for (let j = 0; j < scl.h; j++) for (let i = 0; i < scl.w; i++) if ([0, 1, 3, 8, 9, 10].includes(scl.d[j * scl.w + i])) for (let q = -M; q <= M; q++) for (let p = -M; p <= M; p++) { const x = i + p, y = j + q; if (x >= 0 && y >= 0 && x < scl.w && y < scl.h) bad[y * scl.w + x] = 1; }
+    const s = new Uint8Array(P2 * 3); let ok = 0;
+    for (let j = 0; j < IMG; j++) for (let i = 0; i < IMG; i++) {
+      const [x, y] = P(b.w + ((b.e - b.w) * (i + 0.5)) / IMG, b.n - ((b.n - b.s) * (j + 0.5)) / IMG), a = Math.floor((x - vis.ox) / vis.r), q = Math.floor((vis.oy - y) / vis.r), a2 = Math.floor((x - scl.ox) / scl.r), q2 = Math.floor((scl.oy - y) / scl.r);
+      if (a >= vis.w || q >= vis.h || a2 >= scl.w || q2 >= scl.h || bad[q2 * scl.w + a2]) continue;
+      const o = (q * vis.w + a) * 3, z = (j * IMG + i) * 3; if (vis.d[o + 2] > 165) continue;
+      s[z] = vis.d[o]; s[z + 1] = vis.d[o + 1]; s[z + 2] = vis.d[o + 2]; if (s[z] + s[z + 1] + s[z + 2]) ok++;
+    }
+    if (ok > P2 * 0.03) { shots.push(s); used.push({ id: it.id, date: String(it.properties.datetime).slice(0, 10) }); }
+  }
+  let left = 0, few = 0;
+  for (let z = 0; z < P2; z++) {
+    let v: [number, number][] = []; for (let k = 0; k < shots.length; k++) { const s = shots[k], l = s[z * 3] * 0.3 + s[z * 3 + 1] * 0.6 + s[z * 3 + 2] * 0.1; if (l > 0) v.push([l, k]); }
+    if (!v.length) { left++; continue; } const now = v.filter((q) => used[q[1]].date >= from); if (now.length > 2) v = now; if (v.length < 3) few++;
+    v.sort((p, q) => p[0] - q[0]); const lo = Math.floor((v.length - 1) * 0.3), hi = Math.max(lo, Math.floor((v.length - 1) * 0.55));
+    for (let k = 0; k < 3; k++) { let m = 0; for (let q = lo; q <= hi; q++) m += shots[v[q][1]][z * 3 + k]; rgb[z * 3 + k] = Math.max(1, Math.round(m / (hi - lo + 1))); }
+  }
+  // Huecos que quedaron: se rellenan con el promedio de los vecinos, de afuera hacia adentro.
+  for (let hole = left, pass = 0; hole && left < P2 * 0.01 && pass < 200; pass++) { const src = Buffer.from(rgb); hole = 0; for (let j = 0; j < IMG; j++) for (let i = 0; i < IMG; i++) { const z = (j * IMG + i) * 3; if (src[z] + src[z + 1] + src[z + 2]) continue; const s = [0, 0, 0]; let c2 = 0; for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) { const x = i + p, y = j + q, o = (y * IMG + x) * 3; if (x < 0 || y < 0 || x >= IMG || y >= IMG || !(src[o] + src[o + 1] + src[o + 2])) continue; for (let k = 0; k < 3; k++) s[k] += src[o + k]; c2++; } if (c2) for (let k = 0; k < 3; k++) rgb[z + k] = Math.max(1, Math.round(s[k] / c2)); else hole++; } }
+  console.log(`compuesta: ${left} puntos rellenados, ${used.length} escenas, ${((100 * few) / P2).toFixed(1)} % de los puntos con menos de 3 días despejados`);
+  return { left, used: used.sort((p, q) => p.date.localeCompare(q.date)) };
+}
+
 async function main() {
   // Cráter: el punto más alto a menos de 2 km de la ubicación del catálogo.
   let best = [-1e9, v.lon, v.lat];
@@ -101,15 +140,33 @@ async function main() {
     await sharp(buf, { raw: { width: n, height: n, channels: 3 } }).png({ compressionLevel: 9 }).toFile(join(dir, 'before.png'));
     for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const q = (Math.hypot(i, j) * km * 2000) / dd, o = (m + j) * N + m + i; if (q < 1) { now[o] = Math.max(now[o], base + dh * Math.sqrt(1 - q * q)); put(out, o * 3, now[o]); } }
     before = { half: H, drawn: `domo de ${dd} m de ancho y ${dh} m de alto` };
+  } else if (opt('quebrada')) {
+    // El relieve es anterior a la quebrada: se guarda el medido como "antes" y se cava con las medidas publicadas.
+    const [qw, qd, ...rest] = opt('quebrada')!.split(','), pts = rest.join(',').split(';').map((p) => p.split(',').map(Number)), hw = Number(qw) / 2, dp = Number(qd) * 1000;
+    const len = pts.slice(1).map((p, k) => Math.hypot(p[0] - pts[k][0], p[1] - pts[k][1])), tot = len.reduce((p, q) => p + q, 0), H = Math.min(m, Math.ceil((Math.max(...pts.flat().map(Math.abs)) + hw + 0.1) / km)), n = 2 * H + 1, buf = Buffer.alloc(n * n * 3); let area = 0, vol = 0;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const y = m - H + j, xx = m - H + i, h = now[y * N + xx], x = -(i - H) * km, z = -(j - H) * km; put(buf, (j * n + i) * 3, h);
+      let best = 9, at = 0, run = 0;
+      for (let k = 1; k < pts.length; k++) { const [ax, az] = pts[k - 1], [bx, bz] = pts[k], t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / len[k - 1] ** 2)), d = Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az)); if (d < best) { best = d; at = run + t * len[k - 1]; } run += len[k - 1]; }
+      const a = at / tot, sm = (p: number, q: number, v: number) => { const t = Math.max(0, Math.min(1, (v - p) / (q - p))); return t * t * (3 - 2 * t); }, w = hw * (0.45 + 0.55 * sm(0, 0.35, a)) * (1 + 0.10 * Math.sin(at * 11) + 0.07 * Math.sin(at * 23 + x * 9));
+      const cut = dp * sm(0, 0.18, a + 0.03) * (1 - 0.8 * sm(0.62, 1, a)) * (1 - sm(0.22, 1, best / w)); if (cut < 1) continue;
+      area += km * km; vol += (cut / 1000) * km * km; now[y * N + xx] = Math.max(0, h - cut); put(out, (y * N + xx) * 3, now[y * N + xx]);
+    }
+    console.log(`quebrada: ${tot.toFixed(1)} km de largo, ${area.toFixed(2)} km², ${(vol * 1000).toFixed(0)} millones de m³`);
+    await sharp(buf, { raw: { width: n, height: n, channels: 3 } }).png({ compressionLevel: 9 }).toFile(join(dir, 'before.png'));
+    before = { half: H, drawn: `quebrada de ${tot.toFixed(1)} km de largo, hasta ${qw} km de ancho y ${dp} m de hondo` };
   } else if (opt('antes') !== undefined) before = await old(b, now);
   await sharp(out, { raw: { width: N, height: N, channels: 3 } }).png({ compressionLevel: 9 }).toFile(join(dir, 'block.png'));
 
+  if (opt('solo-relieve') !== undefined) { const p = join(dir, 'block.json'), o = JSON.parse(readFileSync(p, 'utf8')); writeFileSync(p, JSON.stringify({ ...o, ...(before ? { before } : {}) })); return; }
   // Escenas en orden: cada una completa los píxeles sin datos (negros) que dejó la anterior.
   const ids = args[1]?.split(',') ?? meta.scene.scenes.map((x) => x.id), used: { id: string; date: string }[] = [];
   // --fundir=km: borde este-oeste entre dos escenas; la segunda se mezcla de a poco sobre la primera hasta esa distancia al sur del corte.
   const mix = (Number(opt('fundir') ?? 0) / (2 * HALF_KM)) * IMG, edge = new Int32Array(IMG).fill(IMG);
   const rgb = Buffer.alloc(IMG * IMG * 3); let left = IMG * IMG;
-  for (const sid of ids) {
+  const mixd = opt('compuesta')?.split(',');
+  if (mixd) { const c = await clear(b, ids[0].split('_')[1], mixd[0], mixd[1], rgb, mixd[2]); left = c.left; used.push(...c.used); }
+  for (const sid of mixd ? [] : ids) {
     if (!left) break;
     const it = await (await fetch(`https://earth-search.aws.element84.com/v1/collections/sentinel-2-c1-l2a/items/${sid}`)).json() as { properties: Record<string, string>; assets: Record<string, { href: string }> };
     const epsg = Number(String(it.properties['proj:code'] ?? it.properties['proj:epsg']).replace('EPSG:', ''));
@@ -135,7 +192,7 @@ async function main() {
   await sharp(rgb, { raw: { width: IMG, height: IMG, channels: 3 } }).jpeg({ quality: 82, mozjpeg: true }).toFile(join(dir, 'block.jpg'));
   writeFileSync(join(dir, 'block.json'), JSON.stringify({
     center: [+lon0.toFixed(5), +lat0.toFixed(5)], halfKm: HALF_KM, n: N, top: Math.round(best[0]),
-    scene: used[0], scenes: used, ...(before ? { before } : {}),
+    scene: used[mixd ? used.length - 1 : 0], scenes: used, ...(mixd ? { composite: true } : {}), ...(before ? { before } : {}),
     credit: 'Copernicus DEM GLO-30 © DLR e.V. 2010–2014 y © Airbus Defence and Space GmbH 2014–2018, provisto por COPERNICUS (Unión Europea y ESA). Copernicus Sentinel-2.' + (before?.date ? ' Relieve anterior: NASA SRTM (febrero de 2000).' : ''),
   }));
   console.log(id, lon0, lat0, best[0]);
