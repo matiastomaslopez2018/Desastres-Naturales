@@ -9,7 +9,7 @@ const smooth = (a: number, b: number, x: number) => {
  * Etna: x hacia oeste, y cota s.n.m., z hacia norte. Origen cerca del CNE.
  * Lentes y diques conceptuales, no una inversión de volúmenes o una tomografía.
  * Profundidades con datum explícito: Corsaro et al. (2024); roca intrusiva de alta
- * Vp al E/SE del corredor de alimentación: Chiarabba et al. (2000) y síntesis 2024.
+ * Vp bajo la cima, más ancho arriba y más angosto abajo: Chiarabba et al. (2000).
  * Relieve e imagen originales del repositorio. Ver docs/estudios/etna.md.
  */
 export const ETNA_MODEL: InsideModel = {
@@ -18,7 +18,7 @@ export const ETNA_MODEL: InsideModel = {
     // SEC: varias lentes someras, centro de presión no tamaño de cámara.
     { c: [0.26, 0.45, 0], s: [0.67, 0.32, 0.55], hot: 0.9, swell: true, tilt: -12 },
     { c: [0.68, -0.63, 0], s: [0.86, 0.25, 0.7], hot: 0.65, swell: true },
-    // Corredor intermedio y profundo, al NO del complejo intrusivo cristalizado.
+    // Corredor intermedio y profundo; las lentes no delimitan una cámara real.
     { c: [1.25, -5.6, 0], s: [1.05, 0.35, 0.85], hot: 0.85, tilt: 12 },
     { c: [1.9, -6.5, 0], s: [1.15, 0.35, 0.85], hot: 0.7, tilt: 14 },
     { c: [2.4, -10.6, 0], s: [1.65, 0.34, 1.2], hot: 0.85, tilt: 10 },
@@ -91,17 +91,27 @@ export const ETNA_MODEL: InsideModel = {
       col=mix(vec3(.135,.145,.153),vec3(.285,.247,.184),smoothstep(.30,.70,b*.65+fine*.35))*(.62+.72*g);
       bump=(fine-.5)*.4;
       // Complejo máfico de alta Vp: roca cristalizada, oscura y moteada (no fundido).
-      float h=length((p-vec3(-2.6,-7.3,-.6))/vec3(4.0,8.0,3.8));
-      float pluton=1.-smoothstep(.87,1.12,h+.12*(n2-.5));
-      vec3 mafic=mix(vec3(.065,.073,.080),vec3(.22,.24,.25),smoothstep(.35,.68,vn(p*vec3(8.,7.,8.))))*(.7+.6*g2);
-      col=mix(col,mafic,pluton*.92);
+      // Profundidad ilustrativa desde la cima: 12 km de ancho a 3–9 km,
+      // 6 km a 9–18 km. El extracto no fija un datum: no es una superficie invertida.
+      float dep=3.322-p.y;
+      float radius=mix(6.,3.,smoothstep(8.,10.,dep));
+      float taper=smoothstep(1.7,3.,dep)*(1.-smoothstep(18.,20.,dep));
+      float h=length((p.xz-vec2(0.,-.25))/vec2(radius,max(.1,radius*.82)));
+      float pluton=(1.-smoothstep(.88,1.08,h+.07*(n2-.5)))*taper;
+      // Grano mineral fino en dos escalas; se promedia al alejar la cámara.
+      float f1=mix(.5,vn(p*31.),clamp(1.4-px*42.,0.,1.));
+      float f2=mix(.5,vn(p*63.+17.),clamp(1.4-px*86.,0.,1.));
+      float grain=mix(f1,f2,.42);
+      vec3 mafic=mix(vec3(.085,.096,.105),vec3(.205,.221,.229),grain)*(.78+.36*g2);
+      col=mix(col,mafic,pluton*.96);
+      bump=mix(bump,(grain-.5)*.65,pluton);
       float j=joint(p,vec3(.94,.24,.1),.7,.018);
       col*=1.-.28*min(1.,j);
     }
     // Plano suave hacia el E (x negativo), localizado y exagerado; no deslizamiento animado.
     float plane=.45+.075*p.x+.10*(n2-.5);
-    float shear=(1.-smoothstep(.018,.085+px,abs(p.y-plane)))*(1.-smoothstep(-.8,.2,p.x));
-    col=mix(col,vec3(.48,.32,.16)*(.6+.75*g),shear*.85);
+    float shear=(1.-smoothstep(.10,.24+px,abs(p.y-plane)))*(1.-smoothstep(-.8,.2,p.x));
+    col=mix(col,vec3(.67,.37,.11)*(.78+.40*g),shear*.95);
     return col;
   }`,
 };
