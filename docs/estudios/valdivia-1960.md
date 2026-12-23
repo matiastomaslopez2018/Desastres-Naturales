@@ -81,12 +81,12 @@ Convenciones: extensión regional 80–65°O, 48–35°S; en el render local pro
 | 2 Traba | schematic: simplificación cinemática {hocking17}, {cisternas05} | Parte del contacto se traba mientras las placas convergen. 66 mm/a es un valor de referencia, no una tasa universal. | Part of the interface is locked while plates converge. 66 mm/yr is a reference, not a universal rate. | Flecha de convergencia y déficit calculado; escenario 300 años, 19.8 m con traba completa; valores de entrada, no historia real. |
 | 3 Precursores | measured/catalogue + inferred rupture {usgsseq}, {traiguen}, {cifuentes89} | Los sismos del 21 y 22 antecedieron al principal. La extensión del primero se estima en unos 150 km. | Shocks on 21 and 22 May preceded the mainshock. The first rupture is estimated at about 150 km. | Mostrar epicentro como punto si catálogo lo provee; banda esquemática de 150 km. Fechas/horas tabla. |
 | 4 Ruptura grande | inferred: modelos alternativos {usgsmain}, {bw90}, {ho19} | El 22 de mayo a las 15:11 locales ocurrió el Mw 9.5. Las fallas reconstruidas difieren: no hay una única geometría exacta. | At 15:11 local on 22 May the Mw 9.5 earthquake struck. Inferred fault geometries differ; no single exact rupture is known. | Foco 25 km de catálogo; USP 850×130 km, 20°; Ho banda ~800×150 km; picos 34–35 m esquemáticos, no inventar campo por color. |
-| 5 Deformación | measured sites vs schematic model {hocking17}, {bw90} | La costa subió en algunos sectores y bajó en otros. En Llico se midió −1.1 ±0.2 m. | The coast rose in some areas and subsided in others. At Llico the reported change was −1.1 ±0.2 m. | Separar marcadores y superficie Okada coloreada; etiquetas de residuales, sin afirmar coincidencia. El cálculo usa escenarios uniformes, no inversión publicada. |
+| 5 Deformación | measured sites vs schematic model {hocking17}, {bw90} | La costa subió en algunos sectores y bajó en otros. En Llico se midió −1.1 ±0.2 m. | The coast rose in some areas and subsided in others. At Llico the reported change was −1.1 ±0.2 m. | Separar marcadores y superficie Okada coloreada; etiquetas de residuales, sin afirmar coincidencia. Ver actualización §10: priorizar marcadores históricos separados y corte conceptual; NO campo Okada como reconstrucción. |
 | 6 Tsunami y derrumbes | measured accounts + schematic mechanism {noaasos}, {plafkerposter}, {rinihue63} | El movimiento marino inició el tsunami; también hubo deslizamientos y bloqueo en Riñihue. | Seafloor motion generated the tsunami; landslides and blockage at Riñihue also occurred. | No usar onda alta = dz. Mostrar origen y expansión cualitativa; para propagación/inundación se requiere modelo independiente. Run-up 4–12 m regional, extremos según fuentes. |
 | 7 Réplicas y volcán | measured/catalogue {usgsseq}, {gvp60} | Hubo réplicas importantes; el Cordón Caulle inició una erupción el 24 de mayo. La coincidencia temporal no prueba causalidad. | Major aftershocks followed; Cordón Caulle started erupting on 24 May. Temporal proximity does not prove causation. | 06/06 M7.7 de catálogo, erupción VEI 3, 24/05–30/07; símbolos no escalados a energía. |
 | 8 Memoria geológica | inferred paleoseismic + schematic cycle {cisternas05}, {nelson09} | Suelos y depósitos marinos conservan evidencia de terremotos anteriores como el de 1575. No permiten fechar el próximo. | Soils and marine deposits preserve evidence of earlier earthquakes such as 1575. They do not predict the next date. | Secuencia conceptual de capas sin espesor inventado, intervalos y datos de §5. |
 
-## 8. Entrega computacional
+## 8. Entrega computacional (primera entrega; actualización §10)
 
 - `public/data/quake/valdivia1960/slab2-contours.json`: curvas de profundidad derivadas del blob fijado, recorte sin unir segmentos exterior/interior.
 - `slab2-surface.json`: 61×53, paso 0.25°; interpolación lineal Delaunay de vértices sin ambigüedad, coordenadas locales escaladas a 41.5°S; anula triángulos con arista >1.5° escalados o diferencia de profundidad >80 km. Solo 789/3233 celdas válidas. Esta decisión conservadora es de implementación, no parte del Slab2 original. Para reconstruir: deduplicar coordenadas, eliminar coincidencias de distinta profundidad, triangular, evaluar baricéntricas de los nodos, aplicar máscara. No usa SciPy en runtime ni añade dependencia al repo.
@@ -130,3 +130,52 @@ Convenciones: extensión regional 80–65°O, 48–35°S; en el render local pro
 | gvpvolcano | [GVP, Puyehue–Cordón Caulle](https://volcano.si.edu/volcano.cfm?vn=357150&vtab=External) | partial; registro fotográfico, 48 h |
 
 **Pendiente crítico:** lectura completa de seis papers, licencias y descarga de modelos finitos georreferenciados. No promover este estudio a publicación hasta cerrar esa brecha y realizar revisión geológica/geodésica del módulo. Escena 3D a cargo de Claude, no modificada.
+
+## 10. Pedido 5 — actualización de Valdivia (23/12/2026)
+
+### Modelo USP publicado: posición recuperada gráficamente
+
+Barrientos & Ward (1990), p. 592, sección Uniform slip planar models, Fig. 4 ([PDF consultado y figura inspeccionada](https://earthjay.com/earthquakes/20161225_chile/barrientos_ward_1990_1960_chile_slip_inversion.pdf); [DOI](https://doi.org/10.1111/j.1365-246X.1990.tb05673.x)). Lectura parcial, no doy por leído todo el artículo. Parámetros: 850 km × 130 km, strike 7°, dip 20° E, rake 105°, slip 17 m, profundidad esquina superior sur 4 km. El texto no tabula lon/lat numéricas de la esquina; el extremo sur está mal restringido según autores. En Fig. 4, render página 592 a 180 dpi, 1530×1981 px, esquina superior sur aproximadamente (993,738), ticks de longitud (938,1007,1076,1145,1214) px para 78,76,74,72,70° O; latitud (686,789) px para 44,46° S. Lectura redondeada **−76.4°, −45.0°**, incertidumbre gráfica aproximada ±0.15° lon, ±0.1° lat, no incertidumbre geodésica del paper. No se resuelve su proyección exacta; se traslada la esquina 425 km N7°E con escala local de Okada (R=6367.5 km, lon a latitud del centro) a top center especificado en JSON. Las coordenadas calculadas tienen precisión de implementación, no de observación. No se ajustó ni se eligió el anclaje por residuales. Es una reconstrucción aproximada del contorno publicado, no la inversión original: el propio paper informa residuos excesivos para el modelo USP.
+
+### Observaciones de levantamiento
+
+| Localidad | lon, lat representativas (°) | Levantamiento histórico (m) | Fuente y alcance |
+|---|---|---:|---|
+| Guamblin | −75.08, −44.85 | +5.7 | BW p. 591 y [SSA 15/12/2026](https://www.seismosoc.org/news/signs-of-a-historic-huge-earthquake-are-disappearing-on-islands-off-the-chilean-coast/), informe de Plafker de 1968; [Marine Regions](https://www.marineregions.org/gazetteer.php?id=31690&p=details) para ubicación insular. |
+| Guafo | −74.71, −43.59 | hasta +3.6 | SSA 15/12/2026, datos históricos de Armada de Chile; [localización insular](https://mapcarta.com/20122914). |
+
+SSA resume Cisternas et al. (2026), BSSA [10.1785/0120260186](https://doi.org/10.1785/0120260186); página editorial no accesible, no leí artículo completo ni tabla de estaciones. La noticia documenta discrepancias de georreferencia de los mapas históricos y pérdida de evidencia posterior; no sumar recuperación postsísmica al salto cosísmico. Estos son valores insulares, **NO observaciones puntuales en la coordenada del mapa**. Incertidumbre no indicada en resumen: null, no cero. Mocha no incorporada sin un par valor cosísmico/coordenada verificado; no copiar tasas postsísmicas. Los dos valores factuales se resumen con atribución, no se reproduce la tabla original ni se afirma licencia abierta de sus datos.
+
+### Prueba de sensibilidad sin selección
+
+Residual r = calculado − observado (m); E positivo/O negativo; desplazar el anclaje de cada escenario conservando todos los parámetros, 0, ±25, ±50 km. La costa (tres localizaciones aproximadas, incertidumbres reportadas) y las dos islas* (máximos/resúmenes insulares y ubicaciones representativas, incertidumbre sin cuantificar) se evalúan **separadamente**. MAE islas* solo indicador de magnitud del desacuerdo, no estadística de estación ni validación. No calcular cobertura para incertidumbres desconocidas.
+
+| Escenario | E km | Chaihuín r | Pucatrihue r | Llico r | Guamblin r | Guafo r | MAE costa | MAE islas* | Dentro costa |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| plafker-uniform-scenario | -50 | -0.382 | 0.111 | -0.118 | -8.636 | -6.327 | 0.204 | 7.481 | 3/3 |
+| plafker-uniform-scenario | -25 | -1.158 | -0.720 | -0.950 | -7.292 | -6.371 | 0.943 | 6.832 | 0/3 |
+| plafker-uniform-scenario | 0 | -2.190 | -1.702 | -1.917 | -3.901 | -3.520 | 1.936 | 3.710 | 0/3 |
+| plafker-uniform-scenario | 25 | -1.650 | -0.735 | -0.954 | -1.448 | -0.391 | 1.113 | 0.920 | 0/3 |
+| plafker-uniform-scenario | 50 | 1.822 | 2.827 | 2.567 | -0.152 | 1.359 | 2.406 | 0.755 | 0/3 |
+| barberopoulou-farfield-scenario | -50 | -2.369 | -1.845 | -2.299 | -6.998 | -5.497 | 2.171 | 6.248 | 0/3 |
+| barberopoulou-farfield-scenario | -25 | -0.875 | -0.343 | -0.885 | -5.771 | -3.855 | 0.701 | 4.813 | 1/3 |
+| barberopoulou-farfield-scenario | 0 | 0.904 | 1.444 | 0.857 | -4.537 | -2.115 | 1.068 | 3.326 | 0/3 |
+| barberopoulou-farfield-scenario | 25 | 2.772 | 3.318 | 2.711 | -3.346 | -0.362 | 2.934 | 1.854 | 0/3 |
+| barberopoulou-farfield-scenario | 50 | 4.650 | 5.200 | 4.581 | -2.225 | 1.356 | 4.810 | 1.791 | 0/3 |
+| bw1990-usp-figure4 | -50 | 0.053 | 0.582 | 0.356 | -7.270 | -5.286 | 0.330 | 6.278 | 1/3 |
+| bw1990-usp-figure4 | -25 | -0.393 | 0.100 | -0.128 | -7.398 | -5.970 | 0.207 | 6.684 | 3/3 |
+| bw1990-usp-figure4 | 0 | -1.109 | -0.646 | -0.870 | -5.810 | -5.398 | 0.875 | 5.604 | 0/3 |
+| bw1990-usp-figure4 | 25 | -1.756 | -1.175 | -1.385 | -3.475 | -2.897 | 1.439 | 3.186 | 0/3 |
+| bw1990-usp-figure4 | 50 | -0.628 | 0.269 | 0.039 | -1.956 | -0.652 | 0.312 | 1.304 | 2/3 |
+
+El USP de referencia falla en ambos signos: calcula −0.110 m en Guamblin y −1.798 m en Guafo, frente a levantamientos históricos. El desplazamiento al oeste puede hacer que tres puntos costeros caigan en sus intervalos mientras empeora el desacuerdo insular. Incluso desplazamientos al este que reducen algunos residuos no prueban una solución mejor; no se selecciona ninguno. El contraste impide usar el campo como reconstrucción histórica. Limitaciones adicionales: observaciones aproximadamente localizadas, simplificación de semiespacio elástico y de geometría, sin tabla original ni datos independencia respecto de la inversión. Mediana 100×100 Node ~5–7 ms, no medición móvil. Datos 29 982 bytes; pruebas de estructura, desplazamiento este/oeste, simetría, no mutación, incertidumbre null, invariancia de parámetros, grilla y slip pasan; tsc verificar en entrega.
+
+### Licencia de subfallas
+
+**NO CONSTA** autorización para redistribuir Data Sets S2/S3/S4 de Ho et al. (2019), [paper y listado de suplementos](https://agupubs.onlinelibrary.wiley.com/doi/abs/10.1029/2018JB016996), [ficha institucional de derechos](https://scholars.ncu.edu.tw/en/publications/source-estimate-for-the-1960-chile-earthquake-from-joint-inversio/). La ficha indica derechos reservados del artículo AGU; disponibilidad gratuita de suplementos no equivale a permiso de redistribución, ni comprueba licencia individual. No se leyó contenido/encabezado de archivos S2–S4 ni se verificó otra tabla finita redistribuible. No incorporar los archivos hasta confirmar licencia explícita.
+
+### Guion recomendado (sin modificar visor)
+
+- Plano con marcadores reales de lugar (no punto de estación exacto) en su posición geográfica representativa y valor histórico etiquetado. Especificar fecha de medición/documentación y error si conocido. Guamblin y Guafo símbolos de máxima elevación a escala insular, no dato puntual. Chaihuín, Pucatrihue y Llico negativos. Mostrar ambos signos, sin interpolar superficies ni extrapolar en el océano; la altura del marcador puede ser simbólica y debe explicitarse.
+- Corte conceptual separado, orientación oeste-este: fosa, placa Nazca, manto/continente, contacto inclinado, flechas de convergencia y traba; fase liberada con flechas de movimiento inverso, posibles cambios relativos de la costa y de fondo marino. Etiqueta fija “esquema, no sección de inversión ni reconstrucción de 1960”; sin exageración invisible ni valores de slip inventados.
+- El campo uniforme permanece herramienta experimental/documental, no escena cuantitativa histórica ni pronóstico. No convertir desplazamiento vertical de terreno en altura del tsunami. No modificar código compartido de Okada ni escena de Claude.

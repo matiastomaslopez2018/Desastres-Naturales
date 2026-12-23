@@ -4,7 +4,7 @@
 import { dzAt, dzGrid, prepare, type Subfault } from '../../../tsunami/okada';
 
 export type { Subfault };
-export type Station = { id: string; name: string; lon: number; lat: number; dzM: number; plusErrorM: number; minusErrorM: number; useForMetrics: boolean };
+export type Station = { id: string; name: string; lon: number; lat: number; dzM: number; plusErrorM: number | null; minusErrorM: number | null; useForMetrics: boolean };
 export type SlipModel = { id: string; faults: Subfault[] };
 
 function checkFault(f: Subfault) {
@@ -50,15 +50,23 @@ export function releasedFaults(faults: readonly Subfault[], fraction: number): S
   if(!Number.isFinite(fraction)||fraction<0||fraction>1) throw new RangeError('Released fraction must be [0,1].');
   return checked(faults).map(f=>({...f,slip:f.slip*fraction}));
 }
+/** Traslación E (+) / O (−) en km, aproximación local a la latitud del anclaje.
+ * Misma escala terrestre que Okada; no cambia el resto de parámetros ni ajusta datos.
+ */
+export function shiftFaultsEastKm(faults: readonly Subfault[], eastKm: number): Subfault[] {
+  if(!Number.isFinite(eastKm)) throw new RangeError('Invalid east shift.');
+  const shifted=checked(faults).map(f=>({...f,lon:f.lon+eastKm/(6367.5*Math.PI/180*Math.cos(f.lat*Math.PI/180))}));
+  return checked(shifted);
+}
 /** Residual = calculado menos observado. La incertidumbre
  * observacional es asimétrica, no un intervalo de confianza del modelo.
  * Las localidades de georreferencia gruesa quedan fuera de las métricas.
  */
 export function compareStations(faults: readonly Subfault[], stations: readonly Station[]) {
   const rows=stations.map(s=>{
-    if(!Number.isFinite(s.dzM)||!Number.isFinite(s.plusErrorM)||!Number.isFinite(s.minusErrorM)||s.plusErrorM<0||s.minusErrorM<0) throw new RangeError('Invalid observed displacement/error');
+    if(!Number.isFinite(s.dzM)||[s.plusErrorM,s.minusErrorM].some(e=>e!==null&&(!Number.isFinite(e)||e<0))) throw new RangeError('Invalid observed displacement/error');
     const predictedM=displacementAtM(faults,s.lon,s.lat), residualM=predictedM-s.dzM;
-    return {...s,predictedM,residualM,inObservedRange:residualM>=-s.minusErrorM&&residualM<=s.plusErrorM};
+    return {...s,predictedM,residualM,inObservedRange:s.minusErrorM===null||s.plusErrorM===null?null:residualM>=-s.minusErrorM&&residualM<=s.plusErrorM};
   });
   const scored=rows.filter(s=>s.useForMetrics);
   if(!scored.length) throw new RangeError('No eligible observations.');
@@ -66,6 +74,7 @@ export function compareStations(faults: readonly Subfault[], stations: readonly 
   return { rows, n, biasM:scored.reduce((a,s)=>a+s.residualM,0)/n,
     maeM:scored.reduce((a,s)=>a+Math.abs(s.residualM),0)/n,
     rmseM:Math.sqrt(scored.reduce((a,s)=>a+s.residualM**2,0)/n),
-    withinRange:scored.filter(s=>s.inObservedRange).length,
+    withinRange:scored.filter(s=>s.inObservedRange===true).length,
+    rangeEligible:scored.filter(s=>s.inObservedRange!==null).length,
     worst:[...scored].sort((a,b)=>Math.abs(b.residualM)-Math.abs(a.residualM)).slice(0,5) };
 }

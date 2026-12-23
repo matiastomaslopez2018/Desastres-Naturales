@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { resolve } from 'node:path';
-import { compareStations, displacementAtM, displacementGridM, releasedFaults, slipBudgetM, type Station, type SlipModel } from '../src/lib/quake/study/valdivia1960';
+import { compareStations, displacementAtM, displacementGridM, releasedFaults, shiftFaultsEastKm, slipBudgetM, type Station, type SlipModel } from '../src/lib/quake/study/valdivia1960';
 
 const dir=resolve('public/data/quake/valdivia1960');
 const load=(f:string)=>JSON.parse(readFileSync(resolve(dir,f),'utf8'));
@@ -51,7 +51,7 @@ for(const model of modelData.models) {
  const res=compareStations(model.faults,obs.observations);
  const ms=times.sort((a,b)=>a-b)[2];
  console.log(`\n${model.id}: 100 × 100 median ${ms.toFixed(2)} ms, ${ms<200?'under':'OVER'} 200 ms; range [${Math.min(...grid).toFixed(2)},${Math.max(...grid).toFixed(2)}] m`);
- console.log(`n=${res.n} (approximate locality positions); bias=${res.biasM.toFixed(3)} m MAE=${res.maeM.toFixed(3)} m RMSE=${res.rmseM.toFixed(3)} m, within reported observational ranges ${res.withinRange}/${res.n}`);
+ console.log(`n=${res.n} (approximate locality positions); bias=${res.biasM.toFixed(3)} m MAE=${res.maeM.toFixed(3)} m RMSE=${res.rmseM.toFixed(3)} m, within reported observational ranges ${res.withinRange}/${res.rangeEligible}`);
  for(const s of res.worst) console.log(`  ${s.name}: observed ${s.dzM} m, predicted ${s.predictedM.toFixed(3)} m, residual ${s.residualM.toFixed(3)} m`);
  for(const s of res.rows.filter(x=>!x.useForMetrics)) console.log(`  contextual only: ${s.name}: observed ${s.dzM} m, predicted at representative locality ${s.predictedM.toFixed(3)} m`);
 }
@@ -61,3 +61,29 @@ assert.equal(surface.depthKm.length,surface.grid.nx*surface.grid.ny);
 assert.ok(surface.depthKm.some(z=>z===null)&&surface.depthKm.some(z=>z!==null));
 assert.ok(surface.depthKm.every(z=>z===null||(Number.isFinite(z)&&z>=0)));
 console.log(`PASS masked slab surface: ${surface.depthKm.filter(z=>z!==null).length}/${surface.depthKm.length} supported cells (not native Slab2 grid).`);
+
+const bw=modelData.models.find(m=>m.id==='bw1990-usp-figure4')!;
+assert.ok(bw);
+const original=bw.faults[0], e=shiftFaultsEastKm(bw.faults,50)[0], w=shiftFaultsEastKm(bw.faults,-50)[0];
+assert.deepEqual(shiftFaultsEastKm(bw.faults,0),bw.faults);
+assert.notEqual(e,original);
+assert.ok(Math.abs((e.lon-original.lon)*6367.5*Math.PI/180*Math.cos(original.lat*Math.PI/180)-50)<1e-8);
+assert.ok(Math.abs(e.lon+w.lon-2*original.lon)<1e-10);
+assert.deepEqual({...e,lon:original.lon},original);
+assert.throws(()=>shiftFaultsEastKm(bw.faults,NaN));
+const unknown=compareStations([], [{id:'unknown',name:'unknown',lon:-74,lat:-40,dzM:1,plusErrorM:null,minusErrorM:null,useForMetrics:true}]);
+assert.equal(unknown.rangeEligible,0); assert.equal(unknown.withinRange,0); assert.equal(unknown.rows[0].inObservedRange,null);
+const primary=obs.observations.filter(s=>s.useForMetrics);
+const islands=obs.observations.filter(s=>['guamblin','guafo'].includes(s.id)).map(s=>({...s,useForMetrics:true}));
+assert.equal(islands.length,2);
+assert.ok(islands.every(s=>s.dzM>0&&s.plusErrorM===null&&s.minusErrorM===null));
+const f=(n:number)=>n.toFixed(3);
+console.log('| Escenario | E km | Chaihuín r | Pucatrihue r | Llico r | Guamblin r | Guafo r | MAE costa | MAE islas* | Dentro costa |');
+console.log('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
+for(const m of modelData.models) for(const offset of [-50,-25,0,25,50]){
+  const faults=shiftFaultsEastKm(m.faults,offset);
+  const c=compareStations(faults,primary), i=compareStations(faults,islands);
+  assert.equal(i.rangeEligible,0);
+  console.log('| '+[m.id,offset,...c.rows.map(s=>f(s.residualM)),...i.rows.map(s=>f(s.residualM)),f(c.maeM),f(i.maeM),c.withinRange+'/'+c.rangeEligible].join(' | ')+' |');
+}
+console.log('PASS east/west shifts, no mutation and unknown observational uncertainty; island values contextual, separate from coastal metrics.');
