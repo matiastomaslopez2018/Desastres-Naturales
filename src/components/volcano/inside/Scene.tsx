@@ -145,9 +145,10 @@ export default function InsideScene(props: InsideProps) {
       g.computeVertexNormals();
       const mesh = new THREE.Mesh(g, magma(b.swell ? 0.72 : 0.45 + 0.35 * b.hot, b.swell ? 2.2 : 1.5, 5, b.swell ? u.uSwell : undefined, b.c[2])); mesh.position.set(...b.c); mesh.rotation.z = ((b.tilt ?? 0) * Math.PI) / 180; scene.add(mesh); if (b.only) passing.push(mesh);
     });
-    for (const { y0, y1, dx0, dx1, r } of G3.dikes) {
+    for (const { y0, y1, dx0, dx1, r, tip } of G3.dikes) {
       const pts = Array.from({ length: 9 }, (_, i) => { const t = i / 8, y = y0 + (y1 - y0) * t; return new THREE.Vector3(pathX(y) + dx0 + (dx1 - dx0) * t + 0.08 * Math.sin(i * 1.9 + y0), y, 0); });
-      const g = keep(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, r, 12)), p = g.attributes.position as THREE.BufferAttribute;
+      const line = new THREE.CatmullRomCurve3(pts), g = keep(new THREE.TubeGeometry(line, 60, r, 12)), p = g.attributes.position as THREE.BufferAttribute;
+      if (tip) for (let j = 36; j <= 60; j++) { const c = line.getPointAt(j / 60), k = Math.sqrt(Math.max(0, (60 - j) / 24)); for (let i = j * 13; i < j * 13 + 13; i++) p.setXYZ(i, c.x + (p.getX(i) - c.x) * k, c.y + (p.getY(i) - c.y) * k, c.z + (p.getZ(i) - c.z) * k); }
       // Un dique es una lámina: angosto en el corte y más ancho hacia el fondo.
       for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setXYZ(i, p.getX(i) + 0.035 * noise3(y * 2.4, y, 1), y, p.getZ(i) * 2.5); }
       g.computeVertexNormals(); scene.add(new THREE.Mesh(g, magma(0.75, 2.6, 4)));

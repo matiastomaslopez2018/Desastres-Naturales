@@ -6,7 +6,7 @@
 import type { Frames } from '../frames';
 import type { Sheet } from '../sheet';
 
-export type Crater = { r: number; r0: number; r1: number; floor: number; rim: number };
+export type Crater = { /** Sin lava a la vista: el fondo no brilla y la pared es gris. */ cold?: boolean; r: number; r0: number; r1: number; floor: number; rim: number };
 export type InsideModel = {
   /** Techo y piso del bloque. */ top: number; bottom: number;
   /** Cuerpos de magma: centro, brillo (0 a 1) y semiejes. Los que tienen `swell` se inflan en las etapas que lo piden. */
@@ -14,7 +14,7 @@ export type InsideModel = {
     /** Con `swell`: magma que solo se ve en las etapas que lo inflan. */ only?: boolean;
     /** Inclinación en grados: positivo = el lado oeste sube. */ tilt?: number }[];
   /** Diques que conectan los cuerpos: de y0 a y1, corridos dx0 y dx1 del eje del conducto, y radio. */
-  dikes: { y0: number; y1: number; dx0: number; dx1: number; r: number }[];
+  dikes: { y0: number; y1: number; dx0: number; dx1: number; r: number; /** Termina en punta: una grieta que no llegó a la superficie. */ tip?: boolean }[];
   /** Desvío del conducto (x) según la altura. La misma cuenta en GLSL y en JavaScript. */
   pathX: { glsl: string; js: (y: number) => number };
   /** El modelo de 30 m no resuelve el cráter: dentro de `r` se talla un cono de `floor` a `rim`, entre los radios r0 y r1. Sin `crater` no hay lago de lava. */
