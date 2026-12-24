@@ -35,7 +35,7 @@ function check(d: VolcanoStudyData) {
   d.eruptions.forEach((e) => text(`erupción ${e.date.es}`, e.what, true));
   d.basis.forEach((b) => text(`basis ${b.kind}`, b.text));
   for (const k of ['measured', 'inferred', 'schematic']) if (!d.basis.some((b) => b.kind === k)) bad.push(`falta aclarar qué es "${k}" en basis`);
-  for (const [k, r] of Object.entries(d.refs)) { if (!/^https:\/\//.test(r.url)) bad.push(`ref ${k}: url sin https`); if (!used.has(k)) bad.push(`ref ${k}: no se cita`); }
+  for (const [k, r] of Object.entries(d.refs)) { if (!/^(https:\/\/|http:\/\/kvert\.febras\.net\/)/.test(r.url)) /* El KVERT no tiene https. */ bad.push(`ref ${k}: url sin https`); if (!used.has(k)) bad.push(`ref ${k}: no se cita`); }
   for (const f of ['block.json', 'block.png', 'block.jpg', ...(d.stages.some((s) => s.lahar || s.flow) ? ['flows.json'] : []), ...(m?.dome ? ['before.png'] : [])]) if (!existsSync(join(process.cwd(), 'public', d.dataUrl, f))) bad.push(`falta ${d.dataUrl}/${f}`);
   if (!m) bad.push(`el modelo "${d.model}" no existe`);
   else {

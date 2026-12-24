@@ -324,7 +324,7 @@ export default function InsideScene(props: InsideProps) {
       u.uTime.value = clock; u.uCut.value += (p.cut - u.uCut.value) * (still ? 1 : 1 - Math.exp(-dt * 3.2)); if (Math.abs(p.cut - u.uCut.value) < 0.002) u.uCut.value = p.cut;
       section.position.z = u.uCut.value; if (seaCut) seaCut.position.z = u.uCut.value + 0.001; u.uR.value = Math.max(0.03, Math.min(0.13, dist * 0.0052));
       mv(u.uNight, s.night); mv(u.uPulse, s.pulse); mv(u.uSpine, s.spine ?? 0); mv(u.uAshfall, s.ashfall ?? 0); mv(u.uIce, s.ice ?? 0); mv(u.uVentX, s.ventX ?? 0); ventX = u.uVentX.value;
-      if (s.lakeFrom === undefined || still) mv(u.uLake, s.lake); else u.uLake.value = s.lakeFrom + (s.lake - s.lakeFrom) * cycle(since, 9, 3);
+      if (s.lakeFrom === undefined || still) mv(u.uLake, s.lake); else u.uLake.value = s.lakeFrom + (s.lake - s.lakeFrom) * cycle(since, 9, s.growFrom === undefined ? 3 : 6);
       // Con lago ácido el magma tiene su propia altura; si no, llega hasta el lago de lava.
       if (!G3.acid) u.uMag.value = u.uLake.value; else { const to = s.magma ?? G3.conduit.bottom; if (s.magmaFrom === undefined || still) mv(u.uMag, to); else u.uMag.value = s.magmaFrom + (to - s.magmaFrom) * cycle(since, 9, 3); mv(u.uFrost, s.frost ?? 0); }
       mv(u.uSag, s.lakeFrom !== undefined && s.lakeFrom > s.lake ? 1 : 0); u.uBurst.value = s.burst ? since % s.burst : -1;
