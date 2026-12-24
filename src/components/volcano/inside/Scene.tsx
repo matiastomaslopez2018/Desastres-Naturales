@@ -200,6 +200,12 @@ export default function InsideScene(props: InsideProps) {
         for (let k = 0; k < h.length; k++) { a[4 * k] = H(h[k] + fr[0][k]); a[4 * k + 1] = H(h[k] + fr[1][k]); a[4 * k + 2] = H(h[k]); a[4 * k + 3] = H(h[k] + fr[2][k]); b[k] = H(h[k] + fr[3][k]); }
         for (const [d, fmt, to] of [[a, THREE.RGBAFormat, u.uH], [b, THREE.RedFormat, u.uH2]] as const) { const t = keep(new THREE.DataTexture(d, n, n, fmt, THREE.HalfFloatType)); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; to.value = t; }
       }
+      // Con `slide.mid`: relieves medidos entre el derrumbe y hoy.
+      if (G3.epochs?.slide?.mid) {
+        const mid = await Promise.all([1, 2, 3].map((k) => loadHeights(`${P.dataUrl}/m${k}.png`, n))), d = new Uint16Array(n * n * 4); if (!alive) return;
+        for (let k = 0; k < h.length; k++) for (let c = 0; c < 3; c++) d[4 * k + c] = THREE.DataUtils.toHalfFloat(mid[c][k]);
+        const t = keep(new THREE.DataTexture(d, n, n, THREE.RGBAFormat, THREE.HalfFloatType)); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; u.uH2.value = t;
+      }
       const ch = hp ? 4 : hb ? 2 : 1, half = new Uint16Array(n * n * ch); for (let k = 0; k < h.length; k++) { half[ch * k] = THREE.DataUtils.toHalfFloat(h[k]); if (hb) half[ch * k + 1] = THREE.DataUtils.toHalfFloat(hb[k]); if (hp) half[ch * k + 2] = THREE.DataUtils.toHalfFloat(hp[k]); }
       const ht = keep(new THREE.DataTexture(half, n, n, hp ? THREE.RGBAFormat : hb ? THREE.RGFormat : THREE.RedFormat, THREE.HalfFloatType)); ht.magFilter = ht.minFilter = THREE.LinearFilter; ht.needsUpdate = true; if (!fr) u.uH.value = ht;
       const masks = new Map([...new Set(flows.paths.map((f) => f.set))].map((k) => [k, keep(flowMask(flows.paths.filter((f) => f.set === k)))])); pickFlow = (k) => { u.uFlow.value = masks.get(k) ?? blank; };
@@ -333,7 +339,7 @@ export default function InsideScene(props: InsideProps) {
       // El hundimiento avanza a sacudidas; el llenado y el derrumbe de una ladera, parejos.
       if (s.epochFrom === undefined || still) { const to = s.epoch ?? (G3.frames ? 4 : 2); mv(u.uEpoch, to); if (Math.abs(u.uEpoch.value - to) < 0.004) u.uEpoch.value = to; }
       else if (G3.frames) { const to = s.epoch ?? 4, run = s.epochRun ?? 12, x = Math.min(1, (since % (run + (s.epochRest ?? 6))) / run); u.uEpoch.value = s.epochFrom + (to - s.epochFrom) * x; }
-      else { const sl = (s.epoch ?? 2) <= 1 && G3.epochs?.slide, e = sl ? Math.min(1, (since % 21) / 17) : cycle(since, 13, 4), g = e * 14, q = (s.epoch ?? 2) > 1 || G3.epochs?.slide || G3.epochs?.lava ? e : Math.min(1, (Math.floor(g) + smooth(0.7, 1, g % 1)) / 14); u.uEpoch.value = s.epochFrom + ((s.epoch ?? 2) - s.epochFrom) * q; }
+      else { const sl = (s.epoch ?? 2) <= 1 && G3.epochs?.slide, e = sl ? Math.min(1, (since % 21) / 17) : G3.epochs?.slide?.mid ? Math.min(1, (since % 23) / 18) : cycle(since, 13, 4), g = e * 14, q = (s.epoch ?? 2) > 1 || G3.epochs?.slide || G3.epochs?.lava ? e : Math.min(1, (Math.floor(g) + smooth(0.7, 1, g % 1)) / 14); u.uEpoch.value = s.epochFrom + ((s.epoch ?? 2) - s.epochFrom) * q; }
       { const x = u.uEpoch.value; blU.uFront.value = s.blast ? (still ? 6.5 : 8.5 * Math.max(0, (x - 0.2) / 0.8) ** 0.85) : blU.uFront.value; mv(blU.uFade, s.blast ? 1 : 0); }
       sheet?.tick(s.sheet ? 1 : 0, still || !s.sheet ? 1 : cycle(since, 13, 4), k);
       seas.forEach((m) => { m.visible = !s.dry; }); pools.forEach((m) => { m.visible = !!s.pools; });

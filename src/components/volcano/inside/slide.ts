@@ -29,7 +29,10 @@ export const slideGLSL = (s: Slide) => `
       float T=max(0.,hi-lo)*zone(c)*fz; if(y>H&&y<=H+T+.0001) o=vec3(c.x,lo+(y-H)/max(fz,.001),c.y); H+=T; mv+=T; }
     return H; }
   // De la época 1 a la 2: los domos crecen primero hacia −x y después hacia +x.
-  float domeG(vec2 p){ return smoothstep(0.,1.,(uEpoch-1.)*2.-smoothstep(-.35,.75,p.x)); }`;
+  float domeG(vec2 p){ return smoothstep(0.,1.,(uEpoch-1.)*2.-smoothstep(-.35,.75,p.x)); }${s.mid ? `
+  // Con relieves medidos en el medio: pasa de uno al otro, en proporción al tiempo real.
+  uniform sampler2D uH2; float grownH(vec2 p){ vec3 q=relief(p), g=texture2D(uH2,huv(p)).rgb; float e=uEpoch;
+    return e<${f(s.mid[0])}?mix(q.b,g.r,(e-1.)/${f(+(s.mid[0] - 1).toFixed(4))}):e<${f(s.mid[1])}?mix(g.r,g.g,(e-${f(s.mid[0])})/${f(+(s.mid[1] - s.mid[0]).toFixed(4))}):e<${f(s.mid[2])}?mix(g.g,g.b,(e-${f(s.mid[1])})/${f(+(s.mid[2] - s.mid[1]).toFixed(4))}):mix(g.b,q.r,(e-${f(s.mid[2])})/${f(+(2 - s.mid[2]).toFixed(4))}); }` : ''}`;
 
 /** Nube de la explosión lateral: sale hacia −x en abanico, pegada al terreno, hasta uFront km. */
 export const blastVert = `

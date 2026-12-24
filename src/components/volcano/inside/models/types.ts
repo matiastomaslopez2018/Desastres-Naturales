@@ -48,9 +48,10 @@ export type InsideModel = {
     /**
      * La ladera del lado −x se derrumba entre las épocas 0 y 1 (ver slide.ts). `planes` = por dónde sale a la superficie cada plano (x, y), `slope` su
      * pendiente, `region` = hasta dónde llega lo que falta (−x, +x, ±z), `toe` = pie de la ladera. `bulge` = hinchazón previa: centro, radio, alto y grieta de la cima.
-     * `crypto` = magma metido dentro del cono, que crece con el bulto. De 1 a 2 crecen los domos.
+     * `crypto` = magma metido dentro del cono, que crece con el bulto. De 1 a 2 crecen los domos. `mid` = en qué épocas, entre 1 y 2, van los relieves medidos m1, m2 y m3.png.
+     * `bare` = montaña sin bosque: fuera de lo que cambió queda la foto.
      */
-    slide?: { planes: [[number, number], [number, number]]; slope: number; region: [number, number, number]; toe: number; speed?: number;
+    slide?: { planes: [[number, number], [number, number]]; slope: number; region: [number, number, number]; toe: number; speed?: number; mid?: [number, number, number]; bare?: boolean;
       bulge: { x: number; r: number; h: number; graben: number }; crypto: { c: [number, number, number]; s: [number, number, number] } } };
   /** Volcán en el mar con cinco relieves guardados, de tierra y fondo (ver frames.ts): block.png y f0, f1, f3 y f4. `epoch` va de 0 a 4. */ frames?: Frames;
   /** Lámina de magma que corre bajo tierra, a la vista en las etapas con `sheet` (ver sheet.ts). */ sheet?: Sheet;
