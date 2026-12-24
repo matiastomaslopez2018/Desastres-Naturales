@@ -32,7 +32,7 @@ export type InsideModel = {
    * Relieve que crece: usa `before.png` (volcano-block --antes). `r` = radio que cambia. La etapa decide cuánto creció con `grow`.
    * `spine` es una espina de lava sólida en x = z = 0: radio y alto. `bare` = color del suelo anterior a la erupción (la foto es posterior).
    */
-  dome?: { r: number; /** Domo dibujado: la foto no lo muestra y se pinta siempre. */ drawn?: boolean; spine?: { r: number; h: number }; bare?: [number, number, number];
+  dome?: { r: number; /** Lo que crece no es lava: es un cono de ceniza y piedras, en capas, con su cráter. */ tephra?: boolean; /** Domo dibujado: la foto no lo muestra y se pinta siempre. */ drawn?: boolean; spine?: { r: number; h: number }; bare?: [number, number, number];
     /** Al revés de un domo: `before.png` tiene material suelto apoyado encima, que se va cuando `grow` pasa de 0 a 1. Solo se pinta donde queda. */ load?: boolean;
     /** Con `load`: de qué punto de la foto (corrimiento x, z en km) se copia el suelo que había antes, en vez de pintarlo de un solo color. */ ground?: [number, number] };
   /**

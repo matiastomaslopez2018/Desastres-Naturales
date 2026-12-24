@@ -144,7 +144,8 @@ ${m.epochs?.slide ? `    // Magma metido en el cono antes del derrumbe: viaja co
     float ck=length((sp-vec3(${m.epochs.slide.crypto.c.map(f).join(',')}))/vec3(${m.epochs.slide.crypto.s.map(f).join(',')}))/pow(max(uBulge,.001),.333)+.22*(n2-.5)+.10*(vn(sp*22.)-.5), cin=(1.-smoothstep(.93,1.,ck))*step(.02,uBulge)*(1.-smoothstep(.55,.95,uEpoch)); float cv=fbm(vec3(sp.x*11.,(sp.y-uTime*.012)*13.,sp.z*9.));
     col=mix(col,vec3(.05,.03,.025),cin); hotLava=cin*mix(vec3(.20,.014,.001),vec3(1.9,.36,.035),smoothstep(.34,.74,cv+.20*(1.-ck)))*(1.-.7*smoothstep(.8,1.,ck));
     hotLava+=vec3(1.,.15,.015)*.22*uBulge*(1.-smoothstep(.0,.6,uEpoch))*(1.-cin)*exp(-max(0.,ck-1.)*4.)*(.5+n2);` : ''}
-${m.dome ? `    // Lava nueva del domo: vidrio volcánico con bandas de flujo que nacen en el conducto, costra de bloques afuera y núcleo caliente.
+${m.dome?.tephra ? `    // Cono nuevo: ceniza y piedras sueltas en capas que siguen la ladera.
+    float nw=smoothstep(.002,.008,p.y-before(p.xz)); if(nw>0.){ float tb; vec3 te=layers(p.y+.55*length(p.xz)+.01*n1,.012,vec3(.105,.100,.104),vec3(.150,.135,.128),vec3(.215,.200,.190),p,px,tb); col=mix(col,te,nw); bump=mix(bump,tb,nw); }` : m.dome ? `    // Lava nueva del domo: vidrio volcánico con bandas de flujo que nacen en el conducto, costra de bloques afuera y núcleo caliente.
     float bf=before(p.xz), nw=smoothstep(.004,.012,p.y-bf);
     if(nw>0.){
       float rv=length(p.xz), g=dn(p,px), wv=.10*n2+.05*vn(p*19.), th=atan(p.y-bf+.02,rv+.05);
@@ -333,7 +334,7 @@ ${m.fume ? `  { float bnd=vn(vec3(vW.x*4.,vW.y*62.+2.*vn(vW*7.),vW.z*4.)), stF=1
 ${m.dome ? `  // La foto es posterior a la erupción: mientras el domo no terminó de crecer se pinta el suelo de antes y la lava nueva.
   ${m.dome.load ? 'float zn=smoothstep(.0015,.012,vG.y), fresh=0.;' : `float zn=(1.-smoothstep(${f(+(m.dome.r * 0.86).toFixed(3))},${f(+(m.dome.r * 1.02).toFixed(3))},tr))${m.dome.drawn ? '' : '*(1.-smoothstep(.93,1.,uGrow))'}, fresh=smoothstep(.004,.02,vG.y);`}
   float blk=vn(vW*vec3(75.,60.,75.)), rid=abs(fract((tr+.10*fbm(vW*4.))*13.)-.5)*2., far=clamp(tpx*45.,0.,1.); blk=mix(blk,.5,far); rid=mix(rid,.5,far); vec3 gN=normalize(cross(dFdx(vW),dFdy(vW))); float stp=1.-abs(gN.y);
-  vec3 old=vec3(${(m.dome.bare ?? [0.055, 0.075, 0.035]).map(f).join(',')})*(.45+1.1*tn)*(.6+.8*tm)*mix(1.,.62,smoothstep(.45,.62,fbm(vW*6.+9.))); old=mix(old,vec3(.255,.232,.205)*(.45+1.1*tn),smoothstep(.16,.42,stp+.35*(fbm(vW*9.)-.5))*.85); vec3 lav=mix(vec3(.37,.335,.31),vec3(.40,.215,.13),smoothstep(.5,.72,fbm(vW*5.+2.)))*(.40+.55*blk+.35*tn)*(.80+.28*rid);
+  vec3 old=vec3(${(m.dome.bare ?? [0.055, 0.075, 0.035]).map(f).join(',')})*(.45+1.1*tn)*(.6+.8*tm)*mix(1.,.62,smoothstep(.45,.62,fbm(vW*6.+9.))); old=mix(old,vec3(.255,.232,.205)*(.45+1.1*tn),smoothstep(.16,.42,stp+.35*(fbm(vW*9.)-.5))*.85); vec3 lav=${m.dome.tephra ? 'mix(vec3(.175,.165,.168),vec3(.235,.215,.205),smoothstep(.4,.7,fbm(vW*9.+2.)))' : 'mix(vec3(.37,.335,.31),vec3(.40,.215,.13),smoothstep(.5,.72,fbm(vW*5.+2.)))'}*(.40+.55*blk+.35*tn)*(.80+.28*rid);
 ${m.dome.ground ? `  old=pow(texture2D(map,tuv+vec2(${f(+(-m.dome.ground[0] / 16).toFixed(5))},${f(+(m.dome.ground[1] / 16).toFixed(5))})).rgb,vec3(.86))*${f(m.photo ?? 2.15)}*(.72+.52*tn);
 ` : ''}  tc=mix(tc,mix(old,lav,fresh),zn);` : '  float fresh=0.;'}
 ${m.frames ? framesPaint(m.frames) : ''}
