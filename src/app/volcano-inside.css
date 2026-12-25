@@ -1,0 +1,102 @@
+/* ═══════════ Volcán por dentro: modelo 3D por etapas y texto con citas ═══════════ */
+
+.vst { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.vst-intro { margin: 0; max-width: 720px; font-size: 18px; line-height: 1.55; text-wrap: pretty; }
+/* Foto real del volcán, un poco aclarada: la original viene oscura. */
+.vst-photo { aspect-ratio: 4 / 3; }
+.vst-photo img { filter: brightness(1.45); }
+.vst-cite { margin-left: 2px; font-size: .68em; line-height: 0; font-family: var(--font-ui); }
+.vst-cite a { padding: 0 1px; color: var(--accent); text-decoration: none; }
+.vst-cite a:hover { text-decoration: underline; }
+
+.vin { display: flex; flex-direction: column; gap: 12px; min-width: 0; font-family: var(--font-ui); }
+.vin-chips { position: relative; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.vin-chips::-webkit-scrollbar { display: none; }
+.vin-chips button { flex: none; display: flex; align-items: center; gap: 7px; min-height: 38px; padding: 6px 14px 6px 8px; border: 1px solid var(--rule-strong); border-radius: 999px; background: #fff; font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.vin-chips button span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--paper-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+.vin-chips button:hover { background: var(--paper-2); }
+.vin-chips button[aria-pressed='true'] { background: #141414; color: #fff; border-color: #141414; }
+.vin-chips button[aria-pressed='true'] span { background: #e8590c; color: #fff; }
+
+.vin-stage { position: relative; height: clamp(380px, 72vh, 680px); overflow: hidden; border-radius: 14px; background: #101318; }
+.vin-3d, .vin-3d canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.vin-3d canvas { cursor: grab; }
+.vin-3d canvas:active { cursor: grabbing; }
+.vin-msg { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; color: #d9dde3; font-size: 15px; text-align: center; pointer-events: none; }
+.vin-mark { position: absolute; top: 0; left: 0; display: flex; align-items: center; gap: 6px; max-width: 220px; opacity: 0; transition: opacity .3s; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.2; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .8); pointer-events: none; white-space: nowrap; }
+.vin-mark i { flex: none; width: 26px; height: 0; border-top: 2px solid #fff; }
+.vin-mark.l { flex-direction: row-reverse; }
+.vin-mark.k-inferred i { border-top-style: dashed; }
+.vin-mark.k-schematic i { border-top-style: dotted; }
+
+.vin-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; font-size: 14px; }
+.vin-ctl button, .vin-nav button { min-height: 40px; min-width: 104px; padding: 6px 16px; border: 1px solid var(--rule-strong); border-radius: 999px; background: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+.vin-ctl label { display: flex; align-items: center; gap: 8px; }
+.vin-ctl input { accent-color: #e8590c; }
+.vin-cut { flex: 1 1 260px; max-width: 460px; }
+.vin-cut input { flex: 1; min-width: 0; height: 28px; }
+.vin-text { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: end; padding: 18px 20px; border: 1px solid var(--rule); border-radius: 14px; background: #fff; }
+.vin-text h3 { margin: 4px 0 6px; font-family: var(--font-display); font-size: 26px; font-weight: 500; line-height: 1.15; }
+.vin-text p { margin: 0; max-width: 700px; font-size: 16px; line-height: 1.55; text-wrap: pretty; }
+.vin-text .vin-step { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--faint); }
+.vin-nav { display: flex; gap: 8px; }
+.vin-nav button.main { background: #141414; color: #fff; border-color: #141414; }
+.vin-nav button:disabled { opacity: .35; cursor: default; }
+.vin-help { margin: 0; font-size: 13px; color: var(--faint); }
+.vin-kind { display: inline-block; padding: 2px 8px; border: 1px solid currentColor; border-radius: 6px; font-family: var(--font-ui); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.vin-kind.k-measured { color: #1f6f43; }
+.vin-kind.k-inferred { color: #8a4b00; border-style: dashed; }
+.vin-kind.k-schematic { color: #555; border-style: dotted; }
+
+/* Gráfico de rangos */
+.vrc { margin: 20px 0 4px; padding: 16px 18px 12px; border: 1px solid var(--rule); border-radius: 14px; background: #fff; font-family: var(--font-ui); }
+.vrc figcaption { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; font-size: 16px; line-height: 1.35; }
+.vrc figcaption span { color: var(--faint); font-size: 14px; line-height: 1.45; }
+.vrc ul { margin: 0; padding: 0; list-style: none; }
+.vrc li, .vrc-axis { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 0 18px; align-items: center; }
+.vrc li { min-height: 38px; border-top: 1px solid var(--rule); }
+.vrc li:hover { background: var(--paper-2); }
+.vrc-name { padding: 6px 0; font-size: 14px; line-height: 1.35; }
+.vrc li.strong .vrc-name, .vrc li.strong .vrc-plot span { font-weight: 700; }
+.vrc-axis { height: 22px; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.vrc-axis > div { position: relative; height: 100%; }
+.vrc-axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.vrc-axis span:first-child { transform: none; }
+.vrc-axis span:last-child { transform: translateX(-100%); }
+.vrc-plot { position: relative; align-self: stretch; min-height: 26px; }
+.vrc-plot i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--rule); }
+.vrc-plot em { position: absolute; top: 50%; height: 12px; margin-top: -6px; border-radius: 4px; background: #c2410c; }
+.vrc-plot em.dot { width: 12px; margin-left: -6px; border-radius: 50%; }
+.vrc-plot span { position: absolute; top: 50%; transform: translateY(-50%); padding: 0 3px; border-radius: 3px; background: rgba(255, 255, 255, .85); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.vst-basis summary, .vst-refs summary { padding: 10px 0; font-family: var(--font-ui); font-size: 15px; font-weight: 600; cursor: pointer; }
+.vst-basis { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.vst-basis dl { display: flex; flex-direction: column; gap: 12px; margin: 4px 0 14px; }
+.vst-basis dl div { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 16px; }
+.vst-basis dd { margin: 0; max-width: 680px; font-size: 15px; line-height: 1.55; }
+.vst-body { display: flex; flex-direction: column; gap: 30px; max-width: 700px; margin-top: 12px; }
+.vst-body h3 { margin: 0 0 8px; font-family: var(--font-display); font-size: 24px; font-weight: 500; line-height: 1.2; text-wrap: balance; }
+.vst-body p { margin: 0 0 12px; font-size: 17px; line-height: 1.62; text-wrap: pretty; }
+.vst-erup { margin: 0; }
+.vst-erup div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 20px; padding: 10px 0; border-top: 1px solid var(--rule); font-size: 16px; line-height: 1.5; }
+.vst-erup dt { font-weight: 600; }
+.vst-erup dd { margin: 0; }
+.vst-refs { border-top: 1px solid var(--rule); }
+.vst-refs ol { display: flex; flex-direction: column; gap: 8px; max-width: 820px; margin: 10px 0; padding-left: 28px; font-size: 14px; line-height: 1.5; }
+.vst-refs li { scroll-margin-top: 80px; overflow-wrap: anywhere; }
+.vst-refs li:target { background: #fff3cd; }
+.vst-refs li span { color: var(--faint); }
+
+@media (max-width: 720px) {
+  .vin-stage { height: min(62svh, 480px); }
+  .vin-mark { max-width: 60vw; font-size: 12px; }
+  .vin-cut { order: 3; flex-basis: 100%; max-width: none; }
+  .vin-cut input { height: 36px; }
+  .vin-text { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .vin-nav button { flex: 1; min-height: 44px; }
+  .vst-basis dl div, .vst-erup div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .vrc { padding: 14px 14px 10px; }
+  .vrc li, .vrc-axis { grid-template-columns: minmax(0, 1fr); }
+  .vrc li { padding: 4px 0 8px; }
+  .vrc-axis > div:first-child { display: none; }
+}

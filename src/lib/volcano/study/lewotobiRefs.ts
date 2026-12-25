@@ -1,0 +1,12 @@
+import type { StudyRef } from './types';
+
+/** Trabajos citados sobre el Lewotobi. `read`: si se leyó todo, una parte o solo el resumen. */
+export const LEWOTOBI_REFS: Record<string, StudyRef> = {
+  naen26: { authors: 'Bunga Naen, G. N. R. et al.', year: 2026, title: 'Pre- and syn-eruptive dynamics of coexisting andesite and basaltic-andesitic magmas driving the November 2024 eruption of Lewotobi Laki-laki, Indonesia', journal: 'Journal of Volcanology and Geothermal Research', url: 'https://doi.org/10.1016/j.jvolgeores.2026.108698', read: 'abstract' },
+  andreastuti25: { authors: 'Andreastuti, S. D. et al.', year: 2025, title: 'Insight Into The 2024-2025 Eruption of Lewotobi Laki-Laki Volcano in Flores Island, Indonesia: An Overview', journal: 'Indonesian Journal On Geoscience', url: 'https://doi.org/10.17014/ijog.12.3.1-9', read: 'full' },
+  zorn26: { authors: 'Zorn, E. U. et al.', year: 2025, title: 'Long-term deformation of coastal volcanoes in SE-Asia: linking displacement rates, volcanic activity and flank instabilities', journal: 'Bulletin of Volcanology', url: 'https://doi.org/10.1007/s00445-025-01915-z', read: 'part' },
+  badan25: { authors: 'Agencia Geológica de Indonesia', year: 2025, title: 'Perkembangan Aktivitas G. Lewotobi Laki-laki Level IV (Awas) tanggal 7 Juli 2025', journal: 'Informe especial 036, 7 de julio de 2025', url: 'https://geologi.esdm.go.id/media-center/perkembangan-aktivitas-g-lewotobi-laki-laki-level-iv-awas-tanggal-7-juli-2025', read: 'full' },
+  antara26: { authors: 'Kaha, K.', year: 2026, title: 'PVMBG: Aktivitas gunung Lewotobi Laki-laki cenderung menurun', journal: 'ANTARA, 12 de diciembre de 2026 (informe del servicio volcanológico PVMBG)', url: 'https://www.antaranews.com/berita/5916735/pvmbg-aktivitas-gunung-lewotobi-laki-laki-cenderung-menurun', read: 'full' },
+  tvri26: { authors: 'Huko, A. B.', year: 2026, title: 'PVMBG: Pergerakan Magma Gunung Lewotobi Laki-Laki Masih Aktif', journal: 'TVRI News, 4 de enero de 2026', url: 'https://daerah.tvrinews.com/berita/tmgqkdv-pvmbg-pergerakan-magma-gunung-lewotobi-laki-laki-masih-aktif', read: 'full' },
+  tech26: { authors: 'Tech Times', year: 2026, title: 'Lewotobi Laki-laki Fires Ninth Eruption in Seven Days; Lahar Risk Outlasts Ash', journal: 'Tech Times, 28 de agosto de 2026', url: 'https://www.techtimes.com/articles/325893/20260828/lewotobi-laki-laki-fires-ninth-eruption-seven-days-lahar-risk-outlasts-ash.htm', read: 'part' },
+};

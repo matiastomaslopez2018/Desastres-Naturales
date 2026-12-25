@@ -1,0 +1,15 @@
+import type { StudyRef } from './types';
+
+/** Trabajos citados sobre el Merapi. `read`: si se leyó todo, una parte o solo el resumen. */
+export const MERAPI_REFS: Record<string, StudyRef> = {
+  wid18: { authors: 'Widiyantoro, S. et al.', year: 2018, title: 'Seismic imaging and petrology explain highly explosive eruptions of Merapi Volcano, Indonesia', journal: 'Scientific Reports', url: 'https://doi.org/10.1038/s41598-018-31293-w', read: 'part' },
+  preece16: { authors: 'Preece, K. et al.', year: 2016, title: 'Transitions between explosive and effusive phases during the cataclysmic 2010 eruption of Merapi volcano, Java, Indonesia', journal: 'Bulletin of Volcanology', url: 'https://doi.org/10.1007/s00445-016-1046-z', read: 'part' },
+  lerner22: { authors: 'Lerner, G.; Jenkins, S.; Charbonnier, S.; Komorowski, J. C.; Baxter, P.', year: 2022, title: 'The hazards of unconfined pyroclastic density currents: a new synthesis and classification according to their deposits, dynamics, and thermal and impact characteristics', journal: '', url: 'https://doi.org/10.31223/x5s32b', read: 'part' },
+  darmawan18: { authors: 'Darmawan, H.; Walter, T. R.; Troll, V. R.; Budi-Santoso, A.', year: 2018, title: 'Structural weakening of the Merapi dome identified by drone photogrammetry after the 2010 eruption', journal: 'Natural Hazards and Earth System Sciences', url: 'https://doi.org/10.5194/nhess-18-3267-2018', read: 'part' },
+  darmawan22: { authors: 'Darmawan, H. et al.', year: 2022, title: 'Hidden mechanical weaknesses within lava domes provided by buried high-porosity hydrothermal alteration zones', journal: 'Scientific Reports', url: 'https://doi.org/10.1038/s41598-022-06765-9', read: 'part' },
+  chasanah22: { authors: 'Chasanah, F.; Sakakibara, H.', year: 2022, title: 'Implication of Mutual Assistance Evacuation Model to Reduce the Volcanic Risk for Vulnerable Society: Insight from Mount Merapi, Indonesia', journal: 'Sustainability', url: 'https://doi.org/10.3390/su14138110', read: 'part' },
+  kelfoun21: { authors: 'Kelfoun, K. et al.', year: 2021, title: 'Growth and collapse of the 2018–2019 lava dome of Merapi volcano', journal: 'Bulletin of Volcanology', url: 'https://doi.org/10.1007/s00445-020-01428-x', read: 'abstract' },
+  gremion22: { authors: 'Gremion, S. et al.', year: 2022, title: 'Tracking the evolution of the summit lava dome of Merapi volcano, between 2018-2019, using DEMs obtained from TanDEM-X and Pleiades data', journal: '', url: 'https://doi.org/10.5194/egusphere-egu22-9304', read: 'abstract' },
+  trolese18: { authors: 'Trolese, M. et al.', year: 2018, title: 'Very rapid cooling of the energetic pyroclastic density currents associated with the 5 November 2010 Merapi eruption (Indonesia)', journal: 'Journal of Volcanology and Geothermal Research', url: 'https://doi.org/10.1016/j.jvolgeores.2018.06.004', read: 'abstract' },
+  belizal13: { authors: 'de Bélizal, É.', year: 2013, title: 'Les impacts des lahars du volcan Merapi (Java, Indonésie) après l’éruption de 2010', journal: 'Géomorphologie : relief, processus, environnement', url: 'https://doi.org/10.4000/geomorphologie.10406', read: 'abstract' },
+};

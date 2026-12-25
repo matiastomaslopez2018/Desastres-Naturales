@@ -1,9 +1,12 @@
+import { VOLCANOES } from '@/lib/volcano/presets';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { VolcanoGeology } from '@/components/geology/VolcanoGeology';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { Glyph } from '@/components/Glyph';
+import { VolcanoStudy } from '@/components/volcano/inside/VolcanoStudy';
+import { StudyPhoto } from '@/components/volcano/inside/StudyPhoto';
 import { MediaFigure } from '@/components/MediaFigure';
 import { NATIONAL } from '@/components/CountryHistory';
 import { SiteFooter, SiteHeader } from '@/components/SiteHeader';
@@ -21,6 +24,7 @@ import { recentEvents, volcanoEvents, volcanoIndex, volcanoesNow } from '@/lib/s
 import { getActiveStorms } from '@/lib/server/nhc';
 import { getTsunamiMessages } from '@/lib/server/tsunami';
 import { getVolcanoActivity } from '@/lib/server/volcanoes';
+import { getStudy } from '@/lib/volcano/study';
 import type { DisasterEvent, Lang } from '@/lib/types';
 
 /*
@@ -376,33 +380,39 @@ export async function Tsunami({ lang }: { lang: Lang }) {
 
 /* ───────────── Ficha de volcán (/es/volcanes/etna) ───────────── */
 
+/** El GVP archiva algunos nombres al revés ("Ruiz, Nevado del"): en la ficha van en su orden natural. */
+const plain = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const gvpOrder = (t: string) => t.replace(/^([^,]+), (.+)$/, '$2 $1');
+/** Y le faltan tildes a varios (Purace): se toma el nombre del simulador si es el mismo, letra por letra. */
+const volcanoName = (t: string) => { const n = gvpOrder(t), p = VOLCANOES.map((v) => v.name.replace(/ \(.*\)$/, '')).find((v) => plain(v) === plain(n)); return p ?? n; };
+
 export async function volcanoMeta(lang: Lang, slug: string): Promise<Metadata> {
   const v = (await volcanoIndex()).bySlug.get(slug);
   if (!v) return {};
   const s = SEO[lang].volcano;
   const c = v.country ? countryFromEnglish(v.country, lang) : '';
-  return seoMeta(lang, 'volcano', s.title(v.title, c), s.desc(v.title, c), { es: slug, en: slug });
+  return seoMeta(lang, 'volcano', s.title(volcanoName(v.title), c), s.desc(volcanoName(v.title), c), { es: slug, en: slug });
 }
 
 export async function VolcanoPage({ lang, slug }: { lang: Lang; slug: string }) {
   const idx = await volcanoIndex();
   const v = idx.bySlug.get(slug);
   if (!v) notFound();
-  const s = SEO[lang].volcano, nf = (x: number) => fmtNum(lang, x);
+  const s = SEO[lang].volcano, nf = (x: number) => fmtNum(lang, x), name = volcanoName(v.title);
   const country = v.country ? countryFromEnglish(v.country, lang) : '';
-  const [act, events] = await Promise.all([getVolcanoActivity().catch(() => null), volcanoEvents(v)]);
+  const [act, events, study] = await Promise.all([getVolcanoActivity().catch(() => null), volcanoEvents(v), getStudy(v.num)]);
   const now = act?.volcanoes.find((x) => Number(x.id.replace(/^\D+/, '')) === v.num);
   const last = v.lastErup == null ? s.unknown : v.lastErup < 0 ? `${nf(-v.lastErup)} ${s.bce}` : String(v.lastErup);
   const url = routePath(lang, 'volcano', slug);
   const ld = {
-    '@context': 'https://schema.org', '@type': 'Mountain', name: v.title, url: SITE_URL + url,
-    description: s.desc(v.title, country),
+    '@context': 'https://schema.org', '@type': 'Mountain', name, url: SITE_URL + url,
+    description: s.desc(name, country),
     geo: { '@type': 'GeoCoordinates', latitude: v.lat, longitude: v.lon },
     ...(country ? { containedInPlace: { '@type': 'Country', name: country } } : {}),
     sameAs: [`https://volcano.si.edu/volcano.cfm?vn=${v.num}`],
   };
   return (
-    <Shell lang={lang} routeKey="volcano" sub={{ es: slug, en: slug }} kicker={[s.kicker, country].filter(Boolean).join(' · ')} h1={v.title}
+    <Shell lang={lang} routeKey="volcano" sub={{ es: slug, en: slug }} kicker={[s.kicker, country].filter(Boolean).join(' · ')} h1={name}
       lead={<>
         <p><strong>{s.lastByGvp}:</strong> {last} · {events.length ? s.reportsYear(nf(events.length)) : s.reportsNone}</p>
         <p className={now ? 'seo-alert' : undefined}>
@@ -411,13 +421,14 @@ export async function VolcanoPage({ lang, slug }: { lang: Lang; slug: string }) 
         </p>
       </>} ld={ld}>
       <div className="ed-grid">
-        <MediaFigure lang={lang} q={{ volcano: v.num }} />
+        {study ? <StudyPhoto lang={lang} name={name} d={study} /> : <MediaFigure lang={lang} q={{ volcano: v.num }} />}
         <dl className="ev-facts">
           {[[s.facts.country, country], [s.facts.type, localVolcanoType(v.vtype, lang)], [s.facts.last, last], [s.facts.coords, fmtCoords(lang, v.lat, v.lon)], [s.facts.number, String(v.num)]]
             .filter(([, x]) => x).map(([k, x]) => <div key={k} style={{ display: 'contents' }}><dt>{k}</dt><dd>{x}</dd></div>)}
           <div style={{ display: 'contents' }}><dt>{T[lang].sources}</dt><dd><a href={`https://volcano.si.edu/volcano.cfm?vn=${v.num}`} target="_blank" rel="noopener noreferrer">Smithsonian GVP ↗</a></dd></div>
         </dl>
       </div>
+      {study && <VolcanoStudy lang={lang} name={name} d={study} />}
       <section>
         <h2 className="ed-h3">{s.recent}</h2>
         <EventRows lang={lang} events={events.slice(0, 20)} empty={s.recentNone} />

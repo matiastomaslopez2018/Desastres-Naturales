@@ -84,6 +84,12 @@ export const VOLCANOES: Volcano[] = [
     note: { es: 'El 18 de mayo de 1980 colapsó su flanco norte y siguió una erupción pliniana de unas 9 horas. El GVP hoy lo mide en 2.549 m (antes medía 2.950 m).', en: 'On 18 May 1980 its north flank collapsed, followed by a Plinian eruption lasting about 9 hours. Today the GVP gives 2,549 m (it was 2,950 m before).' },
   },
   {
+    id: 'taal', gvp: 273070, name: 'Taal', country: { es: 'Filipinas', en: 'Philippines' }, type: 'caldera',
+    lon: 120.9965, lat: 14.0115, elev: 311, boxKm: 16,
+    places: [['Talisay', 121.02, 14.093], ['Tagaytay', 120.962, 14.115], ['Tanauan', 121.15, 14.086], ['Lipa', 121.163, 13.941], ['Lemery', 120.893, 13.917], ['Batangas', 121.058, 13.757], ['Calamba', 121.165, 14.212], ['Manila', 120.984, 14.6], ['Lucena', 121.617, 13.931]],
+    note: { es: 'Una isla volcánica dentro del lago de una caldera, a 65 km de Manila. En enero de 2020 explotó después de 43 años de calma.', en: 'A volcanic island inside a caldera lake, 65 km from Manila. In January 2020 it exploded after 43 years of quiet.' },
+  },
+  {
     id: 'pinatubo', gvp: 273083, name: 'Pinatubo', country: { es: 'Filipinas', en: 'Philippines' }, type: 'strato',
     lon: 120.35, lat: 15.13, elev: 1486, boxKm: 18,
     places: [['Ángeles', 120.584, 15.145], ['Base Aérea Clark', 120.55, 15.18], ['San Fernando', 120.69, 15.03], ['Tarlac', 120.59, 15.48], ['Olongapo', 120.28, 14.83], ['Iba', 119.98, 15.33], ['Manila', 120.984, 14.599], ['Baguio', 120.6, 16.41]],
@@ -263,6 +269,24 @@ export const VOLCANOES: Volcano[] = [
     lon: 100.474, lat: -0.38, elev: 2885, boxKm: 14,
     places: [['Padangpanjang', 100.417, -0.45], ['Bukittinggi', 100.361, -0.303], ['Sawahlunto', 100.783, -0.666], ['Padang', 100.358, -0.958], ['Pekanbaru', 101.423, 0.567], ['Malacca', 102.246, 2.206], ['Jambi', 103.61, -1.59], ['Seremban', 101.94, 2.71], ['Kelang', 101.447, 3.043]],
     note: { es: 'En Sumatra occidental. En diciembre de 2023 una explosión sin aviso mató a 24 montañistas.', en: 'In West Sumatra. In December 2023 an explosion without warning killed 24 climbers.' },
+  },
+  {
+    id: 'nyiragongo', gvp: 223030, name: 'Nyiragongo', country: { es: 'República Democrática del Congo', en: 'Democratic Republic of the Congo' }, type: 'strato',
+    lon: 29.25, lat: -1.52, elev: 3470, boxKm: 16,
+    places: [['Goma', 29.228, -1.679], ['Gisenyi', 29.257, -1.703], ['Sake', 29.045, -1.574], ['Rutshuru', 29.452, -1.186], ['Musanze', 29.635, -1.499], ['Bukavu', 28.86, -2.5], ['Kigali', 30.06, -1.95]],
+    note: { es: 'Lago de lava muy fluida sobre las ciudades de Goma y Gisenyi. En 2002 y 2021 la lava bajó hasta Goma en pocas horas.', en: 'A lake of very runny lava above the cities of Goma and Gisenyi. In 2002 and 2021 lava ran down to Goma within hours.' },
+  },
+  {
+    id: 'hunga', gvp: 243040, name: 'Hunga Tonga-Hunga Ha’apai', country: { es: 'Tonga', en: 'Tonga' }, type: 'caldera',
+    lon: -175.3874, lat: -20.5559, elev: 103, boxKm: 16,
+    places: [['Nuku’alofa', -175.2, -21.135], ['Pangai', -174.35, -19.81], ['Neiafu', -173.98, -18.65]],
+    note: { es: 'Un volcán casi todo bajo el mar. El 15 de enero de 2022 lanzó una nube de 57 km de alto y causó un tsunami que cruzó el Pacífico.', en: 'A volcano that lies almost entirely under the sea. On 15 January 2022 it sent up a cloud 57 km high and caused a tsunami that crossed the Pacific.' },
+  },
+  {
+    id: 'palma', gvp: 383010, name: 'La Palma (Tajogaite)', country: { es: 'España (Canarias)', en: 'Spain (Canary Islands)' }, type: 'cone',
+    lon: -17.8665, lat: 28.6125, elev: 1071, boxKm: 16,
+    places: [['Los Llanos de Aridane', -17.918, 28.656], ['El Paso', -17.853, 28.65], ['Santa Cruz de La Palma', -17.765, 28.683]],
+    note: { es: 'En 2021 se abrió una grieta en la ladera, cerca de los pueblos. En 85 días la lava destruyó casi 3.000 edificios y llegó al mar.', en: 'In 2021 a crack opened on the slope, close to the villages. In 85 days the lava destroyed almost 3,000 buildings and reached the sea.' },
   },
   {
     id: 'krakatau', gvp: 262000, name: 'Krakatau (Anak Krakatau)', country: { es: 'Indonesia', en: 'Indonesia' }, type: 'caldera',

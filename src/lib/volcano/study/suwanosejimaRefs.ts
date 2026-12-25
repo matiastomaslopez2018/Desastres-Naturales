@@ -1,0 +1,13 @@
+import type { StudyRef } from './types';
+
+/** Trabajos citados sobre Suwanosejima. `read`: si se leyó todo, una parte o solo el resumen. */
+export const SUWANOSEJIMA_REFS: Record<string, StudyRef> = {
+  nishimura13: { authors: 'Nishimura, T. et al.', year: 2013, title: 'Mechanism of small vulcanian eruptions at Suwanosejima volcano, Japan, as inferred from precursor inflations and tremor signals', journal: 'Bulletin of Volcanology', url: 'https://doi.org/10.1007/s00445-013-0779-1', read: 'abstract' },
+  hirose22: { authors: 'Hirose, T.; Ueda, H.; Fujita, E.', year: 2022, title: 'Seismic Scattering Property Changes Correlate With Ground Deformation at Suwanosejima Volcano, Japan', journal: 'Journal of Geophysical Research: Solid Earth', url: 'https://doi.org/10.1029/2022jb024352', read: 'abstract' },
+  esc25: { authors: 'Consejo de Prevención de Desastres Volcánicos de Suwanosejima', year: 2025, title: 'Escenario de erupción de Suwanosejima para preparar medidas de prevención (en japonés)', journal: 'Prefectura de Kagoshima, marzo de 2025', url: 'https://www.pref.kagoshima.jp/aj01/bosai/sonae/sonae/hunnkashinario/documents/112687_20250328124632-1.pdf', read: 'part' },
+  comite25: { authors: 'Comité de Investigación de Volcanes del gobierno de Japón', year: 2025, title: 'Evaluación del estado actual de Suwanosejima y plan de estudio (en japonés)', journal: 'Sede para la Promoción de la Investigación de Volcanes, 17 de febrero de 2025', url: 'https://www.kazan.go.jp/content/r6-juuten-Suwanosejima.pdf', read: 'full' },
+  jma13: { authors: 'Agencia Meteorológica de Japón', year: 2013, title: '97. Suwanosejima', journal: 'National Catalogue of the Active Volcanoes in Japan, 4.ª edición', url: 'https://ds.data.jma.go.jp/vois/data/filing/souran_eng/volcanoes/097_suwanosejima.pdf', read: 'full' },
+  jma23: { authors: 'Agencia Meteorológica de Japón', year: 2023, title: 'Actividad de Suwanosejima, febrero de 2019 a noviembre de 2023 (en japonés)', journal: 'Boletín del Comité de Predicción de Erupciones Volcánicas, n.º 133', url: 'https://www.jma.go.jp/jma/kishou/shingikai/ccpve/Report/133/kaiho_133_72.pdf', read: 'part' },
+  jma26: { authors: 'Agencia Meteorológica de Japón', year: 2026, title: 'Informe de actividad volcánica de Suwanosejima, noviembre de 2026 (en japonés)', journal: 'Observatorio regional de Fukuoka', url: 'https://www.data.jma.go.jp/vois/data/report/monthly_v-act_doc/fukuoka/26m11/511_26m11.pdf', read: 'part' },
+  jma26b: { authors: 'Agencia Meteorológica de Japón', year: 2026, title: 'Estado de la actividad de Suwanosejima, aviso del 18 de diciembre de 2026 (en japonés)', journal: 'Agencia Meteorológica de Japón', url: 'https://www.data.jma.go.jp/vois/data/report/activity_info/511.html', read: 'full' },
+};
