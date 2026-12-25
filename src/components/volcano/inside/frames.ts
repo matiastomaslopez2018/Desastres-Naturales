@@ -96,6 +96,8 @@ export const framesPaint = (m: Frames) => m.photo ? photoPaint(m) : `
   { vec4 fa=rel4(vW.xz); float nw=last(vW.xz), ep=uEpoch, stp=1.-abs(normalize(cross(dFdx(vW),dFdy(vW))).y), far=clamp(tpx*45.,0.,1.), rr=length(vW.xz), wt; vec3 so=srcOf(vW,wt);
   float on=fbm(so*vec3(3.,0.,3.)+3.), blk=mix(vn(so*vec3(75.,60.,75.)),.5,far), ctr=1.-smoothstep(1.75,1.95,rr), seen=smoothstep(.0008,.004,nw)*smoothstep(-.02,.02,sat.r-sat.b*.92);
   vec3 wood=mix(vec3(.030,.056,.020),vec3(.046,.074,.026),smoothstep(.2,.8,fbm(so*vec3(7.,3.,7.)+3.)))*(.45+1.2*tn)*(.7+.6*tm), rock=mix(vec3(.105,.092,.084),vec3(.225,.180,.145),smoothstep(.35,.68,fbm(so*5.+2.)))*(.45+.9*tn);
+  // Selva: manchas de distinto verde y sombra de quebradas y copas, que el relieve dibujado no tiene.
+  { vec3 gp=vec3(so.x*3.2,1.,so.z*3.2), cp=vec3(so.x*17.,2.,so.z*17.); float gu=fbm(gp)-fbm(gp+vec3(.13,0.,.10)), cn=fbm(cp)-fbm(cp+vec3(.35,0.,.28)); wood*=clamp(1.+4.2*gu+1.6*cn*(1.-far),.38,1.75); wood=mix(wood,wood*vec3(1.75,1.35,.95),smoothstep(.50,.66,fbm(so*vec3(1.5,0.,1.5)+8.))*.6); }
   float bd=mix(vn(vec3(so.x*3.,(so.y+.5*rr)*70.,so.z*3.)),.5,far*.5);
   vec3 sco=mix(vec3(.062,.056,.056),vec3(.135,.100,.082),smoothstep(.40,.72,fbm(so*vec3(5.,7.,5.)+6.)))*(.45+.6*tn+.4*blk); sco=mix(sco,vec3(.165,.090,.060)*(.5+.9*tn),(1.-smoothstep(.10,.34,rr))*step(1.,ep)*step(ep,2.99)*.7);
   vec3 cut=mix(vec3(.120,.098,.085),vec3(.330,.200,.105),smoothstep(.34,.68,bd))*(.5+.9*tn);
