@@ -5,6 +5,8 @@ import { SiteFooter, SiteHeader } from '@/components/SiteHeader';
 import { SeoLinks, seoMeta } from '@/components/landing/Landing';
 import { StoryView } from '@/components/StoryView';
 import { STORIES, storyBySlug } from '@/lib/stories';
+import { QUAKE_STUDIES } from '@/lib/quake/study';
+import { QuakeStudy } from '@/components/quake/study/QuakeStudy';
 import { routePath } from '@/lib/seo';
 import type { Lang } from '@/lib/types';
 
@@ -73,6 +75,7 @@ export function StoryPage({ lang, slug }: { lang: Lang; slug: string }) {
           <p className="ed-lead">{s.dek}</p>
         </div>
         <StoryView lang={lang} story={s} />
+        {QUAKE_STUDIES[slug] && <QuakeStudy lang={lang} d={QUAKE_STUDIES[slug]} />}
         <SeoLinks lang={lang} current="stories" />
       </main>
       <SiteFooter lang={lang} />

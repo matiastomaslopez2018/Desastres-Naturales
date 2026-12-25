@@ -100,3 +100,9 @@
   .vrc li { padding: 4px 0 8px; }
   .vrc-axis > div:first-child { display: none; }
 }
+
+/* Terremotos */
+.qk-study { margin-top: 48px; }
+.qk-study .vin-stage { background: radial-gradient(120% 90% at 50% 30%, #2a3541 0%, #141a22 55%, #0b0e13 100%); }
+.qk-hud { position: absolute; left: 16px; bottom: 14px; margin: 0; padding: 6px 12px; border-radius: 8px; background: rgba(8, 11, 16, .72); color: #fff; font-family: var(--font-ui); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none; }
+.qk-hud:empty { display: none; }

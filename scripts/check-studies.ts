@@ -8,6 +8,8 @@ import { join } from 'node:path';
 import { MODELS } from '../src/components/volcano/inside/models';
 import { getStudy, STUDY_NUMS } from '../src/lib/volcano/study';
 import type { Bi, VolcanoStudyData } from '../src/lib/volcano/study/types';
+import { QUAKE_STUDIES } from '../src/lib/quake/study';
+import type { QuakeStudyData } from '../src/lib/quake/study/types';
 
 const cites = (s: string) => [...s.matchAll(/\{([a-z0-9,]+)\}/g)].flatMap((m) => m[1].split(','));
 
@@ -55,6 +57,33 @@ function check(d: VolcanoStudyData) {
   return bad;
 }
 
+/** Lo mismo para los terremotos: citas, idiomas, archivos y que todo caiga dentro del bloque. */
+function checkQuake(d: QuakeStudyData) {
+  const bad: string[] = [], used = new Set<string>();
+  const text = (where: string, b: Bi, needsCite = false) => {
+    if (!b.es || !b.en) bad.push(`${where}: falta un idioma`);
+    const a = cites(b.es), e = cites(b.en);
+    if ([...a].sort().join() !== [...e].sort().join()) bad.push(`${where}: las citas no coinciden entre idiomas (${a} / ${e})`);
+    if (/[{}]/.test((b.es + b.en).replace(/\{[a-z0-9,]+\}/g, ''))) bad.push(`${where}: cita mal escrita`);
+    if (needsCite && !a.length) bad.push(`${where}: sin cita`);
+    for (const k of a) { used.add(k); if (!d.refs[k]) bad.push(`${where}: la cita ${k} no está en refs`); }
+  };
+  const inside = (lo: number, la: number) => lo >= -77.2 && lo <= -70.2 && la >= -45.5 && la <= -36.4;
+  if (cites(d.intro.es + d.intro.en).length) bad.push('intro: no muestra citas');
+  d.stages.forEach((s) => { text(`etapa ${s.id}`, s.text, true); if (!s.name.es || !s.name.en) bad.push(`etapa ${s.id}: nombre sin traducir`); if (s.cut < -45.5 || s.cut > -37) bad.push(`etapa ${s.id}: corte fuera del bloque`); });
+  d.marks.forEach((k) => { if (!k.text.es || !k.text.en) bad.push('rótulo sin traducir'); if (!inside(k.at[0], k.at[1])) bad.push(`rótulo "${k.text.es}": fuera del bloque`); for (const i of k.stages) if (!d.stages[i]) bad.push(`rótulo "${k.text.es}": la etapa ${i} no existe`); });
+  d.bars.forEach((b) => { if (!inside(b[0], b[1])) bad.push(`flecha ${b}: fuera del bloque`); });
+  d.sections.forEach((s) => {
+    s.p.forEach((p, i) => text(`sección ${s.id}, párrafo ${i + 1}`, p, i === 0 && s.id !== 'wave'));
+    s.charts?.forEach((g) => { if (g.note && cites(g.note.es + g.note.en).length) bad.push(`gráfico "${g.title.es}": la nota no muestra citas`); g.rows.forEach((r) => { text(`gráfico "${g.title.es}", fila "${r.name.es}"`, r.name, true); if (r.from < g.domain[0] || (r.to ?? r.from) > g.domain[1] || (r.to ?? r.from) < r.from) bad.push(`gráfico "${g.title.es}": rango fuera del eje en "${r.name.es}"`); }); });
+  });
+  d.timeline.rows.forEach((e) => text(`fecha ${e.date.es}`, e.what, true));
+  d.basis.forEach((b) => text(`basis ${b.kind}`, b.text));
+  for (const [k, r] of Object.entries(d.refs)) { if (!r.url.startsWith('https://')) bad.push(`ref ${k}: url sin https`); if (!used.has(k)) bad.push(`ref ${k}: no se cita`); }
+  for (const f of ['block.json', 'block.png', 'slab.png', 'block.jpg']) if (!existsSync(join(process.cwd(), 'public', d.dataUrl, f))) bad.push(`falta ${d.dataUrl}/${f}`);
+  return bad;
+}
+
 async function main() {
   let fail = 0;
   for (const n of STUDY_NUMS) {
@@ -62,6 +91,10 @@ async function main() {
     const bad = check(d); fail += bad.length;
     console.log(`${n} ${d.model}: ${d.stages.length} etapas, ${Object.keys(d.refs).length} fuentes (${Object.values(d.refs).filter((r) => r.read === 'full').length} leídas completas), ${bad.length ? `${bad.length} problemas` : 'todo en orden'}`);
     bad.forEach((b) => console.log('  -', b));
+  }
+  for (const d of Object.values(QUAKE_STUDIES)) {
+    const bad = checkQuake(d); fail += bad.length;
+    console.log(`${d.slug}: ${d.stages.length} etapas, ${Object.keys(d.refs).length} fuentes, ${bad.length ? `${bad.length} problemas` : 'todo en orden'}`); bad.forEach((b) => console.log('  -', b));
   }
   if (fail) process.exit(1);
 }
