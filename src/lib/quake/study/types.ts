@@ -37,6 +37,14 @@ export type SlideBlock = {
   /** Cuántas veces más alta se dibuja la crecida en la vista de todo el valle. */ fat: number;
 };
 
+/** Medidas de un bloque con una falla que empuja hacia arriba. Las fallas propuestas vienen en `block.json`. Escala: 1 unidad = 25 km, igual en todas las direcciones. */
+export type ThrustBlock = {
+  center: [lon: number, lat: number]; half: [number, number]; refLat: number; grid: [number, number]; cutRange: [number, number];
+  /** Altura del valle (km): desde ahí se mide la profundidad. */ zero: number; /** Fondo del bloque (km). */ deep: number;
+  /** Segundos que se ven de cada explicación. */ seconds: number[]; /** Flechas: lugar y hacia dónde van (grados desde el este hacia el norte). */ arrows: [lon: number, lat: number, angle: number][];
+  /** Terremotos grandes: lugar, profundidad y magnitud. */ big: [lon: number, lat: number, km: number, mag: number][];
+};
+
 /** Etapa del modelo 3D de un terremoto. La cámara va en unidades de 100 km (ver `geometry.ts`). */
 export type QuakeStage = {
   id: string; name: Bi; text: Bi; kind: Certainty;
@@ -58,13 +66,16 @@ export type QuakeStage = {
   /** Terremoto que se ve romper, y cuántos ya pasaron antes. */ event?: 1 | 2; done?: 0 | 1 | 2;
   /** Doblez del suelo antes de romperse, 0 a 1. */ bend?: number; /** Cuadrícula pintada en el suelo. */ lines?: boolean;
   /** Mapa de la sacudida. */ shake?: boolean; /** Otras fallas conocidas. */ others?: boolean;
+  // Solo en fallas que empujan hacia arriba (usan también event, rupture, done, lock, shake, others, drift y paint):
+  /** Qué falla propuesta se ve: 1 la de poca profundidad, 2 la honda, 3 las dos. */ planes?: 1 | 2 | 3; /** Cuántas veces se agranda la subida del suelo. */ boost?: number;
+  /** Línea del escalón que quedó en el suelo. */ trace?: boolean; /** Terremotos grandes, con una bolita cada uno. */ big?: boolean;
   // Solo en deslizamientos:
   /** Qué vista usa. */ tile?: 'near' | 'far'; /** De qué segundo a qué segundo corre la avalancha, y cuánto tarda en pantalla. */ run?: [number, number]; seconds?: number;
   /** Relieve y foto de después. */ later?: boolean; /** Borde de lo que se desprendió. */ edge?: boolean;
 };
 export type QuakeMark = { at: GeoAt; text: Bi; kind: Certainty; stages: number[]; side: 'l' | 'r'; /** Se levanta junto con el continente. */ up?: boolean };
 export type QuakeStudyData = {
-  slug: string; dataUrl: string; /** De subducción, de costado o deslizamiento. */ block: QuakeBlock | StrikeBlock | SlideBlock; title: Bi; intro: Bi; stages: QuakeStage[]; marks: QuakeMark[];
+  slug: string; dataUrl: string; /** De subducción, de costado, de empuje o deslizamiento. */ block: QuakeBlock | StrikeBlock | ThrustBlock | SlideBlock; title: Bi; intro: Bi; stages: QuakeStage[]; marks: QuakeMark[];
   /** Cambio de altura medido: longitud, latitud y metros. */ bars: GeoAt[];
   basis: { kind: Certainty; text: Bi }[]; credit: Bi;
   sections: StudySection[]; timeline: { title: Bi; /** Qué hora es. */ note: Bi; rows: { date: Bi; what: Bi }[] }; refs: Record<string, StudyRef>;

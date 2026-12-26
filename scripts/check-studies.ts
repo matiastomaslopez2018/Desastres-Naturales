@@ -80,7 +80,7 @@ function checkQuake(d: QuakeStudyData) {
   d.timeline.rows.forEach((e) => text(`fecha ${e.date.es}`, e.what, true));
   d.basis.forEach((b) => text(`basis ${b.kind}`, b.text));
   for (const [k, r] of Object.entries(d.refs)) { if (!r.url.startsWith('https://')) bad.push(`ref ${k}: url sin https`); if (!used.has(k)) bad.push(`ref ${k}: no se cita`); }
-  const files = 'tiles' in B ? ['near.png', 'near-dz.png', 'far.png', 'far-dz.png', 'flow1.png', 'flow2.png', 'flow-near.png', 'near-before.jpg', 'near-after.jpg', 'far-before.jpg', 'far-after.jpg'] : ['block.png', 'block.jpg', ...('along' in B ? ['move1.png', 'move2.png', 'faults.png'] : ['slab.png'])];
+  const files = 'tiles' in B ? ['near.png', 'near-dz.png', 'far.png', 'far-dz.png', 'flow1.png', 'flow2.png', 'flow-near.png', 'near-before.jpg', 'near-after.jpg', 'far-before.jpg', 'far-after.jpg'] : 'zero' in B ? ['block.png', 'block.jpg', 'near.png', 'near.jpg', 'move.png', 'layers.png', 'times.png', 'faults.png'] : ['block.png', 'block.jpg', ...('along' in B ? ['move1.png', 'move2.png', 'faults.png'] : ['slab.png'])];
   for (const f of ['block.json', ...files]) if (!existsSync(join(process.cwd(), 'public', d.dataUrl, f))) bad.push(`falta ${d.dataUrl}/${f}`);
   return bad;
 }
