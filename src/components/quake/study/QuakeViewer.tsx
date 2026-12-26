@@ -3,21 +3,21 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Lang } from '@/lib/types';
-import type { GeoAt, QuakeBlock, QuakeMark, QuakeStage, StrikeBlock } from '@/lib/quake/study/types';
+import type { GeoAt, QuakeBlock, QuakeMark, QuakeStage, SlideBlock, StrikeBlock } from '@/lib/quake/study/types';
 import { cite } from '@/lib/volcano/study/cite';
 import { kindName } from '@/components/volcano/inside/InsideViewer';
 
-const Scene = dynamic(() => import('./QuakeScene'), { ssr: false }), Strike = dynamic(() => import('./StrikeScene'), { ssr: false });
+const Scene = dynamic(() => import('./QuakeScene'), { ssr: false }), Strike = dynamic(() => import('./StrikeScene'), { ssr: false }), Slide = dynamic(() => import('./SlideScene'), { ssr: false });
 
 const TX = {
-  es: { loading: 'Cargando el modelo 3D…', fail: 'Este dispositivo no pudo abrir el modelo 3D. La explicación de cada etapa sigue disponible abajo.', prev: 'Anterior', next: 'Siguiente', pause: 'Pausar', play: 'Reproducir', cut: 'Cortar el bloque', lift: 'Levantar la placa de arriba', ground: 'Levantar el suelo', labels: 'Rótulos', stages: 'Etapas', of: (a: number, b: number) => `Etapa ${a} de ${b}`,
-    help: 'Arrastrá para girar. Para acercarte, usá Ctrl + rueda o dos dedos.', hud: { broke: '# km de falla rotos', time: 'Segundo # del terremoto', wave: 'Minuto # después del terremoto' } },
-  en: { loading: 'Loading the 3D model…', fail: 'This device could not open the 3D model. The explanation of each stage is still available below.', prev: 'Previous', next: 'Next', pause: 'Pause', play: 'Play', cut: 'Slice the block', lift: 'Lift the upper plate', ground: 'Lift the ground', labels: 'Labels', stages: 'Stages', of: (a: number, b: number) => `Stage ${a} of ${b}`,
-    help: 'Drag to rotate. To zoom, use Ctrl + wheel or two fingers.', hud: { broke: '# km of fault broken', time: 'Second # of the earthquake', wave: 'Minute # after the earthquake' } },
+  es: { loading: 'Cargando el modelo 3D…', fail: 'Este dispositivo no pudo abrir el modelo 3D. La explicación de cada etapa sigue disponible abajo.', prev: 'Anterior', next: 'Siguiente', pause: 'Pausar', play: 'Reproducir', cut: 'Cortar el bloque', lift: 'Levantar la placa de arriba', ground: 'Levantar el suelo', piece: 'Levantar el bloque que cayó', labels: 'Rótulos', stages: 'Etapas', of: (a: number, b: number) => `Etapa ${a} de ${b}`,
+    help: 'Arrastrá para girar. Para acercarte, usá Ctrl + rueda o dos dedos.', hud: { broke: '# km de falla rotos', time: 'Segundo # del terremoto', wave: 'Minuto # después del terremoto', fall: '# desde el derrumbe' } },
+  en: { loading: 'Loading the 3D model…', fail: 'This device could not open the 3D model. The explanation of each stage is still available below.', prev: 'Previous', next: 'Next', pause: 'Pause', play: 'Play', cut: 'Slice the block', lift: 'Lift the upper plate', ground: 'Lift the ground', piece: 'Lift the block that fell', labels: 'Labels', stages: 'Stages', of: (a: number, b: number) => `Stage ${a} of ${b}`,
+    help: 'Drag to rotate. To zoom, use Ctrl + wheel or two fingers.', hud: { broke: '# km of fault broken', time: 'Second # of the earthquake', wave: 'Minute # after the earthquake', fall: '# since the collapse' } },
 } as const;
 
-export function QuakeViewer({ lang, dataUrl, block, stages, marks, bars, nums }: { lang: Lang; dataUrl: string; block: QuakeBlock | StrikeBlock; stages: QuakeStage[]; marks: QuakeMark[]; bars: GeoAt[]; nums: Record<string, number> }) {
-  const [S0, N0] = block.cutRange, t = TX[lang], [stage, setStage] = useState(0), [cut, setCut] = useState(stages[0].cut), [lift, setLift] = useState(stages[0].lift), [paused, setPaused] = useState(false), [labels, setLabels] = useState(true);
+export function QuakeViewer({ lang, dataUrl, block, stages, marks, bars, nums }: { lang: Lang; dataUrl: string; block: QuakeBlock | StrikeBlock | SlideBlock; stages: QuakeStage[]; marks: QuakeMark[]; bars: GeoAt[]; nums: Record<string, number> }) {
+  const t = TX[lang], [stage, setStage] = useState(0), [S0, N0] = 'tiles' in block ? block.tiles[stages[stage].tile ?? 'near'].cutRange : block.cutRange, [cut, setCut] = useState(stages[0].cut), [lift, setLift] = useState(stages[0].lift), [paused, setPaused] = useState(false), [labels, setLabels] = useState(true);
   const [near, setNear] = useState(false), [state, setState] = useState<'loading' | 'ready' | 'fail'>('loading');
   const box = useRef<HTMLDivElement>(null), chips = useRef<HTMLDivElement>(null), s = stages[stage];
   const localMarks = useMemo(() => marks.map((m) => ({ ...m, text: m.text[lang] })), [marks, lang]);
@@ -36,14 +36,14 @@ export function QuakeViewer({ lang, dataUrl, block, stages, marks, bars, nums }:
         {stages.map((x, i) => <button key={x.id} type="button" aria-pressed={i === stage} onClick={() => go(i)}><span>{i + 1}</span>{x.name[lang]}</button>)}
       </div>
       <div className="vin-stage" ref={box}>
-        {near && state !== 'fail' && ('along' in block ? <Strike block={block} {...common} /> : <Scene block={block} bars={bars} {...common} />)}
+        {near && state !== 'fail' && ('tiles' in block ? <Slide block={block} {...common} /> : 'along' in block ? <Strike block={block} {...common} /> : <Scene block={block} bars={bars} {...common} />)}
         {state !== 'ready' && <p className="vin-msg" role="status">{state === 'fail' ? t.fail : t.loading}</p>}
       </div>
       {state !== 'fail' && (
         <div className="vin-ctl">
           <button type="button" onClick={() => setPaused(!paused)}>{paused ? t.play : t.pause}</button>
-          <label className="vin-cut">{t.cut}<input type="range" min={0} max={N0 - S0} step={0.05} value={cut - S0} onChange={(e) => setCut(S0 + Number(e.target.value))} /></label>
-          <label className="vin-cut">{'along' in block ? t.ground : t.lift}<input type="range" min={0} max={1} step={0.01} value={lift} onChange={(e) => setLift(Number(e.target.value))} /></label>
+          <label className="vin-cut">{t.cut}<input type="range" min={0} max={N0 - S0} step={(N0 - S0) / 200} value={cut - S0} onChange={(e) => setCut(S0 + Number(e.target.value))} /></label>
+          {!('tiles' in block && (s.run || s.later || s.tile === 'far')) && <label className="vin-cut">{'tiles' in block ? t.piece : 'along' in block ? t.ground : t.lift}<input type="range" min={0} max={1} step={0.01} value={lift} onChange={(e) => setLift(Number(e.target.value))} /></label>}
           <label><input type="checkbox" checked={labels} onChange={(e) => setLabels(e.target.checked)} /> {t.labels}</label>
         </div>
       )}

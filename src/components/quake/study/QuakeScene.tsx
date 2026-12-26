@@ -14,7 +14,7 @@ import { makeWave, type Wave } from './wave';
 export type QuakeSceneProps = {
   dataUrl: string; block: QuakeBlock; stages: QuakeStage[]; stage: number; cut: number; lift: number; paused: boolean; labels: boolean; bars: GeoAt[];
   marks: (Omit<QuakeMark, 'text'> & { text: string })[];
-  /** Texto del contador: km de falla rotos, segundos de rotura y minutos de tsunami. */ hud: { broke: string; time: string; wave: string };
+  /** Texto del contador: km de falla rotos, segundos de rotura y minutos de tsunami. */ hud: { broke: string; time: string; wave: string; fall: string };
   onReady: () => void; onFail: () => void;
 };
 const LIFT = 1.7;

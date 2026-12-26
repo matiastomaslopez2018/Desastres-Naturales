@@ -5,6 +5,7 @@
 import type { Lang } from './types';
 import { storyMaule2010 } from './storyMaule2010';
 import { storyTurquia2023 } from './storyTurquia2023';
+import { storyNepal2026 } from './storyNepal2026';
 import { storyTohoku2011 } from './storyTohoku2011';
 
 export type StoryMark =
@@ -146,5 +147,5 @@ const en: Story[] = [
   },
 ];
 
-export const STORIES: Record<Lang, Story[]> = { es: [es[0], storyTohoku2011.es, storyMaule2010.es, storyTurquia2023.es, ...es.slice(1)], en: [en[0], storyTohoku2011.en, storyMaule2010.en, storyTurquia2023.en, ...en.slice(1)] };
+export const STORIES: Record<Lang, Story[]> = { es: [es[0], storyNepal2026.es, storyTohoku2011.es, storyMaule2010.es, storyTurquia2023.es, ...es.slice(1)], en: [en[0], storyNepal2026.en, storyTohoku2011.en, storyMaule2010.en, storyTurquia2023.en, ...en.slice(1)] };
 export const storyBySlug = (lang: Lang, slug: string) => STORIES[lang].find((s) => s.slug === slug) ?? null;

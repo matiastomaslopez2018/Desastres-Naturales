@@ -68,10 +68,10 @@ function checkQuake(d: QuakeStudyData) {
     if (needsCite && !a.length) bad.push(`${where}: sin cita`);
     for (const k of a) { used.add(k); if (!d.refs[k]) bad.push(`${where}: la cita ${k} no está en refs`); }
   };
-  const { center, half, cutRange } = d.block, inside = (lo: number, la: number) => Math.abs(lo - center[0]) <= half[0] + 1e-6 && Math.abs(la - center[1]) <= half[1] + 1e-6;
+  const B = d.block, { center, half } = B, cutOf = (k: number) => ('tiles' in B ? B.tiles[d.stages[k].tile ?? 'near'].cutRange : B.cutRange), inside = (lo: number, la: number) => Math.abs(lo - center[0]) <= half[0] + 1e-6 && Math.abs(la - center[1]) <= half[1] + 1e-6;
   if (cites(d.intro.es + d.intro.en).length) bad.push('intro: no muestra citas');
-  d.stages.forEach((s) => { text(`etapa ${s.id}`, s.text, true); if (!s.name.es || !s.name.en) bad.push(`etapa ${s.id}: nombre sin traducir`); if (s.cut < cutRange[0] || s.cut > cutRange[1]) bad.push(`etapa ${s.id}: corte fuera del bloque`); });
-  d.marks.forEach((k) => { if (!k.text.es || !k.text.en) bad.push('rótulo sin traducir'); if (!inside(k.at[0], k.at[1])) bad.push(`rótulo "${k.text.es}": fuera del bloque`); for (const i of k.stages) if (!d.stages[i]) bad.push(`rótulo "${k.text.es}": la etapa ${i} no existe`); });
+  d.stages.forEach((s, k) => { text(`etapa ${s.id}`, s.text, true); if (!s.name.es || !s.name.en) bad.push(`etapa ${s.id}: nombre sin traducir`); const cutRange = cutOf(k); if (s.cut < cutRange[0] || s.cut > cutRange[1]) bad.push(`etapa ${s.id}: corte fuera del bloque`); });
+  d.marks.forEach((k) => { if (!k.text.es || !k.text.en) bad.push('rótulo sin traducir'); if (!inside(k.at[0], k.at[1])) bad.push(`rótulo "${k.text.es}": fuera del bloque`); for (const i of k.stages) { if (!d.stages[i]) { bad.push(`rótulo "${k.text.es}": la etapa ${i} no existe`); continue; } if ('tiles' in B) { const [a, b, c, e] = B.tiles[d.stages[i].tile ?? 'near'].box; if (k.at[0] < a - 2e-3 || k.at[0] > c + 2e-3 || k.at[1] < b - 2e-3 || k.at[1] > e + 2e-3) bad.push(`rótulo "${k.text.es}": fuera de la vista de la etapa ${i}`); } } });
   d.bars.forEach((b) => { if (!inside(b[0], b[1])) bad.push(`flecha ${b}: fuera del bloque`); });
   d.sections.forEach((s) => {
     s.p.forEach((p, i) => text(`sección ${s.id}, párrafo ${i + 1}`, p, i === 0 && s.id !== 'wave'));
@@ -80,7 +80,8 @@ function checkQuake(d: QuakeStudyData) {
   d.timeline.rows.forEach((e) => text(`fecha ${e.date.es}`, e.what, true));
   d.basis.forEach((b) => text(`basis ${b.kind}`, b.text));
   for (const [k, r] of Object.entries(d.refs)) { if (!r.url.startsWith('https://')) bad.push(`ref ${k}: url sin https`); if (!used.has(k)) bad.push(`ref ${k}: no se cita`); }
-  for (const f of ['block.json', 'block.png', 'block.jpg', ...('along' in d.block ? ['move1.png', 'move2.png', 'faults.png'] : ['slab.png'])]) if (!existsSync(join(process.cwd(), 'public', d.dataUrl, f))) bad.push(`falta ${d.dataUrl}/${f}`);
+  const files = 'tiles' in B ? ['near.png', 'near-dz.png', 'far.png', 'far-dz.png', 'flow1.png', 'flow2.png', 'flow-near.png', 'near-before.jpg', 'near-after.jpg', 'far-before.jpg', 'far-after.jpg'] : ['block.png', 'block.jpg', ...('along' in B ? ['move1.png', 'move2.png', 'faults.png'] : ['slab.png'])];
+  for (const f of ['block.json', ...files]) if (!existsSync(join(process.cwd(), 'public', d.dataUrl, f))) bad.push(`falta ${d.dataUrl}/${f}`);
   return bad;
 }
 

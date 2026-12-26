@@ -29,6 +29,14 @@ export type StrikeBlock = {
   /** Flechas de las placas: lugar y hacia dónde van (grados desde el este hacia el norte). */ arrows: [lon: number, lat: number, angle: number][];
 };
 
+/** Medidas de un deslizamiento: una vista de cerca y otra de todo el valle. */
+export type SlideBlock = {
+  center: [lon: number, lat: number]; half: [number, number];
+  /** Metros por unidad, altura del cero y del fondo (m), hasta dónde llega el corte y esquinas de la vista. */
+  tiles: Record<'near' | 'far', { unit: number; base: number; bottom: number; cutRange: [number, number]; box: [lon0: number, lat0: number, lon1: number, lat1: number] }>;
+  /** Cuántas veces más alta se dibuja la crecida en la vista de todo el valle. */ fat: number;
+};
+
 /** Etapa del modelo 3D de un terremoto. La cámara va en unidades de 100 km (ver `geometry.ts`). */
 export type QuakeStage = {
   id: string; name: Bi; text: Bi; kind: Certainty;
@@ -50,10 +58,13 @@ export type QuakeStage = {
   /** Terremoto que se ve romper, y cuántos ya pasaron antes. */ event?: 1 | 2; done?: 0 | 1 | 2;
   /** Doblez del suelo antes de romperse, 0 a 1. */ bend?: number; /** Cuadrícula pintada en el suelo. */ lines?: boolean;
   /** Mapa de la sacudida. */ shake?: boolean; /** Otras fallas conocidas. */ others?: boolean;
+  // Solo en deslizamientos:
+  /** Qué vista usa. */ tile?: 'near' | 'far'; /** De qué segundo a qué segundo corre la avalancha, y cuánto tarda en pantalla. */ run?: [number, number]; seconds?: number;
+  /** Relieve y foto de después. */ later?: boolean; /** Borde de lo que se desprendió. */ edge?: boolean;
 };
 export type QuakeMark = { at: GeoAt; text: Bi; kind: Certainty; stages: number[]; side: 'l' | 'r'; /** Se levanta junto con el continente. */ up?: boolean };
 export type QuakeStudyData = {
-  slug: string; dataUrl: string; /** De subducción o de costado. */ block: QuakeBlock | StrikeBlock; title: Bi; intro: Bi; stages: QuakeStage[]; marks: QuakeMark[];
+  slug: string; dataUrl: string; /** De subducción, de costado o deslizamiento. */ block: QuakeBlock | StrikeBlock | SlideBlock; title: Bi; intro: Bi; stages: QuakeStage[]; marks: QuakeMark[];
   /** Cambio de altura medido: longitud, latitud y metros. */ bars: GeoAt[];
   basis: { kind: Certainty; text: Bi }[]; credit: Bi;
   sections: StudySection[]; timeline: { title: Bi; /** Qué hora es. */ note: Bi; rows: { date: Bi; what: Bi }[] }; refs: Record<string, StudyRef>;
