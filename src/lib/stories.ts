@@ -3,6 +3,7 @@
  * Cada dato lleva su fuente en la lista del final; cuando las cifras no coinciden entre fuentes, se dan las dos.
  */
 import type { Lang } from './types';
+import { storyMaule2010 } from './storyMaule2010';
 import { storyTohoku2011 } from './storyTohoku2011';
 
 export type StoryMark =
@@ -144,5 +145,5 @@ const en: Story[] = [
   },
 ];
 
-export const STORIES: Record<Lang, Story[]> = { es: [es[0], storyTohoku2011.es, ...es.slice(1)], en: [en[0], storyTohoku2011.en, ...en.slice(1)] };
+export const STORIES: Record<Lang, Story[]> = { es: [es[0], storyTohoku2011.es, storyMaule2010.es, ...es.slice(1)], en: [en[0], storyTohoku2011.en, storyMaule2010.en, ...en.slice(1)] };
 export const storyBySlug = (lang: Lang, slug: string) => STORIES[lang].find((s) => s.slug === slug) ?? null;
