@@ -4,6 +4,15 @@ import { valdivia1960Refs } from './valdivia1960Refs';
 /* Valdivia 1960. Contrato del modelo en src/components/quake/study/geometry.ts; datos, en scripts/valdivia-block.py. */
 const d: QuakeStudyData = {
   slug: 'valdivia-1960', dataUrl: '/data/quake/valdivia1960',
+  block: {
+    center: [-73.7, -40.95], half: [3.5, 4.55], refLat: 41, sea: -1, grid: [400, 680], wave: [200, 340], waveMax: 6, star: [-73.407, -38.143, -25], cutRange: [-45.5, -37],
+    lock: { depth: [-5, -11, -34, -48], lat: [-37.581, -38.075, -60, -61] },
+    // Bajo la península de Arauco, entre 20 y 50 km de profundidad (Ojeda et al., 2020).
+    patch: { depth: [-18, -22, -46, -52], lat: [-37.042, -37.312, -38.3, -38.614] },
+    // A la altura de los máximos de Ho et al. (2019): 39,5, 43 y 45° S.
+    slips: [[-39.504, 1.05, 1], [-42.998, 0.62, 0.95], [-45.001, 0.5, 0.95]],
+    rupture: { way: 'south' }, coast: [-75, -60], moho: [34, 5], drift: { lon: -76.2, lats: [-42.4, -39.1] },
+  },
   title: { es: 'El terremoto por dentro', en: 'Inside the earthquake' },
   intro: {
     es: 'El bloque muestra unos 1.000 km del sur de Chile, con sus montañas y su fondo del mar reales. Se puede cortar para ver las dos placas, y se puede levantar el continente para ver la falla que se rompió.',
@@ -148,7 +157,7 @@ const d: QuakeStudyData = {
         { name: { es: 'Cuarto hacia atrás {hocking17}', en: 'Fourth one back {hocking17}' }, from: 1070, to: 1220, value: { es: '1070 a 1220', en: '1070 to 1220' } },
       ] }] },
   ],
-  timeline: { title: { es: 'Hora por hora', en: 'Hour by hour' }, rows: [
+  timeline: { title: { es: 'Hora por hora', en: 'Hour by hour' }, note: { es: 'Horas de Chile.', en: 'Local time in Chile.' }, rows: [
     { date: { es: '21 de mayo, 6:03', en: '21 May, 6:03' }, what: { es: 'Sismo de magnitud 8,1 bajo Arauco {usgs,ojeda20}.', en: 'Magnitude 8.1 earthquake beneath Arauco {usgs,ojeda20}.' } },
     { date: { es: '22 de mayo, 6:30 y 6:32', en: '22 May, 6:30 and 6:32' }, what: { es: 'Dos sismos seguidos, de 7,1 y 6,8, en la misma zona {usgs}.', en: 'Two earthquakes in a row, 7.1 and 6.8, in the same area {usgs}.' } },
     { date: { es: '22 de mayo, 14:56', en: '22 May, 14:56' }, what: { es: 'Sismo de magnitud 7,8 {usgs}.', en: 'Magnitude 7.8 earthquake {usgs}.' } },

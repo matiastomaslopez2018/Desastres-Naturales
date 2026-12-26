@@ -3,22 +3,21 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Lang } from '@/lib/types';
-import type { GeoAt, QuakeMark, QuakeStage } from '@/lib/quake/study/types';
+import type { GeoAt, QuakeBlock, QuakeMark, QuakeStage } from '@/lib/quake/study/types';
 import { cite } from '@/lib/volcano/study/cite';
 import { kindName } from '@/components/volcano/inside/InsideViewer';
 
 const Scene = dynamic(() => import('./QuakeScene'), { ssr: false });
-const S0 = -45.5, N0 = -37;
 
 const TX = {
-  es: { loading: 'Cargando el modelo 3D…', fail: 'Este dispositivo no pudo abrir el modelo 3D. La explicación de cada etapa sigue disponible abajo.', prev: 'Anterior', next: 'Siguiente', pause: 'Pausar', play: 'Reproducir', cut: 'Cortar el bloque', lift: 'Levantar el continente', labels: 'Rótulos', stages: 'Etapas', of: (a: number, b: number) => `Etapa ${a} de ${b}`,
-    help: 'Arrastrá para girar. Para acercarte, usá Ctrl + rueda o dos dedos.', hud: { broke: '# km de falla rotos', wave: 'Minuto # después del terremoto' } },
-  en: { loading: 'Loading the 3D model…', fail: 'This device could not open the 3D model. The explanation of each stage is still available below.', prev: 'Previous', next: 'Next', pause: 'Pause', play: 'Play', cut: 'Slice the block', lift: 'Lift the continent', labels: 'Labels', stages: 'Stages', of: (a: number, b: number) => `Stage ${a} of ${b}`,
-    help: 'Drag to rotate. To zoom, use Ctrl + wheel or two fingers.', hud: { broke: '# km of fault broken', wave: 'Minute # after the earthquake' } },
+  es: { loading: 'Cargando el modelo 3D…', fail: 'Este dispositivo no pudo abrir el modelo 3D. La explicación de cada etapa sigue disponible abajo.', prev: 'Anterior', next: 'Siguiente', pause: 'Pausar', play: 'Reproducir', cut: 'Cortar el bloque', lift: 'Levantar la placa de arriba', labels: 'Rótulos', stages: 'Etapas', of: (a: number, b: number) => `Etapa ${a} de ${b}`,
+    help: 'Arrastrá para girar. Para acercarte, usá Ctrl + rueda o dos dedos.', hud: { broke: '# km de falla rotos', time: 'Segundo # del terremoto', wave: 'Minuto # después del terremoto' } },
+  en: { loading: 'Loading the 3D model…', fail: 'This device could not open the 3D model. The explanation of each stage is still available below.', prev: 'Previous', next: 'Next', pause: 'Pause', play: 'Play', cut: 'Slice the block', lift: 'Lift the upper plate', labels: 'Labels', stages: 'Stages', of: (a: number, b: number) => `Stage ${a} of ${b}`,
+    help: 'Drag to rotate. To zoom, use Ctrl + wheel or two fingers.', hud: { broke: '# km of fault broken', time: 'Second # of the earthquake', wave: 'Minute # after the earthquake' } },
 } as const;
 
-export function QuakeViewer({ lang, dataUrl, stages, marks, bars, nums }: { lang: Lang; dataUrl: string; stages: QuakeStage[]; marks: QuakeMark[]; bars: GeoAt[]; nums: Record<string, number> }) {
-  const t = TX[lang], [stage, setStage] = useState(0), [cut, setCut] = useState(stages[0].cut), [lift, setLift] = useState(stages[0].lift), [paused, setPaused] = useState(false), [labels, setLabels] = useState(true);
+export function QuakeViewer({ lang, dataUrl, block, stages, marks, bars, nums }: { lang: Lang; dataUrl: string; block: QuakeBlock; stages: QuakeStage[]; marks: QuakeMark[]; bars: GeoAt[]; nums: Record<string, number> }) {
+  const [S0, N0] = block.cutRange, t = TX[lang], [stage, setStage] = useState(0), [cut, setCut] = useState(stages[0].cut), [lift, setLift] = useState(stages[0].lift), [paused, setPaused] = useState(false), [labels, setLabels] = useState(true);
   const [near, setNear] = useState(false), [state, setState] = useState<'loading' | 'ready' | 'fail'>('loading');
   const box = useRef<HTMLDivElement>(null), chips = useRef<HTMLDivElement>(null), s = stages[stage];
   const localMarks = useMemo(() => marks.map((m) => ({ ...m, text: m.text[lang] })), [marks, lang]);
@@ -36,7 +35,7 @@ export function QuakeViewer({ lang, dataUrl, stages, marks, bars, nums }: { lang
         {stages.map((x, i) => <button key={x.id} type="button" aria-pressed={i === stage} onClick={() => go(i)}><span>{i + 1}</span>{x.name[lang]}</button>)}
       </div>
       <div className="vin-stage" ref={box}>
-        {near && state !== 'fail' && <Scene dataUrl={dataUrl} stages={stages} stage={stage} cut={cut} lift={lift} paused={paused} labels={labels} marks={localMarks} bars={bars} hud={t.hud} onReady={() => setState('ready')} onFail={() => setState('fail')} />}
+        {near && state !== 'fail' && <Scene dataUrl={dataUrl} block={block} stages={stages} stage={stage} cut={cut} lift={lift} paused={paused} labels={labels} marks={localMarks} bars={bars} hud={t.hud} onReady={() => setState('ready')} onFail={() => setState('fail')} />}
         {state !== 'ready' && <p className="vin-msg" role="status">{state === 'fail' ? t.fail : t.loading}</p>}
       </div>
       {state !== 'fail' && (

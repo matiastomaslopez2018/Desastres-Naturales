@@ -13,15 +13,15 @@ import type { Lang } from '@/lib/types';
 const T = {
   es: {
     kicker: 'Historias', h1: 'Grandes desastres, contados paso a paso',
-    seoTitle: 'Historias de grandes desastres: Valdivia 1960, Caucete 1977, Santa Fe 2003',
-    desc: 'Qué pasó en los grandes terremotos e inundaciones de la región, contado paso a paso con mapas y datos oficiales: Valdivia 1960, Caucete 1977 y Santa Fe 2003.',
+    seoTitle: 'Historias de grandes desastres: Valdivia 1960, Japón 2011, Caucete 1977',
+    desc: 'Qué pasó en grandes terremotos, tsunamis e inundaciones, contado paso a paso con mapas y datos oficiales: Valdivia 1960, Japón 2011, Caucete 1977 y Santa Fe 2003.',
     lead: 'Qué pasó, por qué y qué dejó cada uno, con mapas que acompañan el relato y las fuentes de cada dato.',
     read: 'Leer la historia',
   },
   en: {
     kicker: 'Stories', h1: 'Great disasters, told step by step',
-    seoTitle: 'Stories of great disasters: Valdivia 1960, Caucete 1977, Santa Fe 2003',
-    desc: 'What happened in the region’s great earthquakes and floods, told step by step with maps and official data: Valdivia 1960, Caucete 1977 and Santa Fe 2003.',
+    seoTitle: 'Stories of great disasters: Valdivia 1960, Japan 2011, Caucete 1977',
+    desc: 'What happened in great earthquakes, tsunamis and floods, told step by step with maps and official data: Valdivia 1960, Japan 2011, Caucete 1977 and Santa Fe 2003.',
     lead: 'What happened, why, and what each one left behind, with maps that follow the story and the source of every figure.',
     read: 'Read the story',
   },

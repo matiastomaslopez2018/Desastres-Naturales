@@ -68,9 +68,9 @@ function checkQuake(d: QuakeStudyData) {
     if (needsCite && !a.length) bad.push(`${where}: sin cita`);
     for (const k of a) { used.add(k); if (!d.refs[k]) bad.push(`${where}: la cita ${k} no está en refs`); }
   };
-  const inside = (lo: number, la: number) => lo >= -77.2 && lo <= -70.2 && la >= -45.5 && la <= -36.4;
+  const { center, half, cutRange } = d.block, inside = (lo: number, la: number) => Math.abs(lo - center[0]) <= half[0] + 1e-6 && Math.abs(la - center[1]) <= half[1] + 1e-6;
   if (cites(d.intro.es + d.intro.en).length) bad.push('intro: no muestra citas');
-  d.stages.forEach((s) => { text(`etapa ${s.id}`, s.text, true); if (!s.name.es || !s.name.en) bad.push(`etapa ${s.id}: nombre sin traducir`); if (s.cut < -45.5 || s.cut > -37) bad.push(`etapa ${s.id}: corte fuera del bloque`); });
+  d.stages.forEach((s) => { text(`etapa ${s.id}`, s.text, true); if (!s.name.es || !s.name.en) bad.push(`etapa ${s.id}: nombre sin traducir`); if (s.cut < cutRange[0] || s.cut > cutRange[1]) bad.push(`etapa ${s.id}: corte fuera del bloque`); });
   d.marks.forEach((k) => { if (!k.text.es || !k.text.en) bad.push('rótulo sin traducir'); if (!inside(k.at[0], k.at[1])) bad.push(`rótulo "${k.text.es}": fuera del bloque`); for (const i of k.stages) if (!d.stages[i]) bad.push(`rótulo "${k.text.es}": la etapa ${i} no existe`); });
   d.bars.forEach((b) => { if (!inside(b[0], b[1])) bad.push(`flecha ${b}: fuera del bloque`); });
   d.sections.forEach((s) => {

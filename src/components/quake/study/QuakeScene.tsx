@@ -1,23 +1,23 @@
 'use client';
 /*
- * Terremoto de subducción por dentro (three.js): bloque de unos 590 × 1.010 km con el relieve y el fondo del mar
- * reales, que se corta por latitud y cuyo continente se levanta para ver la falla. Ejes en `geometry.ts`.
+ * Terremoto de subducción por dentro (three.js): bloque con el relieve y el fondo del mar reales, que se corta por
+ * latitud y cuya placa de arriba se levanta para ver la falla. Las medidas de cada sismo vienen en `block`. Ejes en `geometry.ts`.
  */
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import type { GeoAt, QuakeMark, QuakeStage } from '@/lib/quake/study/types';
-import { type BlockMeta, HX, HZ, PER_M, type Shock, X, Y, Z } from './geometry';
-import * as S from './shaders';
+import type { GeoAt, QuakeBlock, QuakeMark, QuakeStage } from '@/lib/quake/study/types';
+import { type BlockMeta, makeGeo, PER_M, type Shock, Y } from './geometry';
+import { makeShaders } from './shaders';
 import { makeWave, type Wave } from './wave';
 
 export type QuakeSceneProps = {
-  dataUrl: string; stages: QuakeStage[]; stage: number; cut: number; lift: number; paused: boolean; labels: boolean; bars: GeoAt[];
+  dataUrl: string; block: QuakeBlock; stages: QuakeStage[]; stage: number; cut: number; lift: number; paused: boolean; labels: boolean; bars: GeoAt[];
   marks: (Omit<QuakeMark, 'text'> & { text: string })[];
-  /** Texto del contador: km de falla rotos y minutos de tsunami. */ hud: { broke: string; wave: string };
+  /** Texto del contador: km de falla rotos, segundos de rotura y minutos de tsunami. */ hud: { broke: string; time: string; wave: string };
   onReady: () => void; onFail: () => void;
 };
-const WX = 200, WZ = 340, LIFT = 1.7, STAR = [-73.407, -38.143] as const;
+const LIFT = 1.7;
 const smooth = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 async function pixels(url: string) {
@@ -29,7 +29,7 @@ export default function QuakeScene(props: QuakeSceneProps) {
   const box = useRef<HTMLDivElement>(null), hud = useRef<HTMLParagraphElement>(null), P = useRef(props);
   useEffect(() => { P.current = props; });
   useEffect(() => {
-    const el = box.current!, p0 = P.current; let alive = true, raf = 0, visible = true, ready = false;
+    const el = box.current!, p0 = P.current, B = p0.block, { HX, HZ, X, Z } = makeGeo(B), S = makeShaders(B), [WX, WZ] = B.wave, STAR = B.star, way = B.rupture, IN = -B.sea; let alive = true, raf = 0, visible = true, ready = false;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch { p0.onFail(); return; }
     const trash: { dispose: () => void }[] = [renderer], keep = <T extends { dispose: () => void }>(x: T) => { trash.push(x); return x; };
@@ -58,7 +58,7 @@ export default function QuakeScene(props: QuakeSceneProps) {
     /** Cara vertical: tira de 0 a 1 en alto, sobre un borde del bloque. */
     const wall = (along: 'x' | 'z', at: number, n: number) => { const g = new THREE.PlaneGeometry(1, 1, n, 1), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const t = q.getX(i) * 2, b = q.getY(i) + 0.5; if (along === 'x') q.setXYZ(i, t * HX, b, at); else q.setXYZ(i, at, b, t * HZ); } return g; };
     const two = { side: THREE.DoubleSide };
-    for (const [g, at, shade] of [[wall('x', 0, 400), 1, 0.62], [wall('x', -HZ, 200), 0, 0.4], [wall('z', -HX, 300), 0, 0.5], [wall('z', HX, 300), 0, 0.36]] as [THREE.BufferGeometry, number, number][]) {
+    for (const [g, at, shade] of [[wall('x', 0, 400), 1, 0.62], [wall('x', -HZ, 200), 0, 0.4], [wall('z', -HX, 300), 0, IN > 0 ? 0.5 : 0.36], [wall('z', HX, 300), 0, IN > 0 ? 0.36 : 0.5]] as [THREE.BufferGeometry, number, number][]) {
       add(g, mat(S.wallVert, S.wallFrag, { uLower: 1, uAt: at, uShade: shade }, two)); add(g, mat(S.wallVert, S.wallFrag, { uLower: 0, uAt: at, uShade: shade }, two));
       add(g, mat(S.brineVert, S.brineFrag, { uAt: at }, { ...two, transparent: true, depthWrite: false }), 2);
     }
@@ -68,7 +68,7 @@ export default function QuakeScene(props: QuakeSceneProps) {
 
     // Flechas: placa (plana, sobre el mar) y cambio de altura en los lugares medidos.
     const arrow = new THREE.Shape(); ([[-0.6, -0.1], [0.15, -0.1], [0.15, -0.26], [0.6, 0], [0.15, 0.26], [0.15, 0.1], [-0.6, 0.1]] as [number, number][]).forEach(([a, b], i) => (i ? arrow.lineTo(a, b) : arrow.moveTo(a, b)));
-    const arrowM = keep(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthTest: false, side: THREE.DoubleSide })), arrows = [-42.4, -39.1].map((la) => { const m = add(new THREE.ShapeGeometry(arrow).rotateX(-Math.PI / 2), arrowM, 6); m.position.set(X(-76.2), 0.05, Z(la)); return m; });
+    const arrowM = keep(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthTest: false, side: THREE.DoubleSide })), arrows = B.drift.lats.map((la) => { const m = add(new THREE.ShapeGeometry(arrow).rotateX(-Math.PI / 2), arrowM, 6); m.position.set(X(B.drift.lon), 0.05, Z(la)); if (IN < 0) m.rotation.y = Math.PI; return m; });
     const barM = [0xff7a2e, 0x49b4ff].map((color) => keep(new THREE.MeshBasicMaterial({ color }))), shaft = keep(new THREE.CylinderGeometry(0.028, 0.028, 1, 12).translate(0, 0.5, 0)), tip = keep(new THREE.ConeGeometry(0.075, 0.16, 16));
     const bars = p0.bars.map(([lo, la, m]) => { const g = new THREE.Group(), M = barM[m > 0 ? 0 : 1], len = 0.16 + Math.abs(m) * 0.13, s = new THREE.Mesh(shaft, M), t = new THREE.Mesh(tip, M); s.scale.y = len; if (m > 0) t.position.y = len + 0.06; else { t.rotation.x = Math.PI; t.position.y = 0.08; s.position.y = 0.1; } g.add(s, t); g.position.set(X(lo), 0, Z(la)); g.userData = { lo, la }; scene.add(g); return g; });
     const starM = keep(new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, depthTest: false, side: THREE.DoubleSide })), star = add(new THREE.RingGeometry(0.75, 1, 48).rotateX(-Math.PI / 2), starM, 7), dot = add(new THREE.CircleGeometry(0.06, 32).rotateX(-Math.PI / 2), keep(new THREE.MeshBasicMaterial({ color: 0xfff1c4, transparent: true, depthTest: false })), 7);
@@ -90,7 +90,7 @@ export default function QuakeScene(props: QuakeSceneProps) {
       const [meta, a, b, map] = await Promise.all([fetch(`${p0.dataUrl}/block.json`).then((r) => { if (!r.ok) throw new Error('block.json'); return r.json() as Promise<BlockMeta>; }), pixels(`${p0.dataUrl}/block.png`), pixels(`${p0.dataUrl}/slab.png`), new THREE.TextureLoader().loadAsync(`${p0.dataUrl}/block.jpg`)]);
       if (!alive) { map.dispose(); return; }
       const { w, h } = meta, n = w * h, half = THREE.DataUtils.toHalfFloat, buf = new Uint16Array(n * 4), hh = new Float32Array(n), dd = new Float32Array(n), un = (q: Uint8ClampedArray, k: number, [lo, hi]: [number, number]) => lo + ((q[k * 4] * 256 + q[k * 4 + 1]) / 65535) * (hi - lo);
-      for (let k = 0; k < n; k++) { hh[k] = un(a, k, meta.height); dd[k] = meta.disp[0] + (a[k * 4 + 2] / 255) * (meta.disp[1] - meta.disp[0]); if (Math.abs(dd[k]) < 0.03) dd[k] = 0; buf[k * 4] = half(hh[k]); buf[k * 4 + 1] = half(un(b, k, meta.slab)); buf[k * 4 + 2] = half(dd[k]); buf[k * 4 + 3] = half(1); }
+      for (let k = 0; k < n; k++) { hh[k] = un(a, k, meta.height); dd[k] = meta.disp[0] + (a[k * 4 + 2] / 255) * (meta.disp[1] - meta.disp[0]); if (Math.abs(dd[k]) < 0.03) dd[k] = 0; buf[k * 4] = half(hh[k]); buf[k * 4 + 1] = half(un(b, k, meta.slab)); buf[k * 4 + 2] = half(dd[k]); buf[k * 4 + 3] = half(b[k * 4 + 2] / 255); }
       const tex = keep(new THREE.DataTexture(buf, w, h, THREE.RGBAFormat, THREE.HalfFloatType)); tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true; u.uD.value = tex;
       keep(map); map.flipY = false; map.anisotropy = 8; map.needsUpdate = true; u.uMap.value = map;
       const pick = (q: Float32Array, lo: number, la: number) => { const i = Math.round(((lo - meta.lon[0]) / (meta.lon[1] - meta.lon[0])) * (w - 1)), j = Math.round(((la - meta.lat[0]) / (meta.lat[1] - meta.lat[0])) * (h - 1)); return q[Math.max(0, Math.min(h - 1, j)) * w + Math.max(0, Math.min(w - 1, i))]; };
@@ -127,11 +127,11 @@ export default function QuakeScene(props: QuakeSceneProps) {
       to('uCut', Z(p.cut)); to('uLift', p.lift * LIFT); to('uLock', s.lock ?? 0); to('uPaint', s.paint ? 1 : 0); to('uDrift', s.drift ? 1 : 0); to('uPatch', s.patch ? 1 : 0); to('uSea', s.dry || s.bare ? 0 : 1 - smooth(0.02, 0.25, p.lift)); to('uWave', s.tsunami ? 1 : 0);
       u.uBare.value = s.bare ? 1 : 0; u.uOpen.value = s.bare || u.uLift.value > 0.015 ? 1 : 0;
 
-      // Ruptura: arranca en el epicentro y corre hacia el sur; al terminar se queda unos segundos y vuelve a empezar.
+      // Ruptura: arranca en el epicentro y corre hacia el sur o hacia todos lados; al terminar se queda unos segundos y vuelve a empezar.
       let label = '', broke = 99;
       if (s.rupture) {
-        const T = still ? s.rupture : since % (s.rupture + 6), z0 = Z(STAR[1]); broke = z0 - 0.4 + (T / s.rupture) * (HZ + 0.6 - z0); u.uFront.value = broke; u.uDisp.value = s.disp ?? 1; u.uRing.value = T < s.rupture ? 1 : 0; to('uGlow', 1);
-        label = p.hud.broke.replace('#', String(Math.round(Math.max(0, Math.min(HZ, broke) - z0) * 10) * 10));
+        const T = still ? s.rupture : since % (s.rupture + 6), z0 = Z(STAR[1]); broke = way.way === 'out' ? (T / s.rupture) * way.reach : z0 - 0.4 + (T / s.rupture) * (HZ + 0.6 - z0); u.uFront.value = broke; u.uDisp.value = s.disp ?? 1; u.uRing.value = T < s.rupture ? 1 : 0; to('uGlow', 1);
+        label = way.way === 'out' ? p.hud.time.replace('#', String(Math.round(Math.min(1, T / s.rupture) * way.seconds))) : p.hud.broke.replace('#', String(Math.round(Math.max(0, Math.min(HZ, broke) - z0) * 10) * 10));
       } else { u.uFront.value = 99; to('uRing', 0); to('uGlow', 0); const a = s.dispFrom, d = s.disp ?? 0; if (a === undefined) to('uDisp', d); else u.uDisp.value = a + (d - a) * smooth(0, 7, still ? 9 : since % 10); }
       if (wave && etaTex && etaBuf) {
         if (s.tsunami) {
@@ -143,10 +143,10 @@ export default function QuakeScene(props: QuakeSceneProps) {
       }
       if (hud.current && hud.current.textContent !== label) hud.current.textContent = label;
 
-      const lifted = u.uLift.value as number, shown = (la: number) => Z(la) <= u.uCut.value + 0.01, movedAt = (lo: number, la: number) => { const m = 1 - smooth(u.uFront.value - 0.35, u.uFront.value, Z(la)); return u.uDisp.value * m * dispAt(lo, la) * PER_M; };
-      arrowM.opacity += ((s.drift ? 0.85 : 0) - arrowM.opacity) * ease; arrows.forEach((m) => { m.visible = arrowM.opacity > 0.02 && m.position.z + 0.4 < u.uCut.value; m.position.x = X(-76.2) + (still ? 0 : ((clock * 0.12) % 0.5) - 0.25); });
+      const lifted = u.uLift.value as number, shown = (la: number) => Z(la) <= u.uCut.value + 0.01, movedAt = (lo: number, la: number) => { const m = 1 - smooth(u.uFront.value - 0.35, u.uFront.value, way.way === 'out' ? Math.hypot(X(lo) - X(STAR[0]), Z(la) - Z(STAR[1])) : Z(la)); return u.uDisp.value * m * dispAt(lo, la) * PER_M; };
+      arrowM.opacity += ((s.drift ? 0.85 : 0) - arrowM.opacity) * ease; arrows.forEach((m) => { m.visible = arrowM.opacity > 0.02 && m.position.z + 0.4 < u.uCut.value; m.position.x = X(B.drift.lon) + (still ? 0 : ((clock * 0.12) % 0.5) - 0.25) * IN; });
       bars.forEach((g) => { const { lo, la } = g.userData as { lo: number; la: number }; g.visible = !!s.bars && shown(la); g.position.y = Y(heightAt(lo, la)) + lifted + movedAt(lo, la); g.scale.setScalar(Math.max(0.001, smooth(0.4, 1.6, since))); });
-      star.visible = dot.visible = !!s.rupture || s.quakes === 'after'; if (star.visible) { const y = Y(-25) * (p.lift > 0.3 ? 1 : 0) + (p.lift > 0.3 ? 0 : 0.03 + lifted), k = still ? 0.4 : (clock * 0.6) % 1; star.position.set(X(STAR[0]), y, Z(STAR[1])); dot.position.copy(star.position); star.scale.setScalar(0.08 + 0.5 * k); starM.opacity = 1 - k; }
+      star.visible = dot.visible = !!s.rupture || s.quakes === 'after'; if (star.visible) { const y = Y(STAR[2]) * (p.lift > 0.3 ? 1 : 0) + (p.lift > 0.3 ? 0 : 0.03 + lifted), k = still ? 0.4 : (clock * 0.6) % 1; star.position.set(X(STAR[0]), y, Z(STAR[1])); dot.position.copy(star.position); star.scale.setScalar(0.08 + 0.5 * k); starM.opacity = 1 - k; }
       clouds.forEach((c) => { c.pts.visible = c.kind === s.quakes; });
       const vent = s.plume; puffs.forEach(({ m, k, a }) => { m.visible = !!vent && shown(vent[1]); if (!vent) return; const t = (k + clock * 0.09) % 1, up = Math.min(1, t * 1.7); m.position.set(X(vent[0]) + 0.02 * a + Math.max(0, t - 0.4) ** 1.3 * 1.1, Y(heightAt(...vent)) + lifted + 0.02 + up * 0.55 + 0.02 * a, Z(vent[1]) + 0.03 * a * t); m.scale.setScalar(0.1 + 0.5 * t); m.material.opacity = Math.min(1, t * 8) * (1 - t) ** 1.2 * 0.8; });
       if (ready) renderer.render(scene, camera);
