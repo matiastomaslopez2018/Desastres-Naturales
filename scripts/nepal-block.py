@@ -131,3 +131,17 @@ rng = np.random.default_rng(3); a, v = arr[116:366, 716:966], np.where(hit, g['v
 meta['dust'] = [[round(float((i[x] + rng.random()) / 250), 4), round(float((j[x] + rng.random()) / 250), 4), round(float(a[j[x], i[x]]), 1), round(float(v[j[x], i[x]]) / 110, 2)] for x in k]
 json.dump(meta, open(OUT / 'block.json', 'w'), separators=(',', ':'))
 for p in sorted(OUT.iterdir()): print(p.name, p.stat().st_size // 1024, 'KB')
+
+# --- Cuánto cielo se ve desde cada lugar (16 direcciones, hasta 3 km): oscurece quebradas y fondos de valle
+def sky(z, step):
+    s = np.zeros_like(z); h, w = z.shape; far = 3000 / step
+    for k in range(16):
+        a = k * math.pi / 8; top = np.zeros_like(z); r = 1.
+        while r < far:
+            dx, dy = int(round(r * math.cos(a))), int(round(r * math.sin(a))); d = math.hypot(dx, dy) * step
+            jj, ii = np.clip(np.arange(h) + dy, 0, h - 1), np.clip(np.arange(w) + dx, 0, w - 1); top = np.maximum(top, (z[np.ix_(jj, ii)] - z) / d); r *= 1.22
+        s += 1 - top / np.sqrt(1 + top * top)
+    return s / 16
+for name, step in (('near', 15), ('far', 30)):
+    p = np.array(Image.open(OUT / f'{name}.png').convert('RGB')); lo, hi = meta['tiles'][name]['height']; z = lo + (p[..., 0] * 256. + p[..., 1]) / 65535 * (hi - lo); v = sky(z, step)
+    p[..., 2] = np.clip((v - .3) / .65, 0, 1) * 255; Image.fromarray(p).save(OUT / f'{name}.png', optimize=True); print(name, 'cielo visible', v.min(), v.mean())

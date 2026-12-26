@@ -4,7 +4,7 @@
 
 const common = /* glsl */ `
   uniform sampler2D uA, uF, uN; uniform vec2 uH; uniform vec4 uFlow; uniform float uM, uBot, uCut, uT, uRun, uNear, uFat, uAfter, uOpen, uLift;
-  float h21(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
+  float h21(vec2 p) { uvec2 q = uvec2(ivec2(p)) * uvec2(1597334673u, 3812015801u); uint n = (q.x ^ q.y) * 1597334673u; n ^= n >> 15; return float(n * 2246822519u) * (1. / 4294967295.); }
   float ns(vec2 p) { vec2 i = floor(p), w = fract(p); w = w * w * (3. - 2. * w); return mix(mix(h21(i), h21(i + vec2(1, 0)), w.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), w.x), w.y); }
   float fbm(vec2 p) { float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * ns(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 17.; a *= .5; } return s; }
   vec2 uvOf(vec2 p) { return p / uH * .5 + .5; }
@@ -23,25 +23,44 @@ const common = /* glsl */ `
 const light = /* glsl */ `
   const vec3 SUN = normalize(vec3(.45, .8, .38));
   void put(vec3 c, float a) { c = c / (1. + max(c - .75, 0.) * .8); gl_FragColor = vec4(pow(clamp(c, 0., 1.), vec3(1. / 2.2)), a); }
-  /** Gneis: bandas claras y oscuras, plegadas. */
-  vec3 gneiss(vec3 w) { float s = w.x * .8 + w.z * .7, g = fbm(vec2(s * 5., w.y * 7.)), b = w.y * 9. + s * 3.2 + 3.6 * g + .8 * sin(s * 5.), t = .62 * ns(vec2(b * 1.7, 3.)) + .38 * ns(vec2(b * 6.3, 9.)); vec3 c = mix(vec3(.085, .078, .075), vec3(.31, .275, .24), smoothstep(.22, .8, t)); return mix(c, vec3(.24, .16, .11), .4 * g) * (.6 + .8 * fbm(vec2(s * 46., w.y * 60.))); }
+  /** Gneis: láminas claras y oscuras inclinadas, plegadas y con grietas. */
+  vec3 gneiss(vec3 w) {
+    float s = (w.x * .8 + w.z * .7) * 2000., y = w.y * 2000., a = y * .82 + s * .57, b = s * .82 - y * .57; a += 260. * (fbm(vec2(b / 1100., a / 700.)) - .5) + 26. * (fbm(vec2(b / 190., a / 120.)) - .5);
+    float l0 = ns(vec2(a / 120., b / 1900. + 5.)), l1 = ns(vec2(a / 34., b / 620.)), l2 = ns(vec2(a / 9., b / 170. + 9.)), l3 = fbm(vec2(a / 3.2, b / 26.)), t = .34 * l0 + .32 * l1 + .2 * l2 + .14 * l3;
+    vec3 c = mix(vec3(.062, .058, .060), vec3(.335, .30, .265), smoothstep(.30, .68, t)); c = mix(c, vec3(.26, .165, .11), .45 * smoothstep(.55, .8, ns(vec2(a / 210., b / 1500. + 40.)))); c = mix(c, vec3(.52, .49, .45), smoothstep(.80, .86, l1) * smoothstep(.45, .6, l2) * .75);
+    float j = (s + y * .3 + 40. * ns(vec2(y / 260., 3.))) / 150., k = abs(fract(j + .3 * h21(vec2(floor(j), 4.))) - .5) / .012, seg = step(.55, h21(vec2(floor(j), floor(y / 210. + h21(vec2(floor(j), 9.)))))); return c * (1. - .3 * seg * (1. - smoothstep(0., 1., k))) * (.74 + .52 * l3);
+  }
 `;
 
 export const topVert = common + /* glsl */ `
-  varying vec2 vP;
-  void main() { vP = position.xz * uH; gl_Position = projectionMatrix * modelViewMatrix * vec4(vP.x, ground(vP), vP.y, 1.); }`;
+  varying vec2 vP; varying float vY;
+  void main() { vP = position.xz * uH; vY = ground(vP); gl_Position = projectionMatrix * modelViewMatrix * vec4(vP.x, vY, vP.y, 1.); }`;
 
-export const landFrag = common + light + /* glsl */ `
-  uniform sampler2D uBefore, uLater; uniform vec2 uE; uniform float uPaint, uEdge, uTime; varying vec2 vP;
+/** Detalle dibujado de cerca (la foto llega a 10 m): grietas y salientes en la roca, surcos en la nieve. Medidas en metros. */
+const detail = /* glsl */ `
+  float oct(vec2 p) { return ns(p) * .6 + ns(p * 2.17 + 7.3) * .4; }
+  float tri(vec3 m, vec3 k, vec2 s) { return oct(m.zy / s) * k.x + oct(m.xz / s.x) * k.y + oct(m.xy / s) * k.z; }
+  vec3 bump(vec3 P, vec3 n, float h, float k) { vec3 px = dFdx(P), py = dFdy(P), a = cross(py, n), b = cross(n, px); float d = dot(px, a); vec3 g = sign(d) * (dFdx(h) * a + dFdy(h) * b); return normalize(abs(d) * n - k * g); }
+`;
+
+export const landFrag = common + light + detail + /* glsl */ `
+  uniform sampler2D uBefore, uLater; uniform vec2 uE; uniform float uPaint, uEdge, uTime; varying vec2 vP; varying float vY;
   void main() {
     if (vP.y > uCut) discard;
     if (!gl_FrontFacing) { put(vec3(.06), 1.); return; }
     vec2 uv = uvOf(vP), e = uE * 2. * uH; vec2 a = texture2D(uA, uv).rg; vec4 f = flowAt(uv); float h = depth(uv), m = a.g * uM;
     vec3 n = normalize(vec3(-(ground(vP + vec2(e.x, 0.)) - ground(vP - vec2(e.x, 0.))) / (2. * e.x), 1., -(ground(vP + vec2(0., e.y)) - ground(vP - vec2(0., e.y))) / (2. * e.y))); float sun = max(dot(n, SUN), 0.);
     float gone = smoothstep(-6., -22., m), passed = uRun * step(f.x, uT) * smoothstep(1., 5., f.z), late = max(uAfter, max(passed, gone * max(uOpen, uRun)));
-    float fine = fbm(vP * (uNear > .5 ? 60. : 90.)); vec3 c = pow(mix(texture2D(uBefore, uv).rgb, texture2D(uLater, uv).rgb, late), vec3(2.2)) * (.62 + .5 * sun) * (.82 + .36 * fine);
+    vec3 sat = pow(mix(texture2D(uBefore, uv).rgb, texture2D(uLater, uv).rgb, late), vec3(2.2)), P = vec3(vP.x, vY, vP.y) * uM, tk = pow(abs(n), vec3(4.)); tk /= tk.x + tk.y + tk.z;
+    float hi = max(sat.r, max(sat.g, sat.b)), lo = min(sat.r, min(sat.g, sat.b)), pix = length(fwidth(P)), scale = uNear > .5 ? 1. : 2.4, snow = smoothstep(.16, .34, lo) * (1. - smoothstep(.22, .5, (hi - lo) / (hi + .02))), green = smoothstep(0., .035, sat.g - max(sat.r, sat.b)), steep = smoothstep(.93, .68, n.y);
+    float f0 = smoothstep(48., 14., pix / scale), f1 = smoothstep(14., 4., pix / scale), f2 = smoothstep(4.5, 1.3, pix / scale);
+    float d0 = tri(P, tk, vec2(95., 150.) * scale), d1 = tri(P + 40., tk, vec2(27., 40.) * scale), d2 = f2 > 0. ? tri(P + 90., tk, vec2(7.5, 10.) * scale) : .5, rid = 1. - abs(d0 * 2. - 1.), crack = 1. - abs(d1 * 2. - 1.);
+    float flute = tri(P + 300., tk, vec2(34., 210.) * scale), hs = mix(3., 7., steep) * (flute - .5) * f1 + .5 * (d2 - .5) * f2, hr = (15. * (rid - .68) * f0 + 6.5 * (crack - .68) * f1 + 2. * (d2 - .5) * f2) * mix(.4, 1., steep), hv = 5. * (d1 - .5) * f1 + 2.6 * (d2 - .5) * f2;
+    float rock = (1. - snow) * (1. - green), relief = mix(mix(hr, hv, green), hs, snow) * scale; n = bump(P, n, relief, gone > .5 ? .2 : .85); sun = max(dot(n, SUN), 0.);
+    float tint = mix(mix(1. + .55 * (rid - .6) * f0 + .75 * (crack - .62) * f1 + .5 * (d2 - .5) * f2, 1. + .7 * (d1 - .5) * f1 + .8 * (d2 - .5) * f2, green), 1. + .12 * (flute - .5) * f1, snow);
+    float sky = texture2D(uA, uv).b; vec3 amb = mix(vec3(.30, .36, .47), vec3(.60, .62, .64), sky), c = sat * (amb + vec3(.74, .69, .60) * sun) * max(tint, .25) * mix(.62, 1.06, sky); c = mix(c, c * vec3(1.12, 1.02, .90), rock * .5);
     // La cicatriz: roca recién abierta, con su propia sombra.
-    c = mix(c, gneiss(vec3(vP.x, ground(vP) * 1.4, vP.y)) * (.5 + 1.1 * sun), gone * max(max(uOpen, uRun), uAfter * .45) * .85);
+    c = mix(c, gneiss(vec3(vP.x, vY, vP.y)) * (.42 + 1.15 * sun) * mix(.6, 1.05, sky), gone * max(max(uOpen, uRun), uAfter * .45) * .85);
     // La masa: roca molida, barro y hielo, que se mueve hacia donde llega más tarde.
     vec2 k = uE * 3., g = vec2(flowAt(uv + vec2(k.x, 0.)).x - flowAt(uv - vec2(k.x, 0.)).x, flowAt(uv + vec2(0., k.y)).x - flowAt(uv - vec2(0., k.y)).x), dir = length(g) > .001 ? normalize(g) : vec2(-.7, -.7);
     float z = uNear > .5 ? 42. : 95., p0 = fract(uTime * .35), p1 = fract(uTime * .35 + .5), n0 = fbm(vP * z - dir * p0 * 2.6), n1 = fbm(vP * z + 31. - dir * p1 * 2.6), r = mix(n0, n1, abs(p0 * 2. - 1.));
@@ -92,10 +111,26 @@ export const dustVert = common + /* glsl */ `
   attribute vec2 aDust; uniform float uScale; varying float vA, vS;
   void main() {
     vec2 p = position.xz * uH; float age = uT - aDust.x, s = position.y; vS = s;
-    vA = uNear * uRun * smoothstep(0., 2.5, age) * exp(-max(age - 4., 0.) / (12. + 14. * s)) * (.25 + .75 * aDust.y);
+    vA = uNear * uRun * smoothstep(.8, 4., age) * exp(-max(age - 3., 0.) / (8. + 11. * s)) * (.25 + .75 * aDust.y);
     p += (vec2(s, fract(s * 7.3)) - .5) * .012 * max(age, 0.); vec4 m = modelViewMatrix * vec4(p.x, ground(clamp(p, -uH, uH)) + .02 + .012 * max(age, 0.) * (.5 + s), p.y, 1.);
     gl_PointSize = min((.10 + .012 * max(age, 0.)) * (.7 + .8 * s) * uScale / -m.z, 420.); if (p.y > uCut) vA = 0.; gl_Position = projectionMatrix * m;
   }`;
 export const dustFrag = common + /* glsl */ `
   varying float vA, vS;
-  void main() { if (vA < .01) discard; vec2 q = gl_PointCoord - .5; float r = length(q) * 2., b = fbm(gl_PointCoord * 3.2 + vS * 40.), a = smoothstep(1., .1, r + (b - .5) * .9) * vA * .34; if (a < .004) discard; gl_FragColor = vec4(mix(vec3(.62, .59, .55), vec3(.93, .94, .95), smoothstep(.9, .1, gl_PointCoord.y + (b - .5) * .6)), a); }`;
+  void main() {
+    if (vA < .01) discard; vec2 q = (gl_PointCoord - .5) * 2.; q.y = -q.y; float b = fbm(gl_PointCoord * 3.4 + vS * 40.), b2 = ns(gl_PointCoord * 9. + vS * 90.), r = length(q) + (b - .5) * .85 + (b2 - .5) * .22, a = smoothstep(.95, .35, r) * vA * .36; if (a < .004) discard;
+    vec3 n = normalize(vec3(q + vec2(b - .5, b2 - .5) * 1.3, sqrt(max(.05, 1. - dot(q, q))))); float l = max(dot(n, normalize(vec3(.35, .8, .5))), 0.);
+    gl_FragColor = vec4(mix(vec3(.40, .39, .39), vec3(.97, .955, .93), smoothstep(.1, .95, l)), a);
+  }`;
+
+/** Pedazos de roca y hielo que bajan con la masa. aC = lugar (de -1 a 1), tamaño y giro; aS = azar y si es de hielo. */
+export const rockVert = common + /* glsl */ `
+  attribute vec4 aC; attribute vec2 aS; varying vec3 vN; varying float vIce, vR;
+  mat3 turn(vec3 k, float a) { float c = cos(a), s = sin(a), o = 1. - c; return mat3(o * k.x * k.x + c, o * k.x * k.y + k.z * s, o * k.x * k.z - k.y * s, o * k.x * k.y - k.z * s, o * k.y * k.y + c, o * k.y * k.z + k.x * s, o * k.x * k.z + k.y * s, o * k.y * k.z - k.x * s, o * k.z * k.z + c); }
+  void main() {
+    vec2 p = aC.xy * uH; vec3 k = normalize(vec3(aS.x - .5, .3, fract(aS.x * 9.7) - .5)), q = turn(k, aC.w) * (position * vec3(1., .72 + .3 * fract(aS.x * 5.3), .85)); vIce = aS.y; vR = aS.x; vN = q; float y = ground(p);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(vec3(p.x, y, p.y) + (q * aC.z + vec3(0., aC.z * .45, 0.)) / uM, 1.); if (p.y > uCut || aC.z < .1) gl_Position = vec4(2., 2., 2., 1.);
+  }`;
+export const rockFrag = common + light + /* glsl */ `
+  varying vec3 vN; varying float vIce, vR;
+  void main() { vec3 n = normalize(cross(dFdx(vN), dFdy(vN))); if (dot(n, vN) < 0.) n = -n; float g = fbm(vN.xy * 3. + vN.z * 2. + vR * 50.); vec3 c = mix(mix(vec3(.13, .115, .10), vec3(.40, .345, .29), g), mix(vec3(.55, .70, .80), vec3(.92, .95, .96), g), vIce); put(c * (.32 + .95 * max(dot(n, SUN), 0.)), 1.); }`;

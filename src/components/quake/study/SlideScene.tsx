@@ -50,7 +50,7 @@ export default function SlideScene(props: Props) {
     const wall = (along: 'x' | 'z', at: number) => { const g = new THREE.PlaneGeometry(1, 1, 480, 1), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const t = q.getX(i) * 2, b = q.getY(i) + 0.5; if (along === 'x') q.setXYZ(i, t, b, at); else q.setXYZ(i, at, b, t); } return g; };
     for (const [g, at, shade] of [[wall('x', 0), 1, 0.9], [wall('x', -1), 0, 0.5], [wall('z', -1), 0, 0.6], [wall('z', 1), 0, 0.6]] as [THREE.BufferGeometry, number, number][]) add(g, mat(S.wallVert, S.wallFrag, { uAt: at, uShade: shade }));
 
-    let tiles: Record<Key, Tile> | null = null, tile: Tile | null = null, piece: THREE.Mesh | null = null;
+    let tiles: Record<Key, Tile> | null = null, tile: Tile | null = null, piece: THREE.Mesh | null = null, rocks: THREE.Mesh | null = null, spots: THREE.InstancedBufferAttribute | null = null; const bits: { way: number[]; lag: number; size: number; end: number; k: number }[] = [];
     const place = (t: Tile, lon: number, lat: number) => { const { w, h, uv } = t.meta, [a, b] = uv.map((k) => k[0] + k[1] * lon + k[2] * lat), i = Math.max(0, Math.min(w - 1, Math.round(a * w - 0.5))), j = Math.max(0, Math.min(h - 1, Math.round(b * h - 0.5))); return { x: (a * 2 - 1) * t.H.x, z: (b * 2 - 1) * t.H.y, k: j * w + i }; };
     (async () => {
       const get = (n: string) => pixels(`${p0.dataUrl}/${n}.png`), pic = async (n: string) => { const t = keep(await new THREE.TextureLoader().loadAsync(`${p0.dataUrl}/${n}.jpg`)); t.flipY = false; t.anisotropy = 8; t.needsUpdate = true; return t; };
@@ -60,12 +60,12 @@ export default function SlideScene(props: Props) {
       const two = (q: Uint8ClampedArray, i: number, [lo, hi]: [number, number]) => lo + ((q[i] * 256 + q[i + 1]) / 65535) * (hi - lo), root = (v: number, top: number) => (v / 255) ** 2 * top;
       const make = (key: Key, z: Uint8ClampedArray, d: Uint8ClampedArray, before: THREE.Texture, later: THREE.Texture): Tile => {
         const m = meta.tiles[key], { unit, base } = B.tiles[key], n = m.w * m.h, y = new Float32Array(n), dz = new Float32Array(n), A = new Uint16Array(n * 4);
-        for (let k = 0; k < n; k++) { const i = k * 4, v = two(d, i, meta.dz); y[k] = (two(z, i, m.height) - base) / unit; dz[k] = Math.abs(v) < 0.2 ? 0 : v / unit; A[i] = half(y[k]); A[i + 1] = half(dz[k]); A[i + 3] = half(1); }
+        for (let k = 0; k < n; k++) { const i = k * 4, v = two(d, i, meta.dz); y[k] = (two(z, i, m.height) - base) / unit; dz[k] = Math.abs(v) < 0.2 ? 0 : v / unit; A[i] = half(y[k]); A[i + 1] = half(dz[k]); A[i + 2] = half(z[i + 2] / 255); A[i + 3] = half(1); }
         return { H: new THREE.Vector2(m.size[0] / unit / 2, m.size[1] / unit / 2), unit, base, meta: m, y, dz, a: float(A, m.w, m.h), before, later };
       };
       tiles = { near: make('near', nz, nd, nb, na), far: make('far', fz, fd, fb, fa) };
-      const [FW, FH] = meta.tiles.far.size.map((q) => Math.round(q / 30)), F = new Uint16Array(FW * FH * 4);
-      for (let i = 0; i < F.length; i += 4) { const arr = two(f1, i, [0, 1500]); F[i] = half(arr); F[i + 1] = half(arr + root(f2[i], 1500)); F[i + 2] = half(root(f1[i + 2], 300)); F[i + 3] = half(root(f2[i + 1], 300)); }
+      const [FW, FH] = meta.tiles.far.size.map((q) => Math.round(q / 30)), F = new Uint16Array(FW * FH * 4), arrive = new Float32Array(FW * FH);
+      for (let i = 0; i < F.length; i += 4) { const arr = two(f1, i, [0, 1500]); arrive[i / 4] = arr; F[i] = half(arr); F[i + 1] = half(arr + root(f2[i], 1500)); F[i + 2] = half(root(f1[i + 2], 300)); F[i + 3] = half(root(f2[i + 1], 300)); }
       u.uF.value = float(F, FW, FH);
       const side = Math.sqrt(fr.length / 4), N = new Uint8Array(side * side); for (let k = 0; k < N.length; k++) N[k] = fr[k * 4];
       const nt = keep(new THREE.DataTexture(N, side, side, THREE.RedFormat, THREE.UnsignedByteType)); nt.minFilter = nt.magFilter = THREE.LinearFilter; nt.needsUpdate = true; u.uN.value = nt;
@@ -78,6 +78,25 @@ export default function SlideScene(props: Props) {
 
       const dust = small ? meta.dust.slice(0, 450) : meta.dust, dg = keep(new THREE.BufferGeometry()); dg.setAttribute('position', new THREE.Float32BufferAttribute(dust.flatMap((q, i) => [q[0] * 2 - 1, (i * 0.618) % 1, q[1] * 2 - 1]), 3)); dg.setAttribute('aDust', new THREE.Float32BufferAttribute(dust.flatMap((q) => [q[2], q[3]]), 2));
       const pts = new THREE.Points(dg, mat(S.dustVert, S.dustFrag, {}, { transparent: true, depthWrite: false })); pts.frustumCulled = false; pts.renderOrder = 5; scene.add(pts);
+
+      // Pedazos que bajan con la masa: cada uno sigue la hora de llegada calculada, con su propio retraso.
+      const seed = (n: number) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); }, [ox, oy, ow, oh] = t.meta.flow, scar: number[] = []; for (let k = 0; k < t.dz.length; k++) if (t.dz[k] * t.unit < -25) scar.push(k);
+      const at = (x: number, y: number) => arrive[Math.max(0, Math.min(FH - 1, Math.round(y))) * FW + Math.max(0, Math.min(FW - 1, Math.round(x)))], low = (x: number, y: number) => { const i = Math.max(0, Math.min(w - 1, Math.round(((x + 0.5) / FW - ox) / ow * w))), j = Math.max(0, Math.min(h - 1, Math.round(((y + 0.5) / FH - oy) / oh * h))), k = j * w + i; return (t.y[k] + Math.min(0, t.dz[k])) * t.unit; };
+      for (let n = 0; n < (small ? 700 : 2400); n++) {
+        const k = scar[Math.floor(seed(n) * scar.length)], way: number[] = []; let x = (ox + (((k % w) + 0.5) / w) * ow) * FW - 0.5, y = (oy + ((((k / w) | 0) + 0.5) / h) * oh) * FH - 0.5, time = 0, dx = 0, dy = 0;
+        for (let q = 0; q < 420 && time < 125; q++) {
+          const u0 = ((x + 0.5) / FW - ox) / ow, v0 = ((y + 0.5) / FH - oy) / oh; if (u0 < 0.004 || u0 > 0.996 || v0 < 0.004 || v0 > 0.996) break; way.push(u0 * 2 - 1, v0 * 2 - 1, time);
+          let gx = at(x + 2, y) - at(x - 2, y), gy = at(x, y + 2) - at(x, y - 2); const big = Math.abs(gx) + Math.abs(gy) > 400; if (big || Math.hypot(gx, gy) < 0.4) { gx = low(x - 2, y) - low(x + 2, y); gy = low(x, y - 2) - low(x, y + 2); }
+          const g = Math.hypot(gx, gy) || 1; dx = dx * 0.72 + (gx / g) * 0.28; dy = dy * 0.72 + (gy / g) * 0.28; const v = Math.hypot(dx, dy) || 1; x += (dx / v) * 0.8; y += (dy / v) * 0.8;
+          const a = at(x, y), run = 24 / Math.min(120, 12 + q * 5); time = Math.max(time + run * 0.7, a < 200 ? Math.min(a, time + 3) : time + run);
+        }
+        const wet = way.length / 3 > 90 && Array.from({ length: way.length / 3 - 25 }, (_, q) => at((ox + ((way[(q + 25) * 3] + 1) / 2) * ow) * FW - 0.5, (oy + ((way[(q + 25) * 3 + 1] + 1) / 2) * oh) * FH - 0.5)).every((q) => q < 200);
+        // Se descartan los que quedarían dando vueltas en el borde del hueco.
+        const gone = (q: number) => Math.hypot(way[q * 3] - way[0], way[q * 3 + 1] - way[1]); if (wet && gone(25) > 0.07 && gone(80) > 0.25) bits.push({ way, lag: seed(n + 0.3) ** 2.5 * 14, size: (16 + 70 * seed(n + 0.6) ** 5) * (small ? 1.5 : 1), end: 0.45 + 0.6 * seed(n + 0.8), k: 1 });
+      }
+      const rg = new THREE.InstancedBufferGeometry(), ico = new THREE.IcosahedronGeometry(1, 1), rp = ico.getAttribute('position') as THREE.BufferAttribute; for (let q = 0; q < rp.count; q++) { const s1 = 0.72 + 0.5 * seed(Math.round(rp.getX(q) * 50) * 3.1 + Math.round(rp.getY(q) * 50) * 7.7 + Math.round(rp.getZ(q) * 50)); rp.setXYZ(q, rp.getX(q) * s1, rp.getY(q) * s1, rp.getZ(q) * s1); }
+      rg.setAttribute('position', rp); spots = new THREE.InstancedBufferAttribute(new Float32Array(bits.length * 4), 4); spots.setUsage(THREE.DynamicDrawUsage); rg.setAttribute('aC', spots); rg.setAttribute('aS', new THREE.InstancedBufferAttribute(new Float32Array(bits.flatMap((_, q) => [seed(q + 0.17), seed(q + 0.51) < 0.14 ? 1 : 0])), 2)); rg.instanceCount = bits.length;
+      rocks = add(rg, mat(S.rockVert, S.rockFrag)); rocks.visible = false;
       ready = true; P.current.onReady();
     })().catch(() => { if (alive) P.current.onFail(); });
 
@@ -112,10 +131,19 @@ export default function SlideScene(props: Props) {
       controls.update();
       const to = (k: string, v: number) => { u[k].value += (v - u[k].value) * ease; };
       to('uCut', cutAt(tile)); to('uAfter', s.later ? 1 : 0); to('uPaint', s.paint ? 1 : 0); to('uEdge', s.edge ? 1 : 0); to('uLift', s.run || s.later ? 0 : p.lift * LIFT);
-      u.uRun.value = s.run ? 1 : 0; const open = key === 'near' && !s.run && u.uLift.value > 0.004; u.uOpen.value = open ? 1 : 0; if (piece) piece.visible = open;
+      u.uRun.value = s.run ? 1 : 0; const open = key === 'near' && !s.run && u.uLift.value > 0.004; u.uOpen.value = open ? 1 : 0; if (piece) piece.visible = open; if (rocks) rocks.visible = !!s.run && key === 'near';
       let label = '';
       if (s.run && s.seconds) {
         const [a, b] = s.run, k = still ? 1 : Math.min(1, Math.max(0, (since % (s.seconds + HOLD)) - 0.6) / (s.seconds - 0.6)), T = a + (b - a) * k; u.uT.value = T;
+        if (key === 'near' && spots) {
+          const o = spots.array as Float32Array;
+          bits.forEach((q, i) => {
+            const { way } = q, last = way.length / 3 - 1, stop = Math.floor(last * Math.min(1, q.end)), now = Math.max(0, T - q.lag); if (way[q.k * 3 - 1] > now) q.k = 1; while (q.k < stop && way[q.k * 3 + 2] < now) q.k++;
+            const j = q.k * 3, e = Math.min(1, Math.max(0, (now - way[j - 1]) / Math.max(0.01, way[j + 2] - way[j - 1])));
+            o[i * 4] = way[j - 3] + (way[j] - way[j - 3]) * e; o[i * 4 + 1] = way[j - 2] + (way[j + 1] - way[j - 2]) * e; o[i * 4 + 2] = q.size * (1 - 0.45 * Math.min(1, now / 45)); o[i * 4 + 3] = i + (q.k + e) * 0.55;
+          });
+          spots.needsUpdate = true;
+        }
         const m = Math.floor(T / 60), q = Math.floor(T % 60); label = p.hud.fall.replace('#', m ? `${m} min ${q} s` : `${q} s`);
       }
       if (hud.current && hud.current.textContent !== label) hud.current.textContent = label;
