@@ -86,7 +86,7 @@ export default function SlideScene(props: Props) {
     const ro = new ResizeObserver(resize); ro.observe(el); resize();
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }); io.observe(el);
     const pose = (s: QuakeStage) => { const t = new THREE.Vector3(...s.target), c = new THREE.Vector3(...s.cam).sub(t).multiplyScalar(Math.max(1, (s.fit ?? 1.5) / aspect)); return { t, c: c.add(t) }; };
-    const use = (key: Key) => {
+    const show = (key: Key) => {
       const t = tiles![key]; tile = t; u.uA.value = t.a; u.uBefore.value = t.before; u.uLater.value = t.later; u.uH.value.copy(t.H); u.uFlow.value.set(...t.meta.flow); u.uE.value.set(1 / t.meta.w, 1 / t.meta.h);
       u.uM.value = t.unit; u.uBot.value = (B.tiles[key].bottom - t.base) / t.unit; u.uNear.value = key === 'near' ? 1 : 0; u.uFat.value = key === 'near' ? 1 : B.fat;
     };
@@ -102,7 +102,7 @@ export default function SlideScene(props: Props) {
         if (key !== shown) { fly = 1; wait = shown && !still ? 0.35 : 0.001; dom.style.opacity = '0'; } else { wait = 0; dom.style.opacity = '1'; }
       }
       const snap = wait > 0 && (wait -= dt) <= 0;
-      if (snap) { use(key); shown = key; const q = pose(s); camera.position.copy(q.c); controls.target.copy(q.t); dom.style.opacity = '1'; since = still ? 60 : 0; }
+      if (snap) { show(key); shown = key; const q = pose(s); camera.position.copy(q.c); controls.target.copy(q.t); dom.style.opacity = '1'; since = still ? 60 : 0; }
       if (!tile || wait > 0) { if (tile) renderer.render(scene, camera); return; }
       const run = p.paused ? 0 : dt, ease = still || snap ? 1 : 1 - Math.exp(-dt * 3.2); since += run; u.uTime.value += run;
       if (fly < 1 && !touched) {
