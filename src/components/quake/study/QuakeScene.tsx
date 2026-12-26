@@ -18,9 +18,9 @@ export type QuakeSceneProps = {
   onReady: () => void; onFail: () => void;
 };
 const LIFT = 1.7;
-const smooth = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const smooth = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-async function pixels(url: string) {
+export async function pixels(url: string) {
   const img = await new THREE.ImageLoader().loadAsync(url), c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
   const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(img, 0, 0); return g.getImageData(0, 0, c.width, c.height).data;
 }

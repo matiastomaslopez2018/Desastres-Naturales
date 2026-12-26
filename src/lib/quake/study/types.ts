@@ -21,7 +21,15 @@ export type QuakeBlock = {
 };
 type Four = [number, number, number, number];
 
-/** Etapa del modelo 3D de un terremoto de subducción. La cámara va en unidades de 100 km (ver `geometry.ts`). */
+/** Medidas de un bloque con fallas que se corren de costado. Las fallas vienen en `block.json`. */
+export type StrikeBlock = {
+  center: [lon: number, lat: number]; half: [number, number]; refLat: number; grid: [number, number]; cutRange: [number, number];
+  /** Rumbo general de la falla, en grados desde el este hacia el norte: hacia ahí se dobla el suelo antes del sismo. */ along: number;
+  /** Foco de cada terremoto. */ stars: [lon: number, lat: number, km: number][]; /** Segundos que dura la rotura de cada uno. */ seconds: number[];
+  /** Flechas de las placas: lugar y hacia dónde van (grados desde el este hacia el norte). */ arrows: [lon: number, lat: number, angle: number][];
+};
+
+/** Etapa del modelo 3D de un terremoto. La cámara va en unidades de 100 km (ver `geometry.ts`). */
 export type QuakeStage = {
   id: string; name: Bi; text: Bi; kind: Certainty;
   cam: [number, number, number]; target: [number, number, number]; /** Ancho/alto para el que se pensó el encuadre. */ fit?: number;
@@ -38,10 +46,14 @@ export type QuakeStage = {
   quakes?: 'modern' | 'before' | 'after';
   /** Minutos de tsunami que se calculan antes de repetir. */ tsunami?: number;
   /** Lugar de la erupción. */ plume?: [lon: number, lat: number];
+  // Solo en fallas de costado:
+  /** Terremoto que se ve romper, y cuántos ya pasaron antes. */ event?: 1 | 2; done?: 0 | 1 | 2;
+  /** Doblez del suelo antes de romperse, 0 a 1. */ bend?: number; /** Cuadrícula pintada en el suelo. */ lines?: boolean;
+  /** Mapa de la sacudida. */ shake?: boolean; /** Otras fallas conocidas. */ others?: boolean;
 };
 export type QuakeMark = { at: GeoAt; text: Bi; kind: Certainty; stages: number[]; side: 'l' | 'r'; /** Se levanta junto con el continente. */ up?: boolean };
 export type QuakeStudyData = {
-  slug: string; dataUrl: string; block: QuakeBlock; title: Bi; intro: Bi; stages: QuakeStage[]; marks: QuakeMark[];
+  slug: string; dataUrl: string; /** De subducción o de costado. */ block: QuakeBlock | StrikeBlock; title: Bi; intro: Bi; stages: QuakeStage[]; marks: QuakeMark[];
   /** Cambio de altura medido: longitud, latitud y metros. */ bars: GeoAt[];
   basis: { kind: Certainty; text: Bi }[]; credit: Bi;
   sections: StudySection[]; timeline: { title: Bi; /** Qué hora es. */ note: Bi; rows: { date: Bi; what: Bi }[] }; refs: Record<string, StudyRef>;

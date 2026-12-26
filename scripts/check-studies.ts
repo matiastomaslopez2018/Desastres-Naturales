@@ -80,7 +80,7 @@ function checkQuake(d: QuakeStudyData) {
   d.timeline.rows.forEach((e) => text(`fecha ${e.date.es}`, e.what, true));
   d.basis.forEach((b) => text(`basis ${b.kind}`, b.text));
   for (const [k, r] of Object.entries(d.refs)) { if (!r.url.startsWith('https://')) bad.push(`ref ${k}: url sin https`); if (!used.has(k)) bad.push(`ref ${k}: no se cita`); }
-  for (const f of ['block.json', 'block.png', 'slab.png', 'block.jpg']) if (!existsSync(join(process.cwd(), 'public', d.dataUrl, f))) bad.push(`falta ${d.dataUrl}/${f}`);
+  for (const f of ['block.json', 'block.png', 'block.jpg', ...('along' in d.block ? ['move1.png', 'move2.png', 'faults.png'] : ['slab.png'])]) if (!existsSync(join(process.cwd(), 'public', d.dataUrl, f))) bad.push(`falta ${d.dataUrl}/${f}`);
   return bad;
 }
 

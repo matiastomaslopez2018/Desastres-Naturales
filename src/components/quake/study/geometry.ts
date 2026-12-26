@@ -13,7 +13,7 @@ export const VE = 3, BOTTOM = -120, KZ = 1.1132;
 export const PER_M = 0.05;
 export const Y = (km: number) => (km * VE) / 100;
 /** Medidas y conversión de lugar a ejes de un bloque. */
-export function makeGeo(b: QuakeBlock) {
+export function makeGeo(b: Pick<QuakeBlock, 'center' | 'half' | 'refLat'>) {
   const KX = (111.32 * Math.cos((b.refLat * Math.PI) / 180)) / 100, X = (lon: number) => (lon - b.center[0]) * KX, Z = (lat: number) => (b.center[1] - lat) * KZ;
   return { HX: b.half[0] * KX, HZ: b.half[1] * KZ, X, Z };
 }
