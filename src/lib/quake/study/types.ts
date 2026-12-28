@@ -43,6 +43,8 @@ export type ThrustBlock = {
   /** Altura del valle (km): desde ahí se mide la profundidad. */ zero: number; /** Fondo del bloque (km). */ deep: number;
   /** Segundos que se ven de cada explicación. */ seconds: number[]; /** Flechas: lugar y hacia dónde van (grados desde el este hacia el norte). */ arrows: [lon: number, lat: number, angle: number][];
   /** Terremotos grandes: lugar, profundidad y magnitud. */ big: [lon: number, lat: number, km: number, mag: number][];
+  /** Las fallas 1 y 2 son dos tramos de la misma, que se rompen uno después del otro; la 3 es la otra explicación. */ twin?: { /** Segundos entre los dos golpes. */ gap: number };
+  /** Metros de deslizamiento con el color más claro (2,8 si falta). */ maxSlip?: number; /** Lugares donde brotó arena: longitud, latitud y radio de la mancha en km. */ sand?: [lon: number, lat: number, km: number][];
 };
 
 /** Etapa del modelo 3D de un terremoto. La cámara va en unidades de 100 km (ver `geometry.ts`). */
@@ -63,12 +65,12 @@ export type QuakeStage = {
   /** Minutos de tsunami que se calculan antes de repetir. */ tsunami?: number;
   /** Lugar de la erupción. */ plume?: [lon: number, lat: number];
   // Solo en fallas de costado:
-  /** Terremoto que se ve romper, y cuántos ya pasaron antes. */ event?: 1 | 2; done?: 0 | 1 | 2;
+  /** Terremoto que se ve romper, y cuántos ya pasaron antes. */ event?: 1 | 2 | 3; done?: 0 | 1 | 2 | 3 | 4;
   /** Doblez del suelo antes de romperse, 0 a 1. */ bend?: number; /** Cuadrícula pintada en el suelo. */ lines?: boolean;
   /** Mapa de la sacudida. */ shake?: boolean; /** Otras fallas conocidas. */ others?: boolean;
   // Solo en fallas que empujan hacia arriba (usan también event, rupture, done, lock, shake, others, drift y paint):
-  /** Qué falla propuesta se ve: 1 la de poca profundidad, 2 la honda, 3 las dos. */ planes?: 1 | 2 | 3; /** Cuántas veces se agranda la subida del suelo. */ boost?: number;
-  /** Línea del escalón que quedó en el suelo. */ trace?: boolean; /** Terremotos grandes, con una bolita cada uno. */ big?: boolean;
+  /** Qué falla propuesta se ve: 1 la de poca profundidad, 2 la honda, 3 las dos. En las dobles: 1 y 2, cada tramo; 3, la falla entera; 4, la otra explicación. */ planes?: 1 | 2 | 3 | 4; /** Cuántas veces se agranda la subida del suelo. */ boost?: number;
+  /** Línea del escalón que quedó en el suelo. */ trace?: boolean; /** Terremotos grandes, con una bolita cada uno. */ big?: boolean; /** Arena y agua que brotan del suelo. */ sand?: boolean;
   // Solo en deslizamientos:
   /** Qué vista usa. */ tile?: 'near' | 'far'; /** De qué segundo a qué segundo corre la avalancha, y cuánto tarda en pantalla. */ run?: [number, number]; seconds?: number;
   /** Relieve y foto de después. */ later?: boolean; /** Borde de lo que se desprendió. */ edge?: boolean;

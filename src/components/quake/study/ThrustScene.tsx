@@ -13,7 +13,7 @@ import { BOOST, makeThrustShaders, RELIEF, thrustGeo, U } from './thrustShaders'
 
 type Corner = [lon: number, lat: number, km: number];
 type Plane = { corners: Corner[]; n: [number, number]; slip: number[]; t: number[] };
-type Meta = { w: number; h: number; near: [number, number, number, number]; height: [number, number]; move: [number, number]; seconds: number; planes: Plane[]; hyps: Corner[]; modern: Shock[]; trace: [number, number][] };
+type Meta = { w: number; h: number; near: [number, number, number, number]; height: [number, number]; move: [number, number]; seconds: number; planes: Plane[]; hyps: Corner[]; modern: Shock[]; after?: Shock[]; trace: [number, number][] };
 type Props = Omit<QuakeSceneProps, 'block' | 'bars'> & { block: ThrustBlock };
 const LIFT = 0.95, HOLD = 6;
 
@@ -38,11 +38,11 @@ export default function ThrustScene(props: Props) {
     const onLost = () => { p0.onFail(); }; dom.addEventListener('webglcontextlost', onLost);
 
     const blank = keep(new THREE.DataTexture(new Uint8Array(4), 1, 1)); blank.needsUpdate = true;
-    const T2 = new THREE.Vector2(-99, -99);
+    const T2 = new THREE.Vector3(-99, -99, -99);
     const u: Record<string, THREE.IUniform> = {
       uA: { value: blank }, uB: { value: blank }, uC: { value: blank }, uH: { value: blank }, uMap: { value: blank }, uNear: { value: blank }, uBox: { value: new THREE.Vector4(9, 9, 10, 10) }, uCut: { value: HZ }, uLift: { value: 0 }, uOpen: { value: 0 },
-      uTime: { value: 0 }, uLock: { value: 0 }, uShake: { value: 0 }, uOther: { value: 0 }, uRing: { value: 0 }, uBoost: { value: BOOST }, uPaint: { value: 0 }, uTrace: { value: 0 }, uWhich: { value: 0 }, uT: { value: T2 }, uScale: { value: 1 }, uSeg: { value: new THREE.Vector4() }, uSince: { value: 0 },
-      uPl: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uSt: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uZt: { value: [new THREE.Vector2(), new THREE.Vector2()] },
+      uTime: { value: 0 }, uLock: { value: 0 }, uShake: { value: 0 }, uOther: { value: 0 }, uRing: { value: 0 }, uBoost: { value: BOOST }, uPaint: { value: 0 }, uTrace: { value: 0 }, uWhich: { value: 0 }, uT: { value: T2 }, uScale: { value: 1 }, uSeg: { value: new THREE.Vector4() }, uSince: { value: 0 }, uSand: { value: 0 }, uLen: { value: new THREE.Vector3() },
+      uPl: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uSt: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uZt: { value: [0, 1, 2].map(() => new THREE.Vector2()) },
     };
     const mat = (v: string, f: string, extra: Record<string, unknown> = {}, o: Partial<THREE.ShaderMaterialParameters> = {}) => keep(new THREE.ShaderMaterial({ uniforms: { ...u, ...Object.fromEntries(Object.entries(extra).map(([k, value]) => [k, { value }])) }, vertexShader: v, fragmentShader: f, ...o }));
     const add = (g: THREE.BufferGeometry, m: THREE.Material, order = 0) => { const x = new THREE.Mesh(keep(g), m); x.frustumCulled = false; x.renderOrder = order; scene.add(x); return x; };
@@ -58,11 +58,11 @@ export default function ThrustScene(props: Props) {
     const starM = keep(new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, depthTest: false, side: THREE.DoubleSide })), star = add(new THREE.RingGeometry(0.75, 1, 48).rotateX(-Math.PI / 2), starM, 7), dot = add(new THREE.SphereGeometry(0.025, 20, 14), keep(new THREE.MeshBasicMaterial({ color: 0xfff1c4, transparent: true, depthTest: false })), 7);
 
     const clouds: { pts: THREE.Points; kind: string }[] = [];
-    const cloud = (list: Shock[], kind: 'modern', color: number) => {
+    const cloud = (list: Shock[], kind: 'modern' | 'after', color: number) => {
       const g = keep(new THREE.BufferGeometry()), n = list.length;
       g.setAttribute('position', new THREE.Float32BufferAttribute(list.flatMap((q) => [X(q[0]), Yk(-q[2]), Z(q[1])]), 3));
       g.setAttribute('size', new THREE.Float32BufferAttribute(list.map((q) => 0.02 + Math.max(0, (q[3] ?? 3.5) - 3.5) * 0.02), 1));
-      g.setAttribute('when', new THREE.Float32BufferAttribute(list.map((_, i) => 0.8 + (i / n) * 6), 1));
+      g.setAttribute('when', new THREE.Float32BufferAttribute(list.map((_, i) => 0.8 + (i / n) * (kind === 'after' ? 9 : 6)), 1));
       const pts = new THREE.Points(g, mat(S.dotVert, S.dotFrag, { uCol: new THREE.Color(color) }, { transparent: true, depthWrite: false, depthTest: false })); pts.frustumCulled = false; pts.renderOrder = 5; pts.visible = false; scene.add(pts); clouds.push({ pts, kind });
     };
 
@@ -72,7 +72,7 @@ export default function ThrustScene(props: Props) {
       const l = new THREE.Line(g, stemM); l.frustumCulled = false; l.renderOrder = 6; scene.add(l); return { m, l, z: Z(la) };
     });
 
-    let hyps: Corner[] = [], heightAt: (lo: number, la: number) => number = () => 0;
+    let jets: THREE.Points | null = null, hyps: Corner[] = [], heightAt: (lo: number, la: number) => number = () => 0;
     (async () => {
       const get = (n: string) => pixels(`${p0.dataUrl}/${n}.png`), pic = (n: string) => new THREE.TextureLoader().loadAsync(`${p0.dataUrl}/${n}.jpg`), size = async (n: string) => { const i = new Image(); i.src = `${p0.dataUrl}/${n}.png`; await i.decode(); return [i.width, i.height] as const; };
       const [meta, a, mv, ax, ti, fa, nr, map, near, sx, sn] = await Promise.all([fetch(`${p0.dataUrl}/block.json`).then((r) => { if (!r.ok) throw new Error('block.json'); return r.json() as Promise<Meta>; }), get('block'), get('move'), get('layers'), get('times'), get('faults'), get('near'), pic('block'), pic('near'), size('layers'), size('near')]);
@@ -81,7 +81,7 @@ export default function ThrustScene(props: Props) {
       const tex = (d: Uint16Array<ArrayBuffer>, tw: number, th: number) => { const t = keep(new THREE.DataTexture(d, tw, th, THREE.RGBAFormat, THREE.HalfFloatType)); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
       const make = (tw: number, th: number, put: (i: number, o: Uint16Array) => void) => { const o = new Uint16Array(tw * th * 4); for (let i = 0; i < o.length; i += 4) put(i, o); return tex(o, tw, th); };
       const hh = new Float32Array(w * h), one = half(1);
-      u.uA.value = make(w, h, (i, o) => { const v = tall(a, i); hh[i / 4] = v; o[i] = half(v); o[i + 1] = lin(mv[i], ...meta.move); o[i + 2] = lin(mv[i + 1], ...meta.move); o[i + 3] = one; });
+      u.uA.value = make(w, h, (i, o) => { const v = tall(a, i); hh[i / 4] = v; o[i] = half(v); o[i + 1] = lin(mv[i], ...meta.move); o[i + 2] = lin(mv[i + 1], ...meta.move); o[i + 3] = B.twin ? lin(mv[i + 2], ...meta.move) : 0; });
       u.uB.value = make(sx[0], sx[1], (i, o) => { o[i] = lin(ax[i], 0, 8); o[i + 1] = lin(ax[i + 1], 0, 10); o[i + 2] = lin(ax[i + 2], 0, 10); o[i + 3] = lin(ti[i + 2], 2, 10); });
       u.uC.value = make(sx[0], sx[1], (i, o) => { o[i] = lin(ti[i], 0, meta.seconds); o[i + 1] = lin(ti[i + 1], 0, meta.seconds); o[i + 2] = lin(fa[i], 0, 8); o[i + 3] = lin(fa[i + 1], -20, 20); });
       u.uH.value = make(sn[0], sn[1], (i, o) => { o[i] = half(tall(nr, i)); o[i + 1] = o[i + 2] = 0; o[i + 3] = one; });
@@ -98,10 +98,19 @@ export default function ThrustScene(props: Props) {
           if (i && j) { const m = i * (nw + 1) + j; idx.push(m, m - 1, m - nw - 1, m - 1, m - nw - 2, m - nw - 1); }
         }
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aInfo', new THREE.Float32BufferAttribute(info, 3)); g.setAttribute('aAt', new THREE.Float32BufferAttribute(at, 2)); g.setIndex(idx); add(g, planeM);
-        const n = c1.clone().sub(c0).cross(c3.clone().sub(c0)).normalize(), mid = c0.clone().add(c1).multiplyScalar(0.5 / U), t = new THREE.Vector2(c1.x - c0.x, c1.z - c0.z).normalize();
+        const n = c1.clone().sub(c0).cross(c3.clone().sub(c0)).normalize(), mid = c0.clone().add(c1).multiplyScalar(0.5 / U), t = new THREE.Vector2(c1.x - c0.x, c1.z - c0.z); u.uLen.value.setComponent(k, t.length() / U / 2); t.normalize();
         u.uPl.value[k].set(n.x, n.y, n.z, -n.dot(mid)); u.uSt.value[k].set(t.x, t.y, mid.x, mid.z); u.uZt.value[k].set(q.corners[0][2], q.corners[2][2]);
       });
-      cloud(meta.modern, 'modern', 0xffb24a);
+      cloud(meta.modern, 'modern', 0xffb24a); if (meta.after) cloud(meta.after, 'after', 0x7fd0ff);
+      if (B.sand) {
+        const g = keep(new THREE.BufferGeometry()), pos: number[] = [], info: number[] = []; let n = 0; const rnd = () => { const v = Math.sin(++n * 127.1 + 3.3) * 43758.5453; return v - Math.floor(v); };
+        for (const [lo, la, km] of B.sand) for (let j = 0; j < (small ? 5 : 8); j++) {
+          const a0 = rnd() * 6.283, r = Math.sqrt(rnd()) * km * U * 0.7, x = X(lo) + Math.cos(a0) * r, z = Z(la) + Math.sin(a0) * r, tall0 = 0.035 + 0.05 * rnd(), id = rnd();
+          for (let q = 0; q < 26; q++) { pos.push(x, 0, z); info.push(id, tall0 * (0.75 + 0.4 * rnd()), rnd(), 0.010 + 0.012 * rnd()); }
+        }
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(info, 4));
+        jets = new THREE.Points(g, mat(S.sandVert, S.sandFrag, {}, { transparent: true, depthWrite: false })); jets.frustumCulled = false; jets.renderOrder = 4; scene.add(jets);
+      }
       hyps = meta.hyps; { const p = meta.trace[0], q = meta.trace[meta.trace.length - 1]; u.uSeg.value.set(X(p[0]), Z(p[1]), X(q[0]), Z(q[1])); }
       ready = true; P.current.onReady();
     })().catch(() => { if (alive) P.current.onFail(); });
@@ -130,13 +139,14 @@ export default function ThrustScene(props: Props) {
 
       // Rotura: el reloj corre en segundos reales, más rápido; al terminar espera y vuelve a empezar.
       let label = ''; const done = s.done ?? 0, ev = s.event;
-      if (ev && s.rupture) { const all = B.seconds[ev - 1], k = still ? 9 : since % (s.rupture + HOLD), T = (k / s.rupture) * all; T2.set(ev === 1 ? T : -99, ev === 2 ? T : -99); u.uRing.value = still ? 0 : 1; label = p.hud.time.replace('#', String(Math.round(Math.min(T, all)))); }
-      else { T2.set(done === 1 ? 999 : -99, done === 2 ? 999 : -99); u.uRing.value = 0; }
+      if (ev && s.rupture) { const all = B.seconds[ev - 1], k = still ? 9 : since % (s.rupture + HOLD), T = (k / s.rupture) * all; T2.set(ev !== 2 ? T : -99, ev !== 1 ? T : -99, -99); u.uRing.value = still ? 0 : 1; label = p.hud.time.replace('#', String(Math.round(Math.min(T, all)))); }
+      else { T2.set(done === 1 || done === 3 ? 999 : -99, done === 2 || done === 3 ? 999 : -99, done === 4 ? 999 : -99); u.uRing.value = 0; }
       if (hud.current && hud.current.textContent !== label) hud.current.textContent = label;
 
       const lifted = u.uLift.value as number, shown = (la: number) => Z(la) <= u.uCut.value + 0.01;
       arrowM.opacity += ((s.drift ? 0.9 : 0) - arrowM.opacity) * ease; arrows.forEach((m) => { const { x, z, a } = m.userData as { x: number; z: number; a: number }, k = still ? 0 : ((clock * 0.09) % 0.3) - 0.15; m.visible = arrowM.opacity > 0.02 && z < u.uCut.value; m.position.set(x + Math.cos(a) * k, 0.14 + lifted, z - Math.sin(a) * k); });
-      const which = ev ?? (s.lock ? s.planes : undefined), foc = which ? hyps[which - 1] : undefined; star.visible = dot.visible = !!foc; if (foc) { const [lo, la, km] = foc, k = still ? 0.4 : (clock * 0.6) % 1; dot.position.set(X(lo), Yk(km), Z(la)); star.position.copy(dot.position); star.scale.setScalar(0.05 + 0.3 * k); starM.opacity = 1 - k; }
+      to('uSand', s.sand ? 1 : 0); if (jets) jets.visible = u.uSand.value > 0.02 && !still;
+      const which = B.twin ? (ev === 3 ? (T2.x < B.twin.gap ? 1 : 2) : s.lock ? (s.planes === 4 ? 3 : 2) : undefined) : (ev ?? (s.lock ? s.planes : undefined)), foc = which ? hyps[which - 1] : undefined; star.visible = dot.visible = !!foc; if (foc) { const [lo, la, km] = foc, k = still ? 0.4 : (clock * 0.6) % 1; dot.position.set(X(lo), Yk(km), Z(la)); star.position.copy(dot.position); star.scale.setScalar(0.05 + 0.3 * k); starM.opacity = 1 - k; }
       clouds.forEach((c) => { c.pts.visible = c.kind === s.quakes; }); balls.forEach((q) => { q.m.visible = q.l.visible = !!s.big && q.z <= u.uCut.value; });
       if (ready) renderer.render(scene, camera);
 

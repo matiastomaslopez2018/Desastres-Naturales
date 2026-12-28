@@ -37,7 +37,7 @@ export const topVert = common + /* glsl */ `
   void main() { vP = position.xz * uH; vY = ground(vP); gl_Position = projectionMatrix * modelViewMatrix * vec4(vP.x, vY, vP.y, 1.); }`;
 
 /** Detalle dibujado de cerca (la foto llega a 10 m): grietas y salientes en la roca, surcos en la nieve. Medidas en metros. */
-const detail = /* glsl */ `
+export const detail = /* glsl */ `
   float oct(vec2 p) { return ns(p) * .6 + ns(p * 2.17 + 7.3) * .4; }
   float tri(vec3 m, vec3 k, vec2 s) { return oct(m.zy / s) * k.x + oct(m.xz / s.x) * k.y + oct(m.xy / s) * k.z; }
   vec3 bump(vec3 P, vec3 n, float h, float k) { vec3 px = dFdx(P), py = dFdy(P), a = cross(py, n), b = cross(n, px); float d = dot(px, a); vec3 g = sign(d) * (dFdx(h) * a + dFdy(h) * b); return normalize(abs(d) * n - k * g); }
