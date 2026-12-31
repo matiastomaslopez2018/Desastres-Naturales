@@ -6,12 +6,13 @@ import { FaultDiagram } from './FaultDiagram';
 import { GEO, OAF_WINDOW, compass, plateLabel } from '@/lib/geoText';
 import { fmtNum, fmtTime } from '@/lib/format';
 import { quakeGeology } from '@/lib/server/geology';
+import { renovarPronto } from '@/lib/server/renovar';
 import { translateParagraphs } from '@/lib/server/translate';
 import type { DisasterEvent, Lang } from '@/lib/types';
 
 /** Sección "Contexto geológico" de la ficha de un sismo (servidor; se transmite con Suspense). */
 export async function QuakeGeology({ lang, e }: { lang: Lang; e: DisasterEvent }) {
-  const geo = await quakeGeology(e).catch((err) => { console.error('[geology]', err); return null; });
+  const geo = await quakeGeology(e).catch(async (err) => { console.error('[geology]', err); await renovarPronto(); return null; });
   if (!geo) return null;
   const g = GEO[lang], nf = (x: number, d = 0) => fmtNum(lang, x, d);
   const translated = lang === 'es' && geo.summary ? await translateParagraphs(`usgs-summary:${e.id}`, geo.summary) : null;

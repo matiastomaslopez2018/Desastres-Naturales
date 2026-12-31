@@ -1,9 +1,9 @@
 // Generado: ruta en su idioma. La lógica vive en src/components/landing.
 import { pageLang, Hurricanes, hurricanesMeta } from '@/components/landing/Landing';
 
-// Se genera una vez y queda guardada; se regenera en segundo plano cada 5 minutos (ISR), sin ejecutar el servidor en cada visita.
+// Se genera una vez y queda guardada; se regenera en segundo plano cada 30 minutos (ISR), sin ejecutar el servidor en cada visita.
 export const dynamic = 'force-static';
-export const revalidate = 300;
+export const revalidate = 1800;
 export const maxDuration = 60;
 
 type Props = { params: Promise<{ lang: string }> };

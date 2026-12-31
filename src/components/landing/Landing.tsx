@@ -23,6 +23,7 @@ import { getHeat } from '@/lib/server/firms';
 import { recentEvents, volcanoEvents, volcanoIndex, volcanoesNow } from '@/lib/server/landing';
 import { getActiveStorms } from '@/lib/server/nhc';
 import { getTsunamiMessages } from '@/lib/server/tsunami';
+import { renovarPronto } from '@/lib/server/renovar';
 import { getVolcanoActivity } from '@/lib/server/volcanoes';
 import { getStudy } from '@/lib/volcano/study';
 import type { DisasterEvent, Lang } from '@/lib/types';
@@ -402,6 +403,8 @@ export async function VolcanoPage({ lang, slug }: { lang: Lang; slug: string }) 
   const country = v.country ? countryFromEnglish(v.country, lang) : '';
   const [act, events, study] = await Promise.all([getVolcanoActivity().catch(() => null), volcanoEvents(v), getStudy(v.num)]);
   const now = act?.volcanoes.find((x) => Number(x.id.replace(/^\D+/, '')) === v.num);
+  // En erupción, o si el informe del GVP no respondió: la ficha se rehace cada hora en vez de una vez por día.
+  if (!act || now) await renovarPronto();
   const last = v.lastErup == null ? s.unknown : v.lastErup < 0 ? `${nf(-v.lastErup)} ${s.bce}` : String(v.lastErup);
   const url = routePath(lang, 'volcano', slug);
   const ld = {
