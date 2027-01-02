@@ -23,7 +23,6 @@ import { jsonLd, routePath } from '@/lib/seo';
 import { nearestVolcano } from '@/lib/server/landing';
 import { SITE_URL } from '@/lib/site';
 import { countryName } from '@/lib/countries';
-import { getPlates } from '@/lib/server/ingest';
 import { loadEvent } from './data';
 import { localTitle } from '@/lib/localize';
 import { simHref } from '@/lib/quake/link';
@@ -96,7 +95,7 @@ export default async function EventPage({ params }: Props) {
   if (!found) { await renovarPronto(); notFound(); }
   const { event: e, detail } = found;
   const t = T[lang];
-  const [plates, tsu] = await Promise.all([getPlates().catch(() => undefined), getTsunamiMessages().catch(() => null)]);
+  const tsu = await getTsunamiMessages().catch(() => null);
   // En la primera semana cambian la magnitud, los avisos de tsunami y las réplicas: esas fichas se siguen rehaciendo cada hora.
   if (!tsu || Date.now() - Math.max(e.time, e.end ?? 0) < 7 * 864e5) await renovarPronto();
   const mapHref = `/${lang}?e=${encodeURIComponent(e.id)}`;
@@ -104,14 +103,14 @@ export default async function EventPage({ params }: Props) {
 
   return (
     <div className="theme-paper ed-page">
-      <SiteHeader lang={lang} langHrefs={{ es: `/es/evento/${encodeURIComponent(e.id)}`, en: `/en/evento/${encodeURIComponent(e.id)}` }} />
+      <SiteHeader lang={lang} langHrefs={{ es: `/es/evento/${encodeURIComponent(e.id)}`, en: `/en/evento/${encodeURIComponent(e.id)}` }} updatedAt={null} />
 
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(eventLd(lang, e))} />
       <main className="ed-main">
         <Link href={mapHref} className="ed-back">{t.backToMap}</Link>
         <div className="ed-event">
           <figure className="ed-event-figure">
-            <StaticGlobe e={e} plates={plates} label={`${t.mapAlt}: ${localTitle(e, lang)}`} />
+            <StaticGlobe e={e} label={`${t.mapAlt}: ${localTitle(e, lang)}`} />
             <figcaption className="tabular">{eventDescription(lang, e)}</figcaption>
           </figure>
           <EventCard lang={lang} e={e} detail={detail} titleAs="h1" tsunami={tsu?.messages ?? null}

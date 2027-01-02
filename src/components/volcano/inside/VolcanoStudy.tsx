@@ -1,5 +1,5 @@
 import type { Lang } from '@/lib/types';
-import type { VolcanoStudyData } from '@/lib/volcano/study/types';
+import type { Bi, VolcanoStudyData } from '@/lib/volcano/study/types';
 import { cite, numberRefs } from '@/lib/volcano/study/cite';
 import { InsideViewer } from './InsideViewer';
 import { RangeChart } from './RangeChart';
@@ -20,12 +20,15 @@ export function VolcanoStudy({ lang, name, d }: { lang: Lang; name: string; d: V
   const t = TX[lang], paras = d.sections.flatMap((s) => [...s.p, ...(s.charts ?? []).flatMap((g) => g.rows.map((r) => r.name))]);
   const nums = numberRefs([...d.stages.map((s) => s.text.es), ...paras.map((p) => p.es), ...d.eruptions.map((e) => e.what.es), ...d.basis.map((b) => b.text.es)], d.refs);
   const c = (x: string) => cite(x, nums);
+  // Al visor (cliente) le llega solo el idioma de la página: lo que se le pasa queda escrito en la página guardada.
+  const solo = (b: Bi) => ({ [lang]: b[lang] }) as Bi;
+  const stages = d.stages.map((s) => ({ ...s, name: solo(s.name), text: solo(s.text) })), marks = d.marks.map((m) => ({ ...m, text: solo(m.text) }));
   const date = new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(d.imageDate));
   return (
     <section className="vst">
       <h2 className="ed-h3">{t.h(name)}</h2>
       <p className="vst-intro">{d.intro[lang]}</p>
-      <InsideViewer lang={lang} dataUrl={d.dataUrl} model={d.model} stages={d.stages} marks={d.marks} nums={nums} />
+      <InsideViewer lang={lang} dataUrl={d.dataUrl} model={d.model} stages={stages} marks={marks} nums={nums} />
       <details className="vst-basis">
         <summary>{t.basis}</summary>
         <dl>{d.basis.map((b) => <div key={b.kind}><dt><span className={`vin-kind k-${b.kind}`}>{t.kind[b.kind]}</span></dt><dd>{c(b.text[lang])}</dd></div>)}</dl>
