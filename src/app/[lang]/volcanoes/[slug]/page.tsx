@@ -2,9 +2,9 @@
 import { pageLang, VolcanoPage, volcanoMeta } from '@/components/landing/Landing';
 import { notFound } from 'next/navigation';
 
-// Se genera una vez y queda guardada; se regenera en segundo plano cada hora (ISR), sin ejecutar el servidor en cada visita.
+// Se genera una vez y queda guardada; se regenera en segundo plano una vez por día (ISR), o cada hora si hay algo en curso (ver renovarPronto).
 export const dynamic = 'force-static';
-export const revalidate = 3600;
+export const revalidate = 86400;
 export const maxDuration = 60;
 
 type Props = { params: Promise<{ lang: string; slug: string }> };

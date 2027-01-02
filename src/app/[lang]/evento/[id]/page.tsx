@@ -13,6 +13,7 @@ import { EventCard } from '@/components/EventCard';
 import { RealSeismogram } from '@/components/quake/RealSeismogram';
 import { BeforeAfter } from '@/components/BeforeAfter';
 import { getTsunamiMessages } from '@/lib/server/tsunami';
+import { renovarPronto } from '@/lib/server/renovar';
 import { SiteFooter, SiteHeader } from '@/components/SiteHeader';
 import { ShareButtons } from '@/components/ShareButtons';
 import { StaticGlobe } from '@/components/StaticGlobe';
@@ -32,9 +33,9 @@ import { GuideCard } from '@/components/guides/GuideCard';
 import { hazardsOf } from '@/lib/guides';
 import { guideLinks } from '@/lib/guideLinks';
 
-// Se genera una vez y queda guardada; se regenera en segundo plano cada hora (ISR), sin ejecutar el servidor en cada visita.
+// Se genera una vez y queda guardada; se regenera en segundo plano una vez por día (ISR), o cada hora si hay algo en curso (ver renovarPronto).
 export const dynamic = 'force-static';
-export const revalidate = 3600;
+export const revalidate = 86400;
 // Si el evento no está en la base, se consulta a la fuente en el momento.
 export const maxDuration = 60;
 
@@ -91,10 +92,13 @@ export default async function EventPage({ params }: Props) {
   const { lang, id } = await params;
   if (!isLang(lang)) notFound();
   const found = await loadEvent(id);
-  if (!found) notFound();
+  // Todavía no está en ninguna fuente: puede aparecer enseguida, no guardar el "no existe" un día entero.
+  if (!found) { await renovarPronto(); notFound(); }
   const { event: e, detail } = found;
   const t = T[lang];
   const [plates, tsu] = await Promise.all([getPlates().catch(() => undefined), getTsunamiMessages().catch(() => null)]);
+  // En la primera semana cambian la magnitud, los avisos de tsunami y las réplicas: esas fichas se siguen rehaciendo cada hora.
+  if (!tsu || Date.now() - Math.max(e.time, e.end ?? 0) < 7 * 864e5) await renovarPronto();
   const mapHref = `/${lang}?e=${encodeURIComponent(e.id)}`;
   const volc = e.type === 'volcano' ? await nearestVolcano(e.lat, e.lon).catch(() => null) : null;
 

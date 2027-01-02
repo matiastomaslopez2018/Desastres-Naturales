@@ -1,6 +1,7 @@
 import { VOLC } from '@/lib/geoText';
 import { fmtNum, fmtTime } from '@/lib/format';
 import { OBSERVATORIES, crustOf, settingOf, usgsAlert, vaacFor, volcanoDetails, volcanoEruptions, type Eruption, type Setting } from '@/lib/server/volcanoContext';
+import { renovarPronto } from '@/lib/server/renovar';
 import { translateParagraphs } from '@/lib/server/translate';
 import type { GvpVolcano, Lang } from '@/lib/types';
 
@@ -64,6 +65,8 @@ const rockKey = (r: string | null) => {
 export async function VolcanoGeology({ lang, v }: { lang: Lang; v: GvpVolcano }) {
   const t = VOLC[lang], nf = (x: number) => fmtNum(lang, x);
   const [d, eruptions, alert] = await Promise.all([volcanoDetails(v.num), volcanoEruptions(v.num), usgsAlert(v.num)]);
+  // Con un nivel de alerta vigente, o si faltó la ficha del GVP, la página se rehace cada hora.
+  if (!d || (alert && /yellow|orange|red/i.test(alert.color))) await renovarPronto();
   const kind = settingOf(d?.setting), crust = crustOf(d?.setting), rock = rockKey(d?.rock ?? null);
   const summary = d?.summary ? [d.summary] : null;
   const translated = lang === 'es' && summary ? await translateParagraphs(`gvp-summary:${v.num}`, summary) : null;

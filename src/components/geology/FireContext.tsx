@@ -2,6 +2,7 @@ import { FireSpread } from './FireSpread';
 import { fmtNum, fmtTime } from '@/lib/format';
 import { compass } from '@/lib/geoText';
 import { firms7, fwiForecast, nifcPerimeter, windForecast, type FwiLevel } from '@/lib/server/fireContext';
+import { renovarPronto } from '@/lib/server/renovar';
 import type { DisasterEvent, Lang } from '@/lib/types';
 
 const TXT = {
@@ -45,6 +46,7 @@ export async function FireContext({ lang, e }: { lang: Lang; e: DisasterEvent })
     fwiForecast(e.lon, e.lat), windForecast(e.lon, e.lat), firms7(e.lon, e.lat),
     e.iso3 === 'USA' ? nifcPerimeter(e.lon, e.lat) : Promise.resolve(null),
   ]);
+  if (pts === 'error') await renovarPronto();
   const day = (d: string) => new Intl.DateTimeFormat(lang, { weekday: 'short', day: 'numeric', timeZone: 'UTC' }).format(Date.parse(d));
   return (
     <section className="geo" aria-labelledby="fire-ctx">
