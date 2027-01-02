@@ -64,7 +64,7 @@ export function seoMeta(lang: Lang, key: RouteKey, title: string, description: s
 
 function Shell({ lang, routeKey, sub, kicker, h1, lead, updatedAt, ld, children }: {
   lang: Lang; routeKey: RouteKey; sub?: Record<Lang, string>; kicker: string; h1: string; lead: React.ReactNode;
-  updatedAt?: number; ld?: unknown; children: React.ReactNode;
+  updatedAt?: number | null; ld?: unknown; children: React.ReactNode;
 }) {
   const s = SEO[lang];
   return (
@@ -415,7 +415,7 @@ export async function VolcanoPage({ lang, slug }: { lang: Lang; slug: string }) 
     sameAs: [`https://volcano.si.edu/volcano.cfm?vn=${v.num}`],
   };
   return (
-    <Shell lang={lang} routeKey="volcano" sub={{ es: slug, en: slug }} kicker={[s.kicker, country].filter(Boolean).join(' · ')} h1={name}
+    <Shell lang={lang} routeKey="volcano" updatedAt={null} sub={{ es: slug, en: slug }} kicker={[s.kicker, country].filter(Boolean).join(' · ')} h1={name}
       lead={<>
         <p><strong>{s.lastByGvp}:</strong> {last} · {events.length ? s.reportsYear(nf(events.length)) : s.reportsNone}</p>
         <p className={now ? 'seo-alert' : undefined}>

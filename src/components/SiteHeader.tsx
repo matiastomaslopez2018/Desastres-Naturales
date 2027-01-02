@@ -17,7 +17,8 @@ type Props = {
   /** Ruta de esta misma página en cada idioma. */
   langHrefs: Record<Lang, string>;
   current?: Section;
-  updatedAt?: number;
+  /** Hora del dato. Sin pasarla se usa la última ingesta; `null` no muestra ninguna (fichas: si cambiara siempre, Vercel las guardaría de nuevo cada vez). */
+  updatedAt?: number | null;
 };
 
 /** Encabezado editorial 2b: marca en serif, secciones con subrayado rojo, idioma. */
@@ -29,7 +30,7 @@ const lastIngest = () => cached('header:lastIngest', 6e4, async () => {
 
 export async function SiteHeader({ lang, langHrefs, current, updatedAt }: Props) {
   const t = T[lang];
-  const when = updatedAt || (await lastIngest()) || null;
+  const when = updatedAt === null ? null : updatedAt || (await lastIngest()) || null;
   const items: { k: Section; href: string; label: string }[] = [
     { k: 'map', href: `/${lang}`, label: t.nav2.map },
     { k: 'place', href: routePath(lang, 'myPlace'), label: t.nav2.place },
